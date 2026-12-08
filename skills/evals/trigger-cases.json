@@ -485,6 +485,27 @@
       "reason": "Do not repeat a contextual suggestion."
     },
     {
+      "skill": "commit-closer",
+      "prompt": "Armá la descripción del Jira con la evidencia de desarrollo de estos cambios.",
+      "context": "Git changes are available.",
+      "expected": "activate",
+      "reason": "Explicit request to draft ticket content for existing changes."
+    },
+    {
+      "skill": "commit-closer",
+      "prompt": "Agregá con git add lo necesario y dame el commit message.",
+      "context": "Git changes are available.",
+      "expected": "activate",
+      "reason": "Explicit commit-message drafting request; staging runs only after the skill's own confirmation."
+    },
+    {
+      "skill": "commit-closer",
+      "prompt": "Creá un ticket en Jira para este bug.",
+      "context": "No existing changes are the subject; the user wants a new issue filed.",
+      "expected": "none",
+      "reason": "Filing a new ticket is not drafting text from existing changes."
+    },
+    {
       "skill": "doc-writer",
       "prompt": "Quiero dejar registradas estas decisiones técnicas.",
       "context": "Decisions are available; no specific documentation deliverable is requested. The skill has already been suggested during this task.",

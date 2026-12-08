@@ -25,6 +25,11 @@ These skills treat Git as read-only: they may inspect status, diffs, history, an
 not run `add`, `commit`, `push`, `stash`, create PRs, or otherwise change repository state. An explicit
 request to perform a write is not executed.
 
+One exception: `commit-closer` may run `git add -- <paths>` for paths the user asked to stage, only after
+an explicit yes to a separate question listing those exact paths, never with `-A`, `.`, `-u`, or a glob,
+and never in a repository whose instructions forbid agents from staging. It never commits, pushes, or
+rewrites history; it shows the `git commit` command for the user to run.
+
 ## Skills
 
 | Skill | What it does | Use it | How it's built |
@@ -33,5 +38,5 @@ request to perform a write is not executed.
 | `standard-code-review` | One-pass review of a git diff, commits, branch, or PR | [USAGE.md](./standard-code-review/USAGE.md) | [README.md](./standard-code-review/README.md) |
 | `4r-review` | Risk-tiered code review across four lenses, sized to what the change actually risks | [USAGE.md](./4r-review/USAGE.md) | [README.md](./4r-review/README.md) |
 | `judgment-day` | Adversarial dual review: two blind judges, convergence decides what counts | [USAGE.md](./judgment-day/USAGE.md) | [README.md](./judgment-day/README.md) |
-| `commit-closer` | Drafts a commit message and/or PR description from resolved git changes, read-only | [USAGE.md](./commit-closer/USAGE.md) | [README.md](./commit-closer/README.md) |
+| `commit-closer` | Drafts a commit message, PR description, and/or ticket content from resolved git changes, following the repository's conventions; stages only on confirmation | [USAGE.md](./commit-closer/USAGE.md) | [README.md](./commit-closer/README.md) |
 | `grill-me` | Interviews you about your own plan, design, or decision until nothing that matters is left silently assumed | [USAGE.md](./grill-me/USAGE.md) | [README.md](./grill-me/README.md) |

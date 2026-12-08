@@ -248,14 +248,14 @@ Execution profiles (CLI adapters, not extra stages):
 
 | Profile | Launches | Claude default | Codex default |
 |---|---|---|---|
-| `sddl-light` | archive, delivery | haiku / low | gpt-5.6-luna / low |
-| `sddl-framer` | proposal | sonnet / high | gpt-5.6 / high |
-| `sddl-explorer` | deep-explorer (read-only) | sonnet / medium | gpt-5.6 / medium |
-| `sddl-architect` | spec, design | opus / medium | gpt-5.6-sol / medium |
-| `sddl-sequencer` | plan | sonnet / medium | gpt-5.6 / medium |
-| `sddl-executor` | executor | sonnet / high | gpt-5.6 / high |
-| `sddl-reviewer` | 4R lenses/judges (read-only) | sonnet / high | gpt-5.6 / high |
-| `sddl-qa` | qa-review (writes `qa-report.md` + `state.yaml`) | sonnet / high | gpt-5.6 / high |
+| `sddl-light` | archive, delivery | haiku / low | gpt-6-luna / low |
+| `sddl-framer` | proposal | sonnet / high | gpt-6.1-terra / high |
+| `sddl-explorer` | deep-explorer (read-only) | sonnet / medium | gpt-6.1-terra / medium |
+| `sddl-architect` | spec, design | opus / medium | gpt-6.1-sol / medium |
+| `sddl-sequencer` | plan | sonnet / medium | gpt-6.1-terra / medium |
+| `sddl-executor` | executor | sonnet / high | gpt-6.1-sol / high |
+| `sddl-reviewer` | 4R lenses/judges (read-only) | sonnet / high | gpt-6.1-sol / high |
+| `sddl-qa` | qa-review (writes `qa-report.md` + `state.yaml`) | sonnet / high | gpt-6.1-sol / high |
 
 Tiering: decision stages (spec, design) run on the high tier, framing and execution over decided work run on the mid tier with high effort, mechanical stages run cheap, and verification never runs below the code writer. Override any cell in `execution_profiles` inside `config.yaml` and rerun `sddl-init`.
 
