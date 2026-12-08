@@ -18,3 +18,6 @@ __pycache__/
 sdd-lite-todo/
 
 skills/**/*-workspace/
+
+# Local analysis artifacts (sessions may contain internal code/paths)
+.local/

@@ -1,7 +1,8 @@
 # PR description template
 
 Fill each section in plain language. Skip a section only where `SKILL.md` says to (Impact is
-conditional; How to validate is opt-in).
+conditional; How to validate is opt-in). Headings follow the PR's language. A PR template in the
+repository replaces this one, and sections the repository instructions require are added to it.
 
 ```markdown
 ## What
@@ -14,8 +15,8 @@ conditional; How to validate is opt-in).
 {only if SKILL.md's Impact condition is met — what else this touches or changes}
 
 ## How to validate
-{only if the user chose to include this in Step 2 — short numbered steps, each with what to do
-and what result confirms it worked}
+{only if the user chose to include this in the source question — short numbered steps, each with
+what to do and what result confirms it worked; at most four when the user asked for simple text}
 ```
 
 ## Example

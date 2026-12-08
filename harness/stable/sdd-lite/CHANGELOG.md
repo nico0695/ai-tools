@@ -1,5 +1,24 @@
 # Changelog — sdd-lite
 
+## Unreleased — Codex model refresh
+
+Date: 2026-10-27
+
+Codex adapters moved from the GPT-5.6 family to the current GPT-6 / 6.1 family. Claude adapters are unchanged: they use the `opus` / `sonnet` / `haiku` aliases, which already resolve to the latest models.
+
+| Profile | Codex before | Codex now |
+|---|---|---|
+| `sddl-light` | gpt-5.6-luna / low | gpt-6-luna / low |
+| `sddl-framer` | gpt-5.6 / high | gpt-6.1-terra / high |
+| `sddl-explorer` | gpt-5.6 / medium | gpt-6.1-terra / medium |
+| `sddl-sequencer` | gpt-5.6 / medium | gpt-6.1-terra / medium |
+| `sddl-architect` | gpt-5.6-sol / medium | gpt-6.1-sol / medium |
+| `sddl-executor` | gpt-5.6 / high | gpt-6.1-sol / high |
+| `sddl-reviewer` | gpt-5.6 / high | gpt-6.1-sol / high |
+| `sddl-qa` | gpt-5.6 / high | gpt-6.1-sol / high |
+
+Tier map: cheap ↔ gpt-6-luna, mid ↔ gpt-6.1-terra, high ↔ gpt-6.1-sol. Executor, reviewer and qa run on sol (long-running agentic coding and verification); effort levels are unchanged.
+
 ## 0.4 — Model re-tiering (wrapper contract 0.4, profiles version 2)
 
 Date: 2026-08-22
