@@ -8,16 +8,18 @@ import { isCancel, isInteractive, select } from './ui/prompt.js';
 
 const HELP = `Usage: ./install.sh [skills|harness] [options]
 
-Installs skills or the sdd-lite harness from this repo into a project
-(or skills into your user folder). Anything not given as a flag is asked
-interactively.
+Installs skills or harnesses (sdd-lite, task-ledger) from this repo into a
+project (or skills into your user folder). Anything not given as a flag is
+asked interactively.
 
 Options:
   --project PATH     install into a project (default: git root of cwd, or cwd)
   --user             install into your user folder (HOME); skills only
   --skills a,b       these skills (stable or experimental); commas or repeated flag
-  --all              all stable skills
-  --experimental     with --all, also the experimental ones
+  --items a,b        these harnesses (sdd-lite, task-ledger); commas or repeated flag;
+                     harness with -y and no --items/--all installs sdd-lite only
+  --all              all stable skills, or with harness all harnesses
+  --experimental     with --all, also the experimental skills
   --providers a,b    claude, agents, cursor, continue, opencode; commas or repeated flag
   --list             show the catalog and exit
   --status           show what is installed in the project and user folder
@@ -31,6 +33,8 @@ Examples:
   ./install.sh
   ./install.sh harness --project ~/app
   ./install.sh harness --project ~/app --providers claude -y
+  ./install.sh harness --project ~/app --items task-ledger -y
+  ./install.sh harness --project ~/app --all --providers claude,agents -y
   ./install.sh --project ~/app --skills 4r-review,commit-closer
   ./install.sh --user --all --experimental --providers claude,agents -y
   ./install.sh --status
@@ -42,6 +46,7 @@ const OPTIONS = /** @type {const} */ ({
   project: { type: 'string' },
   user: { type: 'boolean' },
   skills: { type: 'string', multiple: true },
+  items: { type: 'string', multiple: true },
   all: { type: 'boolean' },
   experimental: { type: 'boolean' },
   providers: { type: 'string', multiple: true },
@@ -70,6 +75,7 @@ export function parseCli(argv) {
     ...values,
     installer: positionals[0],
     skills: splitList('skills', values.skills),
+    items: splitList('items', values.items),
     providers: splitList('providers', values.providers),
   };
 }
@@ -90,16 +96,21 @@ export function offeredInstallers(args, cwd = process.cwd()) {
   return list;
 }
 
-function rejectSkillFlags(args, installer) {
-  if (installer.id === 'skills' || !skillFlags(args)) return;
-  const flag = args.skills ? '--skills' : args.all ? '--all' : '--experimental';
-  throw new Error(`${flag} cannot be used with ${installer.id}`);
+function rejectFlags(args, installer) {
+  const flags = installer.id === 'skills' ? ['items'] : ['skills', 'experimental'];
+  const flag = flags.find((f) => args[f]);
+  if (flag) throw new Error(`--${flag} cannot be used with ${installer.id}`);
 }
 
 export async function pickInstaller(args, interactive, cwd = process.cwd()) {
   if (args.installer) {
     const installer = findInstaller(args.installer);
-    rejectSkillFlags(args, installer);
+    rejectFlags(args, installer);
+    return installer;
+  }
+  if (args.items) {
+    const installer = findInstaller('harness');
+    rejectFlags(args, installer);
     return installer;
   }
   if (skillFlags(args) || args.uninstall) return findInstaller('skills');

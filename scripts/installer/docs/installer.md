@@ -19,8 +19,8 @@
 
 The installer copies content from this repo into a project or into the user's home folder, for one
 or more agents (`claude`, `agents`, `cursor`, `continue`, `opencode`). It installs skills from
-`skills/stable/` and `skills/experimental/`, and the `sdd-lite` harness from `harness/stable/`
-into `./sdd-lite/` of a consumer project (not into this catalog, not user-wide).
+`skills/stable/` and `skills/experimental/`, and the harnesses in `harness/stable/` (`sdd-lite`,
+`task-ledger`) into a consumer project (not into this catalog, not user-wide).
 
 It is plain JavaScript (ESM) for Node >= 20, with no dependencies and no build step, so the same code
 runs on macOS, Linux and Windows. `install.sh` and `install.cmd` are one-line launchers for
@@ -151,6 +151,9 @@ export default {
 ```
 
 - `items()` feeds the menu and `--list`; `groups` adds dividers and marks the default selection.
+  An item with `default: true` is what a non-interactive run installs when nothing was selected
+  (used by the harness installer for `sdd-lite`).
+- `nextSteps(ctx, items)` gets the items installed or updated in this run.
 - `units()` says which folder each item writes for each selected agent; the core derives states,
   plan, `--status` and `--uninstall` from it.
 - `kind: 'dir'` replaces a folder. `kind: 'sync-dir'` updates a folder in place and keeps
@@ -161,10 +164,18 @@ The skills installer lists folders with a `SKILL.md` (stable first; an experimen
 same name as a stable one is not offered) and installs each one to `<agent folder>/skills/<name>`,
 without `evals/`, `*-workspace`, `README.md`, `USAGE.md` and `.DS_Store`.
 
-The harness installer copies `harness/stable/sdd-lite` to `./sdd-lite/` (`sync-dir`) and
-`sddl-init` to `<agent>/skills/sddl-init`. It is project-only, cannot be uninstalled by this
-tool, and is not offered when the destination is this catalog repo. After install, run
-`sddl-init` in the agent.
+The harness installer has two items:
+
+- `sdd-lite` (default): copies `harness/stable/sdd-lite` to `./sdd-lite/` (`sync-dir`) and
+  `sddl-init` to `<agent>/skills/sddl-init`. After install, run `sddl-init` in the agent.
+- `task-ledger`: copies only `tl-task` and `tl-impact` to `<agent>/skills/`; the package itself
+  is not copied, and the registry the skills create (`.local/task-ledger/`) is never touched.
+  After install, ask the agent to run `tl-task init`.
+
+Select them with `--items a,b` or `--all`; the menu preselects both. A run with `-y` (or without a
+terminal) and no selection installs only `sdd-lite`, so `./install.sh harness --project PATH -y`
+keeps its meaning. It is project-only, cannot be uninstalled by this tool, and is not offered when
+the destination is this catalog repo.
 
 ## Configuration
 
@@ -177,7 +188,7 @@ tool, and is not offered when the destination is this catalog repo. After instal
 
 | Condition | Result |
 |---|---|
-| No terminal, or `-y`, and a question has no flag | Error naming the flag to use (agents fall back to the default instead) |
+| No terminal, or `-y`, and a question has no flag | Error naming the flag to use (agents and harness items fall back to the default instead) |
 | No terminal and no `-y` at the confirmation | Error: `add -y to confirm` |
 | `unmanaged` units with `-y` | Skipped; with `--force` they are overwritten |
 | `manifest.json` unreadable | Renamed to `manifest.json.broken`, the run continues with an empty one (`--status` only warns) |
@@ -198,7 +209,8 @@ were skipped or failed; `130` Ctrl-C in a menu.
   exists (`--status` lists them).
 - Windows support (`install.cmd`, retries, case-insensitive paths) is designed but not yet tested on
   Windows. The `EXDEV` fallback has not been tested either.
-- `--skills`, `--all` and `--experimental` are skill-only; using them with `harness` is an error.
+- `--skills` and `--experimental` are skill-only and `--items` is harness-only; using them with
+  the other installer is an error. `--items` without an installer name implies `harness`.
 - The harness cannot be uninstalled by this tool and cannot be installed user-wide or into this
   catalog repo.
 

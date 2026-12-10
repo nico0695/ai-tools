@@ -11,7 +11,7 @@ export interface Context {
 }
 
 export interface Group { id: string; note?: string; default?: boolean; }
-export interface Item { id: string; description: string; group?: string; }
+export interface Item { id: string; description: string; group?: string; default?: boolean; }
 
 export interface Unit {
   item: string;
@@ -35,5 +35,5 @@ export interface Installer {
   existing?: ExistingMode;
   items(): Item[];
   units(item: Item, ctx: Context): Unit[];
-  nextSteps?(ctx: Context): string[];
+  nextSteps?(ctx: Context, items: Item[]): string[];
 }

@@ -28,8 +28,20 @@ test('omitted installer with --all is skills', async () => {
 });
 
 test('skill flags cannot be used with harness', async () => {
-  await assert.rejects(() => pickInstaller(parseCli(['harness', '--all']), false), /--all cannot be used with harness/);
   await assert.rejects(() => pickInstaller(parseCli(['harness', '--skills', 'x']), false), /--skills cannot be used with harness/);
+  await assert.rejects(() => pickInstaller(parseCli(['harness', '--all', '--experimental']), false), /--experimental cannot be used with harness/);
+});
+
+test('harness accepts --items and --all', async () => {
+  assert.deepEqual(parseCli(['harness', '--items', 'sdd-lite,task-ledger']).items, ['sdd-lite', 'task-ledger']);
+  assert.equal((await pickInstaller(parseCli(['harness', '--all']), false)).id, 'harness');
+  assert.equal((await pickInstaller(parseCli(['harness', '--items', 'task-ledger']), false)).id, 'harness');
+});
+
+test('--items implies harness and cannot be used with skills', async () => {
+  assert.equal((await pickInstaller(parseCli(['--items', 'task-ledger']), false)).id, 'harness');
+  await assert.rejects(() => pickInstaller(parseCli(['skills', '--items', 'x']), false), /--items cannot be used with skills/);
+  await assert.rejects(() => pickInstaller(parseCli(['--items', 'x', '--skills', 'y']), false), /--skills cannot be used with harness/);
 });
 
 test('non-interactive install needs an installer name when harness is offered', async () => {

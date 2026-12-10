@@ -27,8 +27,8 @@ function groupStates(states) {
   return STATE_ORDER.map((state) => {
     const matched = states.filter((s) => s.state === state);
     if (!matched.length) return '';
-    const providers = matched.map((s) => s.provider || 'project');
-    return `${state}: ${providers.join(', ')}`;
+    const providers = new Set(matched.map((s) => s.provider || 'project'));
+    return `${state}: ${[...providers].join(', ')}`;
   }).filter(Boolean).join(' · ');
 }
 
@@ -65,13 +65,15 @@ async function chooseScope(installer, args, interactive) {
 
 async function chooseItems(installer, args, interactive, scope, base, manifest) {
   const items = orderedItems(installer);
-  if (args.skills) {
-    const unknown = args.skills.find((id) => !items.some((i) => i.id === id));
+  const ids = args.items ?? args.skills;
+  if (ids) {
+    const unknown = ids.find((id) => !items.some((i) => i.id === id));
     if (unknown) throw new Error(`unknown item: ${unknown} (try --list)`);
-    return items.filter((i) => args.skills.includes(i.id));
+    return items.filter((i) => ids.includes(i.id));
   }
   if (args.all) return items.filter((i) => args.experimental || !tag(installer, i));
   if (items.length === 1) return items;
+  if (!interactive && items.some((i) => i.default)) return items.filter((i) => i.default);
   if (!interactive) throw new Error('use --skills or --all');
   const options = [];
   let marked = false;
@@ -83,7 +85,7 @@ async function chooseItems(installer, args, interactive, scope, base, manifest) 
     const states = presence(installer, item, scope, base, manifest);
     const worst = MARK_PRIORITY.find((s) => states.some((p) => p.state === s));
     marked ||= Boolean(worst);
-    const providers = states.length ? `[${states.map((s) => s.provider).join(',')}] ` : '';
+    const providers = states.length ? `[${[...new Set(states.map((s) => s.provider))].join(',')}] ` : '';
     options.push({ value: item.id, label: item.id, mark: worst && MARKS[worst], hint: providers + item.description });
   }
   const picked = await multiselect({
@@ -128,7 +130,7 @@ function printPlan(installer, plan, items, base, scope, providers) {
     }
     if (agents.length) {
       const states = agents.map((u) => ({ provider: u.provider, state: u.state }));
-      const line = states.every((s) => s.state === states[0].state) ? `${states[0].state}: ${states.map((s) => s.provider).join(', ')}` : groupStates(states);
+      const line = groupStates(states);
       log(`  ${item.id.padEnd(26)} ${tagText} ${line}`);
     }
   }
@@ -171,7 +173,7 @@ export async function runInstall(installer, args) {
   }
   const { dir, manifest } = openTarget(scope, base);
 
-  const items = await chooseItems(installer, args, interactive, scope, base, manifest);
+  let items = await chooseItems(installer, args, interactive, scope, base, manifest);
   if (isCancel(items)) return cancelled();
   if (!items.length) return nothing('nothing selected');
   const providers = await chooseProviders(installer, args, interactive, scope, base);
@@ -180,6 +182,10 @@ export async function runInstall(installer, args) {
 
   const ctx = createContext({ scope, base, repo: REPO, providers });
   const plan = buildPlan(items.flatMap((item) => installer.units(item, ctx)), manifest, base, installer.existing ?? 'unmanaged');
+  const empty = items.filter((i) => !plan.some((u) => u.item === i.id));
+  empty.forEach((i) => warn(`${i.id}: no agent selected, skipped`));
+  items = items.filter((i) => !empty.includes(i));
+  if (!plan.length) return 0;
   printPlan(installer, plan, items, base, scope, providers);
 
   if (plan.every((u) => u.state === 'up to date')) {
@@ -228,7 +234,9 @@ export async function runInstall(installer, args) {
   log(`${bold('Done')}  ${done.size} installed or updated${upToDate ? ` · ${upToDate} up to date` : ''}`);
   if (skipped.length) warn(`skipped (unmanaged): ${skipped.join(', ')}  (--force to overwrite)`);
   if (backupCleared && existsSync(backupRoot)) log(dim(`Replaced copies kept in ${tilde(backupRoot)}`));
-  if (done.size && installer.nextSteps) installer.nextSteps(ctx).forEach((line) => log(dim(line)));
+  if (done.size && installer.nextSteps) {
+    installer.nextSteps(ctx, items.filter((i) => done.has(i.id))).forEach((line) => log(dim(line)));
+  }
   log(dim(HINTS));
   return !done.size && (skipped.length || failed) ? 1 : 0;
 }
