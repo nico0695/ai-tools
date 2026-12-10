@@ -85,7 +85,8 @@ the name exists in both stages, stable is installed.
 Copies `harness/stable/sdd-lite` to `./sdd-lite/` and `sddl-init` into the chosen agent.
 Then run `sddl-init` in that agent. Project only: no `--user`, no `--uninstall`. An update
 overwrites the package and leaves `project-context.md`, `skill-catalog.md`, and `openspec/`.
-`--status` also reports harness installs.
+`--status` also reports harness installs. The harness menu also offers `task-ledger`
+(preselected); `-y` without `--items`/`--all` installs only sdd-lite (both: [harness/stable/README.md](./harness/stable/README.md)).
 
 Guide: [harness/stable/README.md](./harness/stable/README.md),
 [USER-GUIDE.md](./harness/stable/sdd-lite/USER-GUIDE.md).

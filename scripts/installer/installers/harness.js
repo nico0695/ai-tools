@@ -2,8 +2,41 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { REPO } from '../core/context.js';
 
-const SRC = path.join(REPO, 'harness', 'stable', 'sdd-lite');
+const ROOT = path.join(REPO, 'harness', 'stable');
+const SDD = path.join(ROOT, 'sdd-lite');
+const TL = path.join(ROOT, 'task-ledger');
 const PRESERVE = ['project-context.md', 'skill-catalog.md', 'openspec'];
+
+const HARNESSES = [
+  {
+    id: 'sdd-lite',
+    default: true,
+    description: 'Structured workflow for bounded repo changes',
+    src: SDD,
+    skills: ['sddl-init'],
+    next: ['Next: run sddl-init in your agent to finish project setup', '  skill: sdd-lite/skills/sddl-init/SKILL.md'],
+  },
+  {
+    id: 'task-ledger',
+    description: 'Local task files: capture, formalize, resume, close; read-only impact analysis',
+    src: TL,
+    skills: ['tl-task', 'tl-impact'],
+    next: ['Next (task-ledger): ask your agent to run "tl-task init" to create the registry'],
+  },
+];
+
+const find = (id) => HARNESSES.find((h) => h.id === id);
+
+function skillUnits(item, ctx) {
+  const { src, skills } = find(item.id);
+  return ctx.providers.flatMap((provider) => skills.map((name) => ({
+    item: item.id,
+    provider,
+    kind: 'dir',
+    src: path.join(src, 'skills', name),
+    dest: path.join(ctx.providerDir(provider), 'skills', name),
+  })));
+}
 
 /** @type {import('../types.js').Installer} */
 export default {
@@ -16,30 +49,17 @@ export default {
   allowUninstall: false,
   existing: 'update',
   groups: [{ id: 'stable', default: true }],
-  items: () => {
-    if (!existsSync(path.join(SRC, 'skills', 'sddl-init', 'SKILL.md'))) {
-      throw new Error(`sdd-lite package not found in ${SRC}`);
+  items: () => HARNESSES.map((h) => {
+    if (!h.skills.every((name) => existsSync(path.join(h.src, 'skills', name, 'SKILL.md')))) {
+      throw new Error(`${h.id} package not found in ${h.src}`);
     }
-    return [{ id: 'sdd-lite', group: 'stable', description: 'Structured workflow for bounded repo changes' }];
-  },
+    return { id: h.id, group: 'stable', description: h.description, ...(h.default && { default: true }) };
+  }),
   units: (item, ctx) => [
-    {
-      item: item.id,
-      kind: 'sync-dir',
-      src: SRC,
-      dest: path.join(ctx.base, 'sdd-lite'),
-      preserve: PRESERVE,
-    },
-    ...ctx.providers.map((provider) => ({
-      item: item.id,
-      provider,
-      kind: 'dir',
-      src: path.join(SRC, 'skills', 'sddl-init'),
-      dest: path.join(ctx.providerDir(provider), 'skills', 'sddl-init'),
-    })),
+    ...(item.id === 'sdd-lite'
+      ? [{ item: item.id, kind: 'sync-dir', src: SDD, dest: path.join(ctx.base, 'sdd-lite'), preserve: PRESERVE }]
+      : []),
+    ...skillUnits(item, ctx),
   ],
-  nextSteps: () => [
-    'Next: run sddl-init in your agent to finish project setup',
-    '  skill: sdd-lite/skills/sddl-init/SKILL.md',
-  ],
+  nextSteps: (ctx, items) => items.flatMap((item) => find(item.id).next),
 };

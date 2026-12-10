@@ -7,6 +7,7 @@ JavaScript for Node >= 20: no dependencies, no build step, no `npm install`.
 ./install.sh                                   # interactive: Skills or Harness
 ./install.sh --project ~/app --all -y          # stable skills into a project, no questions
 ./install.sh harness --project ~/app -y        # sdd-lite into a project, then run sddl-init
+./install.sh harness --project ~/app --items task-ledger -y   # task-ledger skills only
 ./install.sh --status                          # what is installed and whether it is up to date
 node scripts/installer/cli.js --help           # same thing without the launcher
 ```
