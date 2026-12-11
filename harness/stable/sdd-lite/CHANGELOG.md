@@ -1,5 +1,35 @@
 # Changelog — sdd-lite
 
+## Unreleased — Release-scoped archive (same wrapper contract 0.4)
+
+Date: 2026-12-11
+
+### Why
+
+`sddl-archive` was built for clean-up once changes piled up: an accumulation check at session start, a 7-row classification rubric, related-change clusters, four dispositions, and one `archive-report.md` per change with manual reopen steps. In practice changes are archived when a release is cut, and per-change reports gave no view of what a release contained.
+
+### What changed
+
+- **Out of the normal flow.** The closeout offer after final QA is now delivery only (`yes` / `no`). The session-start accumulation check is gone. `sddl-archive` runs only when the user asks to archive a release, and the release label always comes from the user.
+- **One run archives one release.** Changes move to `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/`. Dropped changes go to that release's `_discarded/{change-name}/` for manual deletion.
+- **Release notes instead of per-change reports.** `RELEASE.md` groups the release as Added / Fixed / Changed (from `objective`), Planned, and Dropped. Every value is extracted from existing digests (proposal summary, QA verdict and residual risks, recorded commits); missing data is `not recorded`. The `archive_review` decision is recorded there.
+- **Cumulative changelog.** `archive/CHANGELOG.md` gets one new section per release at the top, linking to its `RELEASE.md`. Earlier sections are never edited. A paste-ready Added / Fixed / Changed block for the project's own changelog is printed, never written.
+- **Simpler selection.** Completed changes with a `pass` / `pass_with_warnings` verdict are preselected; `planned` and unfinished changes are opt-in (unfinished ones need a one-line reason); a `fail` verdict can never be selected. One table with `ok | add N | remove N | cancel`.
+- **No state edits.** A moved `state.yaml` is not touched; living under `archive/` is what marks a change archived. Reopening is moving the folder back.
+
+### Removed
+
+- `single` / `batch` modes, the stale and blocked candidate classes, relatedness clusters, and the `abandoned` / `superseded` dispositions
+- `templates/artifacts/archive-report.md` (replaced by `release-notes.md` and `archive-changelog.md`)
+- the archive option in `orchestrator/modules/closeout-runtime.md` and the accumulation check in `SDDL-RUNTIME.md`
+
+### Compatibility
+
+- `config.yaml` `archive.suggest_threshold` and `archive.stale_days` are deprecated and ignored; older files still validate.
+- `lifecycle_status: archived` and `artifacts.archive_report` stay in `state.schema.yaml` as legacy values for changes archived before this version.
+- Existing `archive/{YYYY-MM-DD}-{change-name}/` folders stay where they are. No migration is needed.
+- `sddl-delivery` now looks for archived changes inside release folders, and uses the release folder date as the archive date.
+
 ## Unreleased — Codex model refresh
 
 Date: 2026-10-27

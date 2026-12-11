@@ -41,7 +41,7 @@ flowchart TB
     Orc -.reads for shared vocabulary.-> L3
 ```
 
-**Layer 1 — Orchestrator.** `orchestrator/SDDL-RUNTIME.md` is the main-session event loop: read minimal persisted evidence, decide the next stage, build a compact handoff, dispatch, process the result, repeat. It loads one normative module only when review, combined closeout, or exceptional recovery is active. See [orchestrator.md](./orchestrator.md).
+**Layer 1 — Orchestrator.** `orchestrator/SDDL-RUNTIME.md` is the main-session event loop: read minimal persisted evidence, decide the next stage, build a compact handoff, dispatch, process the result, repeat. It loads one normative module only when review, closeout, or exceptional recovery is active. See [orchestrator.md](./orchestrator.md).
 
 **Layer 2 — Skills.** Twelve `SKILL.md` files under `skills/sddl-*/`. Each is a phase executor: it receives a handoff envelope, does one bounded unit of work, writes its own owned artifact(s), and returns a structured result. Skills never become nested orchestrators and never launch sub-agents themselves. Host CLI adapters under `templates/agents/` choose model, effort, and tools; they do not copy skill algorithms. Two skills (`sddl-code-review`, `sddl-judgment-day`) are protocols the orchestrator executes directly rather than linear stages — their lens/judge workers are read-only and the orchestrator itself writes `review-ledger.md`. See [skills.md](./skills.md) and [review-protocols.md](./review-protocols.md).
 
@@ -100,8 +100,8 @@ Everything generated at project-usage time lives under `./sdd-lite/` in the *con
                                    # execution-log.md, qa-report.md, and conditional artifacts
     reviews/{target-slug}/        # standalone review-ledger.md, no active change
     delivery/{target-slug}/       # standalone delivery-report.md
-    archive/{YYYY-MM-DD}-{change-name}/
-    archive/_discarded/{YYYY-MM-DD}-{change-name}/
+    archive/CHANGELOG.md          # cumulative, newest release first
+    archive/{YYYY-MM-DD}-{release-slug}/   # RELEASE.md, archived changes, _discarded/
 ```
 
 Full artifact ownership table: see [config-and-state.md](./config-and-state.md).
@@ -113,7 +113,7 @@ Full artifact ownership table: see [config-and-state.md](./config-and-state.md).
 | more phases and artifacts | fewer phases and artifacts |
 | heavier orchestration | thin coordinator plus delegated workers |
 | separate stage QA and final verify | one `sddl-qa-review` skill with `stage`/`final` modes |
-| archive is a strict gate after verify, `planner` never archives | `sddl-archive` records an explicit `disposition`; `planner` changes are archivable at `planned` |
+| archive is a strict gate after verify, `planner` never archives | `sddl-archive` is release-scoped and user-initiated; `planner` changes may join a release under `Planned` |
 | heavier governance | faster flow with explicit escalation when safety drops |
 
 ## Multi-AI integration

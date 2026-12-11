@@ -105,15 +105,17 @@ properties:
         type: string
         const: "./sdd-lite/openspec/delivery"
   archive:
+    description: "Deprecated and ignored. sddl-archive is release-scoped and user-initiated, so there is no cleanup suggestion. Kept so older config.yaml files still validate."
+    deprecated: true
     type: object
     additionalProperties: false
     properties:
       suggest_threshold:
-        description: "Archivable changes that trigger a cleanup suggestion at session start."
+        deprecated: true
         type: integer
         minimum: 1
       stale_days:
-        description: "Age after which a draft or planning change becomes a stale candidate."
+        deprecated: true
         type: integer
         minimum: 1
   delivery:

@@ -40,7 +40,10 @@ sddl-init (bootstrap, una sola vez)
   -> sddl-code-review   (ofrecido si el diff no es trivial: review 4R con ledger)
   -> sddl-qa-review     (revision por etapa o final; la final consume el ledger)
   -> cierre             (una sola oferta al completar el cambio:
-                         delivery / archive / ambos / ninguno)
+                         redactar el delivery? si / no)
+
+mas tarde, cuando cortas un release:
+  sddl-archive {release} -> RELEASE.md + archive/CHANGELOG.md
 ```
 
 Cada etapa necesita tu aprobacion antes de avanzar. El executor nunca avanza solo a la siguiente etapa.
@@ -118,7 +121,7 @@ Lee `state.yaml` y retoma desde donde quedo.
 | `sddl-deep-explorer` | Analisis read-only para resolver incognitas antes de disenar |
 | `sddl-qa-review` | Revision por etapa (`stage`) o cierre final (`final`) |
 | `sddl-delivery` | Redacta el mensaje de commit, la descripcion del PR y el contenido del ticket. Nunca ejecuta git ni llama a un tracker |
-| `sddl-archive` | Mueve cambios terminados, planificados o abandonados al arbol de archivo. Nunca borra ni fusiona |
+| `sddl-archive` | Archiva un release a pedido: mueve sus cambios fuera de `changes/` y escribe las notas del release. Nunca se ofrece solo, nunca borra ni fusiona |
 
 ### Los 2 loops de review en corto
 
@@ -160,47 +163,44 @@ Para personalizar un formato pedile la plantilla: se copia una sola vez a `./sdd
 
 ---
 
-## Archivar cambios (`sddl-archive`)
+## Archivar un release (`sddl-archive`)
 
-Cuando un cambio deja de estar activo, `sddl-archive` lo saca de `changes/` sin perder el registro. Es contabilidad, no control de calidad: confia en el veredicto de `sddl-qa-review` y nunca lo reemplaza.
+`sddl-archive` archiva un release, no un cambio suelto. Lo corres vos cuando cortas un release (por ejemplo `"archivar release v1.4.0"`). El nombre del release siempre lo das vos: nunca se deduce de tags de git ni de fechas. Hasta entonces los cambios completados quedan en `changes/`; ni la oferta de cierre ni el inicio de sesion proponen archivar.
 
-Cada cambio archivado conserva todos sus artefactos y suma un `archive-report.md` corto con la disposicion, el veredicto y los pasos exactos para reabrirlo.
+Es contabilidad, no control de calidad: confia en el veredicto de `sddl-qa-review` y nunca lo reemplaza.
 
-| `disposition` | Que significa | Destino |
-|---|---|---|
-| `closed` | cambio terminado, QA final paso | `archive/` |
-| `planned` | objetivo `planner` que quedo en `planned` | `archive/` |
-| `abandoned` | el trabajo se corto y no sigue | `archive/_discarded/` |
-| `superseded` | reemplazado por otro cambio | `archive/` |
-
-Dos modos:
-
-- **`single`** — un cambio. Se ofrece al cerrar con `sddl-qa-review` en modo `final`, o a pedido.
-- **`batch`** — triage interactivo de todos los candidatos:
+Una sola tabla de confirmacion:
 
 ```
-#  change-name              status        edad   veredicto    propuesta
-1  add-user-auth            completed     12d    pass         archive (closed)
-2  fix-login-redirect       completed     31d    pass_warn    archive (closed)
-3  refactor-api-client      draft         45d    -            discard (abandoned)  <- confirmar
-4  add-payment-flow         implementing   3d    -            mantener activo
+Release v1.4.0 -> ./sdd-lite/openspec/archive/2026-12-11-v1.4.0/
 
-Relacionados: [1, 2] prefijo compartido + 60% de archivos en comun
+#  change-name           status        verdict     section   selected
+1  add-user-auth         completed     pass        Added     yes
+2  fix-login-redirect    completed     pass_warn   Fixed     yes
+3  plan-billing-v2       planned       -           Planned   no
+4  refactor-api-client   draft         -           Dropped   no
+5  migrate-db-layer      completed     fail        -         excluded
 
-Acciones: all | none | 1,3 | 1-4 | inspect 3 | skip 4 | done
+Actions: ok | add 3,4 | remove 2 | cancel
 ```
 
-Nada se mueve hasta `done`. `inspect N` muestra el detalle de un cambio sin tocar la seleccion. Solo los candidatos `ready` se preseleccionan; los stale y bloqueados piden confirmacion individual, y `abandoned` pide un motivo de una linea.
+- Los completados con QA `pass` o `pass_with_warnings` vienen seleccionados. La seccion sale de `objective`: `new-feature` -> Added, `bug-fix` -> Fixed, `refactor-rework` -> Changed.
+- Los `planned` entran solo si los agregas (Planned).
+- Cualquier otro entra solo si lo agregas con un motivo de una linea (Dropped), y va a la carpeta `_discarded/` del release.
+- Un QA `fail` nunca se archiva.
+- Nada se mueve hasta `ok`.
 
-Tres reglas duras:
+Resultado:
 
-- **Nunca borra.** Los `abandoned` van a `_discarded/` y la skill te imprime el path literal y el comando para que lo borres vos. Te avisa si `sdd-lite/` esta en `.gitignore`, porque ahi el borrado es definitivo.
-- **Nunca fusiona.** Los cambios relacionados quedan referenciados en `related_changes`; combinar su contenido es un cambio nuevo, no una accion de archive.
-- **Nunca automatico.** Cada movimiento necesita una decision tuya registrada.
+- `archive/{fecha}-{release}/{nombre}/` — cada cambio, movido entero. Su `state.yaml` no se toca.
+- `archive/{fecha}-{release}/_discarded/{nombre}/` — los descartados, para que los borres vos si no sirven. La skill imprime el `rm -rf` con el path literal y avisa si `sdd-lite/` esta en `.gitignore`, pero nunca lo ejecuta.
+- `archive/{fecha}-{release}/RELEASE.md` — notas del release armadas solo con datos que ya existen: resumen del proposal, veredicto y riesgos residuales del QA, commits registrados. Lo que falta queda como `not recorded`; nunca se inventa.
+- `archive/CHANGELOG.md` — el release nuevo se agrega arriba, con link a su `RELEASE.md`. Los releases anteriores no se editan.
+- Un bloque Added / Fixed / Changed listo para pegar en el changelog del proyecto, que se imprime en el chat y nunca se escribe en el repo.
 
-Reabrir es mover la carpeta de vuelta a `changes/{nombre}/` y aplicar la edicion de estado que el reporte deja escrita.
+Reabrir un cambio es mover su carpeta de vuelta a `changes/{nombre}/`. No hace falta editar el estado.
 
-**Sugerencia por acumulacion.** `sdd-lite` no tiene evento de fin de sesion, asi que el orquestador chequea una vez al inicio: si los cambios archivables llegan a `archive.suggest_threshold` en `config.yaml` (default 15), te ofrece limpiarlos en una linea y sigue con lo tuyo igual. Cuenta los archivables, no el total.
+Los cambios archivados antes de esta version (`archive/{fecha}-{nombre}/` con `archive-report.md`) quedan donde estan.
 
 ---
 
@@ -227,10 +227,12 @@ Reabrir es mover la carpeta de vuelta a `changes/{nombre}/` y aplicar la edicion
     delivery/{target}/
       delivery-report.md      # delivery independiente sin cambio activo
     archive/
-      {AAAA-MM-DD}-{nombre}/
-        archive-report.md     # mas todos los artefactos que tenia el cambio
-      _discarded/
-        {AAAA-MM-DD}-{nombre}/  # abandonados, esperando que los borres vos
+      CHANGELOG.md            # acumulado, el release mas nuevo arriba
+      {AAAA-MM-DD}-{release}/
+        RELEASE.md            # notas del release y la decision de archivo
+        {nombre}/             # todos los artefactos del cambio, sin editar
+        _discarded/
+          {nombre}/           # descartados, esperando que los borres vos
 ```
 
 `archive/` es hermano de `changes/`, no hijo, asi que `changes/*/` siempre lista solo cambios activos.

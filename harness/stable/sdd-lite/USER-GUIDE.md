@@ -79,7 +79,7 @@ In those cases, **escalate to `sdd-v2`**.
 | **Checkpoint / approval** | Explicit confirmation point before each later stage starts (mandatory for code-touching stages). |
 | **Digest** | Short summary at the top of each artifact, reusable by downstream stages without rereading the full body. |
 
-The main SDD session keeps `orchestrator/SDDL-RUNTIME.md` loaded. Review, combined closeout, and exceptional recovery rules are separate modules loaded only when their event occurs. Delegated workers carry explicit controls that prevent them from loading the runtime or becoming nested orchestrators.
+The main SDD session keeps `orchestrator/SDDL-RUNTIME.md` loaded. Review, closeout, and exceptional recovery rules are separate modules loaded only when their event occurs. Delegated workers carry explicit controls that prevent them from loading the runtime or becoming nested orchestrators.
 
 ---
 
@@ -150,7 +150,7 @@ Main sections (validated by `schemas/config.schema.yaml`):
 | `quality_commands` | Commands for `install`, `test`, `build`, `lint`, `typecheck`, and optional `format`, `dev`. |
 | `bootstrap` | Metadata: `status` (`created`/`refreshed`/`already_usable`), `strategy`, timestamps, refresh flags, observed files and paths. |
 | `conventions` | `persisted_language: en`, `chat_language` (`es`/`en`), `asks_only_when_material`, etc. |
-| `archive` | Optional. `suggest_threshold` (default 15) and `stale_days` (default 30) for the cleanup suggestion. |
+| `archive` | Deprecated and ignored. Older `config.yaml` files may still carry it; it is safe to delete. |
 | `delivery` | Optional. `base_branch`, `pr_suggest_min_commits` (default 3), and `output_language` for `sddl-delivery`. |
 | `ai_setups` | Result of `sddl-init` steps 4–7: `detected`, `configured`, `skills_installed`, `agents_installed`, `wrappers_injected`. Optional top-level `execution_profiles` overrides adapter model/effort. |
 | `metadata` | `bootstrap_version`, `package_mode: lite`, `planner_terminal_skill: sddl-plan`, `final_closure_skill: sddl-qa-review`. |
@@ -188,10 +188,12 @@ All runtime files live under `./sdd-lite/`:
       {target-slug}/
         delivery-report.md   # standalone delivery runs without an active change
     archive/
-      {YYYY-MM-DD}-{change-name}/
-        archive-report.md    # plus every artifact the change had
-      _discarded/
-        {YYYY-MM-DD}-{change-name}/   # abandoned, pending manual deletion
+      CHANGELOG.md           # cumulative, newest release first
+      {YYYY-MM-DD}-{release-slug}/
+        RELEASE.md           # release notes plus the archive decision
+        {change-name}/       # every artifact the change had, unedited
+        _discarded/
+          {change-name}/     # dropped, pending manual deletion
 ```
 
 `archive/` is a sibling of `changes/`, not a child, so `changes/*/` always lists active changes only.
@@ -210,7 +212,8 @@ All runtime files live under `./sdd-lite/`:
 | `qa-report.md` | `sddl-qa-review` | Review findings and closeout evidence. |
 | `review-ledger.md` | orchestrator (via `sddl-code-review` / `sddl-judgment-day`) | 4R or judgment-day findings, corroboration, and fix rounds. |
 | `delivery-report.md` | `sddl-delivery` | Frozen delivery target, commit correlation evidence, recorded SHAs. |
-| `archive-report.md` | `sddl-archive` | Disposition, final verdict, and explicit reopen steps. |
+| `RELEASE.md` | `sddl-archive` | What one archived release contained and the decision that archived it. |
+| `archive/CHANGELOG.md` | `sddl-archive` | Cumulative list of archived releases, newest first. |
 
 ### Artifact budget (guidance)
 
@@ -242,7 +245,7 @@ All runtime files live under `./sdd-lite/`:
 | `sddl-deep-explorer` | Bounded, **read-only** analysis when a material unknown blocks routing. | Nothing persistent by default. |
 | `sddl-qa-review` | Unified review in `stage` or `final` mode. | `qa-report.md`, `state.yaml`. |
 | `sddl-delivery` | Drafts the commit message, PR description, and ticket content for work already done. `commit`, `pr`, or `ticket` mode. | `delivery-report.md`, `state.yaml`. |
-| `sddl-archive` | Moves finished, planned, or abandoned changes into the archive tree. `single` or `batch` mode. | `archive/{YYYY-MM-DD}-{change-name}/archive-report.md`. |
+| `sddl-archive` | Archives a release on request: moves its changes out of `changes/` and writes release notes. Never offered automatically. | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md`, `archive/CHANGELOG.md`. |
 
 Execution profiles (CLI adapters, not extra stages):
 
@@ -267,7 +270,7 @@ Key rules:
 - `sddl-code-review` and `sddl-judgment-day` are orchestrator-executed protocols: their lens/judge workers are read-only and only the orchestrator writes `review-ledger.md`. They never close a change and never apply fixes directly — fixes always flow through `plan.md` and `stage_approval`.
 - `sddl-judgment-day` is opt-in only and replaces the 4R review for its target (never run both on the same target).
 - `sddl-delivery` drafts text only: it never runs a git write command, never calls an issue tracker, and never changes `lifecycle_status`.
-- `sddl-archive` never deletes, never merges changes, and never moves anything without a recorded decision per change.
+- `sddl-archive` runs only when you archive a release and give its label. It never deletes, never merges changes, never edits a moved change, and moves nothing before you answer `ok`.
 
 ### The two review loops in short
 
@@ -304,8 +307,10 @@ preflight
   -> sddl-qa-review (stage) when useful
   -> sddl-executor / sddl-code-review / sddl-qa-review (stage) as needed
   -> sddl-qa-review (final, consumes review-ledger.md as evidence when it exists)
-  -> closeout offer once the change is completed:
-       sddl-delivery / sddl-archive / both (delivery first) / neither
+  -> closeout offer once the change is completed: draft the delivery with sddl-delivery? yes / no
+
+later, when you cut a release:
+  sddl-archive {release-label} -> RELEASE.md + archive/CHANGELOG.md
 ```
 
 ### Standalone review flows
@@ -378,45 +383,42 @@ To customize a format, ask for the template: it is copied once into `./sdd-lite/
 
 ### Archive flow
 
-`sddl-archive` moves changes out of `changes/` once they no longer belong there. It is bookkeeping, not a second quality gate: it trusts the QA verdict and never compensates for a missing or failed review.
+`sddl-archive` archives a release, not a single change. Run it when you cut a release (for example, "archive release v1.4.0"). The label always comes from you; it is never guessed from git tags or dates. Until then, completed changes stay in `changes/`: neither the closeout offer nor the session start proposes archiving.
 
-Each archived change keeps every artifact it had, plus a short `archive-report.md` recording its disposition, verdict, and exact reopen steps.
+It is bookkeeping, not a second quality gate: it trusts the QA verdict and never compensates for a missing or failed review.
 
-| `disposition` | Meaning | Destination |
-|---|---|---|
-| `closed` | finished change, QA final passed | `archive/` |
-| `planned` | `planner` objective that ended at `planned` | `archive/` |
-| `abandoned` | work stopped and will not continue | `archive/_discarded/` |
-| `superseded` | replaced by another change | `archive/` |
-
-Two modes:
-
-- **`single`** — one change. Reached through the closeout offer after `sddl-qa-review` in `final` mode, or on direct request.
-- **`batch`** — interactive triage of every candidate:
+One confirmation table:
 
 ```text
-#  change-name              status        age    verdict      proposal
-1  add-user-auth            completed     12d    pass         archive (closed)
-2  fix-login-redirect       completed     31d    pass_warn    archive (closed)
-3  refactor-api-client      draft         45d    -            discard (abandoned)  <- confirm
-4  add-payment-flow         implementing   3d    -            keep active
+Release v1.4.0 -> ./sdd-lite/openspec/archive/2026-12-11-v1.4.0/
 
-Related: [1, 2] shared prefix + 60% file overlap
+#  change-name           status        verdict     section   selected
+1  add-user-auth         completed     pass        Added     yes
+2  fix-login-redirect    completed     pass_warn   Fixed     yes
+3  plan-billing-v2       planned       -           Planned   no
+4  refactor-api-client   draft         -           Dropped   no
+5  migrate-db-layer      completed     fail        -         excluded
 
-Actions: all | none | 1,3 | 1-4 | inspect 3 | skip 4 | done
+Actions: ok | add 3,4 | remove 2 | cancel
 ```
 
-Nothing moves until `done`. `inspect N` shows a change digest without changing the selection. Only `ready` candidates are ever preselected; stale and blocked ones need individual confirmation, and `abandoned` needs a one-line reason.
+- Completed changes with a `pass` or `pass_with_warnings` verdict are preselected. Their section comes from `objective`: `new-feature` → Added, `bug-fix` → Fixed, `refactor-rework` → Changed.
+- `planned` changes join only if you add them (Planned).
+- Anything else joins only if you add it with a one-line reason (Dropped), and goes to the release's `_discarded/` folder.
+- A `fail` verdict is never archived.
+- Nothing moves before `ok`.
 
-Three hard rules:
+Result:
 
-- **Never deletes.** `abandoned` changes go to `_discarded/`, and the skill prints the literal path plus the deletion command for you to run manually. It warns you when `sdd-lite/` is gitignored, because then deletion is permanent.
-- **Never merges.** Related changes are cross-referenced in `related_changes`; combining their content is a new change, not an archive action.
-- **Never automatic.** Every move needs a recorded decision.
+- `archive/{date}-{release-slug}/{change-name}/` — each change, moved intact. Its `state.yaml` is not edited.
+- `archive/{date}-{release-slug}/_discarded/{change-name}/` — dropped changes, for you to delete if you no longer need them. The skill prints the literal `rm -rf` path and warns when `sdd-lite/` is gitignored, but never runs it.
+- `archive/{date}-{release-slug}/RELEASE.md` — release notes built only from existing digests: proposal summary, QA verdict and residual risks, and recorded commits. Missing data is written as `not recorded`, never invented.
+- `archive/CHANGELOG.md` — the new release is added at the top, linking to its `RELEASE.md`. Earlier releases are never edited.
+- A paste-ready Added / Fixed / Changed block for the project's own changelog, printed in chat and never written to the repo.
 
-Reopening is a plain move back into `changes/{change-name}/` plus the state edit spelled out in the report.
+Reopening a change is moving its folder back to `changes/{change-name}/`. No state edit is needed.
 
-**Accumulation suggestion.** `sdd-lite` has no end-of-session event, so the orchestrator checks once at session start: when archivable changes reach `archive.suggest_threshold` in `config.yaml` (default 15), it offers cleanup in one line and continues either way. It counts archivable changes, not total ones — many legitimately active changes are not a problem.
+Changes archived before this release-scoped version (`archive/{date}-{change-name}/` with `archive-report.md`) stay where they are.
 
 ---
 
@@ -509,7 +511,7 @@ Expected flow:
 6. **S1 approval** → `sddl-executor` implements S1 only, records in `execution-log.md`.
 7. **S2 approval** → `sddl-executor` runs the planned tests.
 8. **`sddl-qa-review` in `final` mode** → on a `pass` verdict, marks the change `completed`.
-9. **Closeout offer** → one prompt with four options: draft the delivery, archive it, both (delivery first), or neither. Picking `both` gives you the commit / PR / ticket text plus a `delivery-report.md`, and then moves the change to `./sdd-lite/openspec/archive/{date}-{change-name}/` with that report inside it. Picking `neither` leaves the change in `changes/` and does not ask again.
+9. **Closeout offer** → one prompt: draft the delivery or not. `yes` gives you the commit / PR / ticket text plus a `delivery-report.md`; `no` does not ask again. Either way the change stays in `changes/` until you archive the release that ships it.
 
 ### Example 3 — Bug with unclear root cause
 
@@ -566,7 +568,7 @@ The orchestrator:
 | Heavier orchestration. | Thin coordinator plus delegated workers. |
 | Separate stage QA and final verify. | One `sddl-qa-review` skill with `stage` and `final` modes. |
 | Branch, PR, and issue support flows are reserved placeholders that were never implemented. | `sddl-delivery` drafts commit, PR, and ticket content in one skill, without ever executing git or calling a tracker. |
-| Archive is a strict gate after verify, and `planner` never archives. | `sddl-archive` records an explicit `disposition`, so finished, planned, and abandoned changes are all archivable without lying about the outcome. |
+| Archive is a strict gate after verify, and `planner` never archives. | `sddl-archive` is release-scoped and user-initiated: one run archives a release's changes (planned and dropped ones included, each in its own section) and writes its release notes. |
 | Heavier governance. | Faster flow with explicit escalation when safety drops. |
 
 Recommendation: use `sdd-lite` first for bounded work. Escalate to `sdd-v2` when the lite route is no longer safe (broad migrations, redesigns, repo-wide coordination).

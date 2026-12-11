@@ -19,7 +19,7 @@ Reference for each of the 12 canonical skills under `skills/sddl-*/`. For where 
 | `sddl-deep-explorer` | Bounded read-only analysis | none by default | — |
 | `sddl-qa-review` | Stage review or final closeout | `qa-report.md`, `state.yaml` | `stage` / `final` |
 | `sddl-delivery` | Draft commit/PR/ticket text | `delivery-report.md`, `state.yaml` | `commit` / `pr` / `ticket` |
-| `sddl-archive` | Move finished/planned/abandoned changes to archive | `archive/{date}-{change}/archive-report.md` | `single` / `batch` |
+| `sddl-archive` | Archive a release on user request | `archive/{date}-{release}/RELEASE.md`, `archive/CHANGELOG.md` | — |
 
 ## Artifact dependency chain
 
@@ -30,7 +30,7 @@ flowchart LR
     execution-log.md -.non-trivial diff.-> review-ledger.md
     review-ledger.md -.confirmed severe.-> plan.md
     qa-report.md -.final pass.-> delivery-report.md
-    qa-report.md -.final pass or planned.-> archive-report.md
+    qa-report.md -.release archive.-> RELEASE.md
 ```
 
 ## `sddl-init`
@@ -166,26 +166,23 @@ Orchestrator-executed review protocols, not linear stages — the orchestrator f
 | `pr` | pull request description | grouped by concern, no exhaustive file table |
 | `ticket` | corrected description + evidence + test steps + status | derives status from `qa_summary`/`open_risks`, never from impression |
 
-**Targets.** A named change (`changes/` then `archive/`), the active change by default, or — standalone — a resolved commit range correlated against known changes via a fixed rubric (`exact`/`confirmed`/`strong`/`moderate`/`weak`/`no-match`). Only `exact` correlations may be preselected; everything else needs an explicit user decision through the interactive selection loop (`all | none | 1,3 | 1-4 | inspect N | done`).
+**Targets.** A named change (`changes/`, then every release folder under `archive/`), the active change by default, or — standalone — a resolved commit range correlated against known changes via a fixed rubric (`exact`/`confirmed`/`strong`/`moderate`/`weak`/`no-match`). Only `exact` correlations may be preselected; everything else needs an explicit user decision through the interactive selection loop (`all | none | 1,3 | 1-4 | inspect N | done`).
 
 **Gate.** One `delivery_gate` checkpoint per run, before drafting anything: modes, frozen target, correlation class, output language (`en`/`chat`/`es`/`mixed`, or fixed via `delivery.output_language` in `config.yaml`).
 
 ## `sddl-archive`
 
-**Purpose.** Bookkeeping, not a second quality gate — moves changes out of `changes/` once they no longer belong there, trusting the QA verdict as-is.
+**Purpose.** Bookkeeping, not a second quality gate — archives a release when the user asks, trusting the QA verdict as-is. The release label always comes from the user. Never offered at closeout or at session start.
 
-| Disposition | Meaning | Destination |
-|---|---|---|
-| `closed` | finished, QA final passed | `archive/` |
-| `planned` | `planner` objective ended at `planned` | `archive/` |
-| `abandoned` | work stopped, will not continue | `archive/_discarded/` |
-| `superseded` | replaced by another change | `archive/` |
+| Candidate | Default | Disposition | Destination | Section |
+|---|---|---|---|---|
+| completed, QA `pass` / `pass_with_warnings` | selected | `closed` | `{release}/{change}/` | Added / Fixed / Changed by `objective` |
+| `planned` | opt-in | `planned` | `{release}/{change}/` | Planned |
+| anything else | opt-in, one-line reason | `dropped` | `{release}/_discarded/{change}/` | Dropped |
+| QA `fail` | cannot be selected | — | stays in `changes/` | — |
 
-| Mode | Use when |
-|---|---|
-| `single` | one change, via the closeout offer or direct request |
-| `batch` | interactive triage of every candidate (`all | none | 1,3 | 1-4 | inspect N | skip N | done`) |
+**Gate.** One `archive_review` table (`ok | add N | remove N | cancel`), recorded in `RELEASE.md` rather than in any `state.yaml`.
 
-**Classification rubric** runs over `lifecycle_status`, QA verdict, and age (`archive.stale_days`, default 30). Only `ready` candidates are ever preselected. A `fail` QA verdict is never archived.
+**Outputs.** `RELEASE.md` (extractive: proposal summary, QA verdict and residual risks, recorded commits; missing data is `not recorded`), a new top section in `archive/CHANGELOG.md`, and a printed Added / Fixed / Changed block for the project's own changelog.
 
-**Hard rules.** Never deletes (abandoned changes wait in `_discarded/` for manual deletion), never merges (related changes are cross-referenced via `related_changes` only), never moves anything without a recorded per-change decision.
+**Hard rules.** Never deletes (dropped changes wait in the release's `_discarded/` for manual deletion), never merges, never writes into an existing release folder, never edits a moved change — reopening is moving the folder back.

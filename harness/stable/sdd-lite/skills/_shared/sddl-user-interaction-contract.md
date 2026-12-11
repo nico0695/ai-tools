@@ -23,7 +23,7 @@ This contract defines how `sdd-lite` asks the user for decisions without turning
 | `review_gate` | offering a post-execution code review, approving a review fix round, or adjudicating a judge contradiction | conditional — mandatory before any fix round and for every judge contradiction |
 | `escalation_review` | the request no longer fits safe lite execution | conditional |
 | `final_review` | final QA found warnings, blockers, or a closeout decision is still needed | conditional |
-| `archive_review` | confirming which changes get archived and with which disposition | mandatory before any archive move |
+| `archive_review` | confirming which changes join a release archive | mandatory before any archive move |
 | `delivery_gate` | confirming the delivery target, its change correlation, and the output language before drafting | mandatory before `sddl-delivery` drafts anything |
 
 ## Standard checkpoint shape
@@ -134,24 +134,19 @@ Recommended options:
 
 Each `archive_review` checkpoint should include:
 
-- the candidate changes with `change-name`, lifecycle status, age, QA verdict, and proposed disposition
-- the rubric class behind each proposal, so the user can see why it was proposed
-- any detected related-change cluster, labelled as informational only
-- for `batch` mode: the action set (`all`, `none`, indices, ranges, `inspect N`, `skip N`, `done`)
-
-Recommended options for `single` mode:
-
-- archive with the proposed disposition
-- change the disposition
-- keep the change active
+- the release label and the release folder it resolves to
+- every candidate change with `change-name`, lifecycle status, QA verdict, release section, and whether it is selected
+- the action set: `ok`, `add N[,M]`, `remove N[,M]`, `cancel`
 
 Rules:
 
-- Nothing moves before the user resolves this checkpoint.
-- Only `ready` candidates may be preselected. `stale-candidate` and `blocked-candidate` rows require an individual confirmation.
-- A change proposed as `abandoned` needs a one-line reason from the user before it executes.
-- `inspect N` answers from persisted digests and returns to the same checkpoint without changing the selection.
+- Nothing moves before `ok`.
+- Only completed changes with a `pass` or `pass_with_warnings` verdict may be preselected.
+- A change with a `fail` verdict cannot be selected.
+- A change that would be dropped needs a one-line reason from the user before it is selected.
+- The table is reprinted after every `add` or `remove`; `ok` is the only confirmation.
 - Unrecognized input restates the action set instead of being interpreted.
+- This checkpoint spans several changes and edits no `state.yaml`. It is recorded in the release's `RELEASE.md` under `Archive Decision`, not in `checkpoints[]`.
 
 ## `delivery_gate` minimum content
 
