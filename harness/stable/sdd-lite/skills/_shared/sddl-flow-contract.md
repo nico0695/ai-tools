@@ -50,7 +50,7 @@ These ids are the canonical change-stage names used in state and contracts.
 | `sddl-judgment-day` | opt-in adversarial dual review (two blind judges) of a code target or planning artifact |
 | `sddl-qa-review` | stage review or final closeout |
 | `sddl-delivery` | draft the commit message, pull request description, and ticket content for work already done |
-| `sddl-archive` | move finished, planned, or abandoned changes into the archive tree |
+| `sddl-archive` | on user request, archive a release: move its shipped changes into the archive tree and write that release's notes and changelog block |
 
 Profile ids are not stage ids. Never write an execution profile into `state.yaml` `current_stage` or `stages`.
 
@@ -108,7 +108,7 @@ Tiering rule: decision stages (spec, design) run on the high tier, framing and e
 | `reviewing` | QA review is in progress or required |
 | `completed` | final QA closeout succeeded |
 | `blocked` | safe progress cannot continue |
-| `archived` | the change was moved out of the active tree by `sddl-archive` |
+| `archived` | legacy: written by `sddl-archive` before release-scoped archiving; the current archive never edits `state.yaml` |
 
 ## Context ladder
 
@@ -201,10 +201,10 @@ Every lite stage result must be representable with:
 - `sddl-delivery` never executes a git write command and never calls an issue tracker: it produces text the user applies manually.
 - `sddl-delivery` may read its source from `changes/{change-name}/` or from an archived copy, so archiving a change never blocks drafting its delivery text.
 - `delivery-report.md` is not a resume anchor. Its absence never blocks resume, because delivery runs after closeout.
-- `sddl-archive` is the only lite path that may set `lifecycle_status: archived`, and it writes that status only inside the archived copy.
-- `sddl-archive` is opt-in and confirmed per change: it never runs automatically and never archives a change without a recorded decision.
+- `sddl-archive` runs only when the user asks to archive a release and gives its label. It is never offered at closeout or at session start.
+- `sddl-archive` moves change folders without editing them: a change is archived because it lives under `archive/`, not because of a `state.yaml` value.
 - `sddl-archive` never deletes, never merges changes, and never archives a `fail` QA verdict.
-- `planner` changes are archivable once they reach `planned`; `sddl-archive` records that as `disposition: planned`.
+- Only shipped changes (completed with a passing verdict) join a release. `planner` changes never do; the user may discard them during a release archive.
 - `sddl-code-review` and `sddl-judgment-day` are review protocols executed by the orchestrator: their lens/judge workers are read-only, only the orchestrator writes `review-ledger.md`, and neither protocol may close a change or apply fixes directly.
 - `sddl-code-review` and `sddl-judgment-day` are mutually exclusive per target; judgment-day replaces the 4R review for its target.
 - `sddl-judgment-day` is opt-in only and never auto-routed.

@@ -56,7 +56,7 @@ This stage should not:
 
 - `./sdd-lite/openspec/config.yaml`
 - `./sdd-lite/openspec/changes/{change-name}/state.yaml` and artifact digests, when a change is the target
-- `./sdd-lite/openspec/archive/{YYYY-MM-DD}-{change-name}/` for an already archived change
+- `./sdd-lite/openspec/archive/{YYYY-MM-DD}-{release-slug}/{change-name}/` (or its `_discarded/{change-name}/`) for an already archived change
 - `./sdd-lite/project-context.md` for scopes, module roles, and project conventions
 - `./sdd-lite/skill-catalog.md` when standards were not injected
 - read-only git output for the frozen target
@@ -121,7 +121,7 @@ The same target as `pr`, expressed for a ticket.
 
 ## Target Resolution
 
-1. If the user named a change, that change is the target. Look in `changes/` first, then `archive/`.
+1. If the user named a change, that change is the target. Look in `changes/` first, then in every release folder under `archive/`.
 2. If an active change exists and the user did not name another target, propose it.
 3. Otherwise resolve a commit range and enter the interactive selection protocol.
 
@@ -156,7 +156,7 @@ Applies per commit against each candidate change in `changes/` and `archive/`. F
 | Signal | Class | Action |
 |---|---|---|
 | the SHA appears in that change's `delivery_summary.commits[]` | `exact` | the only class that may be preselected |
-| the commit is dated more than 3 days after that change's archive date, with no user override | `excluded` | never propose this pair |
+| the commit is dated more than 3 days after that change's archive date (the date prefix of its release folder), with no user override | `excluded` | never propose this pair |
 | the branch name equals the `change-name` | `confirmed` | propose; still requires an explicit user decision |
 | file overlap with `execution-log.md` is 50 percent or more, and the commit date falls inside the change's activity window | `strong` | propose; requires an explicit user decision |
 | file overlap is 25 to 50 percent, or subject tokens match the `change-name` segments and the date falls inside the window | `moderate` | list; never preselect |
@@ -225,7 +225,7 @@ Language options, presented every first run of a change unless `delivery.output_
 
 Record the choice in `delivery_summary.output_language`. Later runs on the same change reuse it without asking.
 
-Declining the offer resolves the gate. Record the checkpoint and its decline decision in `state.yaml` so the offer is not repeated and the change can proceed to archiving. A declined delivery writes no `delivery_summary` and no report.
+Declining the offer resolves the gate. Record the checkpoint and its decline decision in `state.yaml` so the offer is not repeated. A declined delivery writes no `delivery_summary` and no report.
 
 ## Template Resolution
 

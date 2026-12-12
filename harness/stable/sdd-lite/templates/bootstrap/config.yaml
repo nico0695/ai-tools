@@ -24,10 +24,6 @@ paths:
   archive_root: ./sdd-lite/openspec/archive
   delivery_root: ./sdd-lite/openspec/delivery
 
-archive:
-  suggest_threshold: 15
-  stale_days: 30
-
 delivery:
   pr_suggest_min_commits: 3
 

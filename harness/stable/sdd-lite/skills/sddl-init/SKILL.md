@@ -210,8 +210,8 @@ Chat interaction may follow the detected or confirmed `chat_language`.
    - `agents`: copy each `templates/agents/codex/<profile>.toml` to `.codex/agents/<profile>.toml` and replace `<package-root>` with `project.package_root`. Resolve `model` and `effort` independently: use `execution_profiles.<profile>.codex` when that field is present, otherwise keep the profile default from `templates/agents/profiles.yaml`. For Codex, `model: inherit` is a generation sentinel: remove or omit the TOML `model` key entirely; never write `model = "inherit"`. For any explicit model slug, write exactly one `model = "..."` key. Write the resolved effort as exactly one `model_reasoning_effort = "..."` key. Claude keeps its native `model: inherit` frontmatter behavior.
    - Create the parent directory if it does not exist.
    - On re-run: replace existing adapter files. They are generated; user overrides belong in `config.yaml` `execution_profiles`, not in the copied files.
-   - On re-run: delete any `sddl-*.md` / `sddl-*.toml` in the adapter directory whose id is not in `profiles.yaml` (for example `sddl-planner.*` from profiles `0.3`) and list the deletions in the final summary. A stale adapter is a launch target the wrapper no longer names.
-   - If the existing `config.yaml` carries `execution_profiles.sddl-planner`, move that override to `sddl-architect`, drop the `sddl-planner` key, and say so in the summary. Any other override key absent from `profiles.yaml` is reported and dropped.
+   - On re-run: delete any `sddl-*.md` / `sddl-*.toml` in the adapter directory whose id is not in `profiles.yaml` and list the deletions in the final summary. A stale adapter is a launch target the wrapper no longer names.
+   - Ignore any `execution_profiles` key absent from `profiles.yaml`. Step 11 drops it from `config.yaml` and reports it.
    - `sddl-init` itself is not an execution profile.
 
 7. Wrapper injection
@@ -233,7 +233,7 @@ Chat interaction may follow the detected or confirmed `chat_language`.
       - If the target file exists and contains `<!-- sdd-lite:start -->`: replace the entire block between `<!-- sdd-lite:start -->` and `<!-- sdd-lite:end -->` with the resolved template.
       - If the target file exists but has no `<!-- sdd-lite:start -->` marker: append the resolved block at the end of the file.
       - If the target file does not exist: create it containing only the resolved block.
-      - Treat any existing wrapper with a missing version or a version lower than `0.4` as incompatible (a `0.3` wrapper names the retired `sddl-planner` profile). Replace the full marked block; never preserve or merge legacy orchestration text into the new wrapper.
+      - Treat any existing wrapper with a missing version or a version lower than the template's contract version as incompatible. Replace the full marked block; never preserve or merge legacy orchestration text into the new wrapper.
    f. If the user declines: show the resolved block as plain text with instructions on where to paste it manually.
    g. If both `claude_code` and `agents` are being injected, repeat the dual-load warning before the second confirmation.
 
@@ -262,6 +262,7 @@ Chat interaction may follow the detected or confirmed `chat_language`.
       - `agents_installed`: one entry per adapter target with `target`, `method: copy`, `installed_at`, and `profiles` list
       - `wrappers_injected`: one entry per AI where wrapper injection was confirmed, with `ai`, `target_file`, and `injected_at`
     - copy `execution_profiles` from the previous config when the user had overrides; otherwise omit the section so template defaults apply
+    - drop every key of the previous config that `config.schema.yaml` does not declare, at any level, and list each dropped key in the final summary. Apply this on every run: when the previous config holds such keys, rewrite it even if bootstrap is otherwise `already_usable`
 
 12. Final summary
     Return a short bootstrap summary that distinguishes reads, writes, inferences, and any questions asked.
@@ -272,6 +273,7 @@ Chat interaction may follow the detected or confirmed `chat_language`.
     - Execution-profile adapters installed (target directory per AI)
     - Wrapper injection status per AI (injected, declined, or skipped)
     - Dual-wrapper warning if both hosts were configured
+    Outside the AI setup section, list every config key dropped in step 11 because the schema no longer declares it.
 
 ## Validation
 
@@ -284,6 +286,7 @@ Before finishing, verify:
 - `skill-catalog.md` acts as the runtime standards registry and includes compact rules usable in delegated prompts
 - `### project_conventions` in `skill-catalog.md` holds project facts, not sdd-lite rules, and stays within 6 bullets
 - `config.yaml` includes project identity, stack, quality commands, bootstrap metadata, canonical paths, chat language support, and `ai_setups`
+- `config.yaml` validates against `config.schema.yaml` and holds no key the schema does not declare
 - persisted artifacts remain English even when `chat_language` is `es`
 - skill files exist at the expected target paths for each configured AI, including `references/` files for skills that ship them
 - for each configured AI, all eight adapter files exist at `.claude/agents/` or `.codex/agents/`, contain the resolved `package_root`, and no `sddl-*` adapter remains for an id absent from `profiles.yaml`
@@ -293,7 +296,6 @@ Before finishing, verify:
 - in copy mode, every rewritten package-relative path resolves to an existing file
 - wrapper blocks in `CLAUDE.md` / `AGENTS.md` use demarcated markers and contain the correct resolved `package_root`
 - wrapper blocks use contract version `0.4`, point to `orchestrator/SDDL-RUNTIME.md`, contain worker-bypass controls, and name `execution_profile`
-- no installed wrapper still references a pre-0.4 runtime path or the retired `sddl-planner` profile
 - no wrapper block was inserted without explicit user confirmation
 
 ## Expected Output

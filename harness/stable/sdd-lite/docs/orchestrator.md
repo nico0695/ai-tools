@@ -19,13 +19,13 @@ The main runtime remains the sole orchestrator. Modules add event-specific rules
 | Always in the main runtime | Loaded conditionally |
 |---|---|
 | session mode and bootstrap preflight | review freeze, fan-out, ledger merge, and fix rounds |
-| evidence ladder and accumulation check | combined delivery/archive closeout offer |
+| evidence ladder | delivery closeout offer |
 | delegation thresholds and complexity route | contradictory resume and incident recovery |
 | complete stage routing table | |
 | handoff controls and general result processing | |
 | normal resume, approvals, stops, guardrails | |
 
-Direct delivery, named archive, accumulation cleanup, and normal resume do not need a module.
+Direct delivery, release archive, and normal resume do not need a module.
 
 ## Worker boundary
 
@@ -44,14 +44,14 @@ The wrapper checks them before activation. The worker loads its skill, uses inje
 ## Module triggers
 
 - Load `modules/review-runtime.md` before offering, starting, resuming, or merging a 4R/judgment-day review.
-- Load `modules/closeout-runtime.md` only after final QA completes a change and the combined closeout decision is unresolved.
+- Load `modules/closeout-runtime.md` only after final QA completes a change and its closeout offer is unresolved.
 - Load `modules/exceptional-recovery.md` only when normal resume cannot reconcile evidence or a material runtime incident occurred.
 
 Modules are loaded once per session. After compaction, reload a module only if its instructions are no longer available and another event of that type occurs.
 
-## Wrapper migration
+## Wrapper updates
 
-Wrapper contract `0.4` is intentionally strict. A consuming project with a pre-0.4 marked block must rerun `sddl-init`, preview the replacement, and approve replacing the entire block in `CLAUDE.md` and/or `AGENTS.md`. Do not merge old and new orchestration prose.
+Wrapper contracts are strict. A consuming project whose marked block is older than the current contract (`0.4`) must rerun `sddl-init`, preview the replacement, and approve replacing the entire block in `CLAUDE.md` and/or `AGENTS.md`. Do not merge old and new orchestration prose.
 
 `execution_profiles` is an optional config addition. Existing `config.yaml` files without that section stay valid; adapter files then keep template defaults.
 
@@ -60,7 +60,7 @@ Wrapper contract `0.4` is intentionally strict. A consuming project with a pre-0
 - Normal proposal through plan: wrapper + main runtime only.
 - Phase worker: named skill only; no runtime, module, mode question, or child delegation.
 - Standard/full-4R/judgment-day: review module loaded before workers; ledger remains main-owned.
-- Final QA completed: closeout module loaded and exactly one combined offer shown.
+- Final QA completed: closeout module loaded and exactly one delivery offer shown, with no archive option.
 - Consistent resume: main runtime only.
 - Contradictory resume or material incident: exceptional recovery module loaded before any write.
 - Claude native workers and AGENTS native workers: compact handoff contains worker-bypass controls plus `execution_profile`.
@@ -68,4 +68,4 @@ Wrapper contract `0.4` is intentionally strict. A consuming project with a pre-0
 - Inline fallback: same approvals, routing, module triggers, and guardrails without claiming fresh-context isolation or that a named agent ran.
 - Interactive and auto: pacing differs; mandatory approvals do not.
 - Regenerated wrapper: marker version is `0.4` and points directly to `SDDL-RUNTIME.md`.
-- Adapter directory: exactly the eight `profiles.yaml` ids, no stale `sddl-planner.*` file, and each adapter's model/effort matches `profiles.yaml` or the `execution_profiles` override.
+- Adapter directory: exactly the eight `profiles.yaml` ids, no `sddl-*` file for any other id, and each adapter's model/effort matches `profiles.yaml` or the `execution_profiles` override.

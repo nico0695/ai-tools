@@ -25,7 +25,7 @@ This runtime is the hot-path orchestration authority. Load a module explicitly, 
 | Trigger | Module |
 |---|---|
 | a 4R or judgment-day review is requested, offered, resumed, or returns results | `orchestrator/modules/review-runtime.md` |
-| final QA marks a change `completed` and its combined closeout offer is unresolved | `orchestrator/modules/closeout-runtime.md` |
+| final QA marks a change `completed` and its closeout offer is unresolved | `orchestrator/modules/closeout-runtime.md` |
 | resume evidence is materially contradictory or ambiguous, or a material runtime incident occurred | `orchestrator/modules/exceptional-recovery.md` |
 
 Do not preload modules. A normal proposal-to-plan flow and a normal resume use this file only. If context compaction removes a previously loaded module, reload it before handling another event of that type.
@@ -42,17 +42,6 @@ On the first SDD stage request in a session, ask for execution mode and cache it
 Recognized confirmations: `yes`, `continue`, `sigue`, `dale`, `ok`, `listo`, `proceed`, `go`, `siguiente`, `next`, `adelante`. Feedback replaces confirmation and must be incorporated first.
 
 Do not ask for mode when resuming with a known session mode, answering a state question, or when bootstrap preflight fails.
-
-### Accumulation check
-
-Run once per session, immediately after preflight passes:
-
-1. Count `./sdd-lite/openspec/changes/*/` entries.
-2. Below `archive.suggest_threshold` (default 15), continue silently.
-3. At or above it, read only `lifecycle_status` and `updated_at` from each `state.yaml`; count `completed`, `planned`, and `draft`/`planning` entries older than `archive.stale_days`.
-4. If the archivable count reaches the threshold, offer cleanup once and continue with the user's request regardless of the answer.
-
-Never block on this offer or read full artifacts for it.
 
 ## Hot-Path Reads
 
@@ -179,9 +168,8 @@ Process every result in this order:
 | review clean/info-only | continue; ledger feeds QA | no | review never closes |
 | execution stage needs QA | `sddl-qa-review` stage | yes | never closes |
 | final execution complete | `sddl-qa-review` final | yes | only closer |
-| completed, closeout unresolved | load closeout module; present combined offer | yes | delivery/archive gates remain |
-| accumulation cleanup/user cleanup | `sddl-archive` batch | yes | nothing moves before `done` |
-| archive named change | `sddl-archive` single | yes | finished/planned/abandoned |
+| completed, closeout unresolved | load closeout module; present delivery offer | yes | `delivery_gate` remains; never offers archive |
+| user asks to archive a release | `sddl-archive` with the user's release label; ask for the label first if missing | yes | user-initiated only; nothing moves before `ok` |
 | commit/PR/ticket text requested | `sddl-delivery` matching mode | no | commit mode never auto-offered |
 | `escalate-to-sdd-v2` | stop and recommend v2 | no | persist blocker/action |
 
@@ -211,6 +199,6 @@ Stop for material contradictions, scope or direction drift, increased blast radi
 - Review workers stay read-only; only the main orchestrator writes `review-ledger.md`.
 - No git/history/remote/tracker mutation. `git add` is the sole exception: main orchestrator only, explicitly requested that turn, named paths only, and reported back. Never `git add -A`, `.`, `-u`, or broad patterns.
 - `sddl-delivery` drafts text only; it never stages, applies, or changes lifecycle.
-- `sddl-archive` alone archives; it is confirmed per change and never deletes or merges.
+- `sddl-archive` alone archives, only on an explicit release request with a user-given label. It is never offered, never deletes, never merges, and never edits a moved change.
 - `sddl-deep-explorer` stays read-only.
 - Resume and routing remain explainable from persisted state and artifacts.
