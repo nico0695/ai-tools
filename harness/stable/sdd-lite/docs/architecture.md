@@ -100,8 +100,7 @@ Everything generated at project-usage time lives under `./sdd-lite/` in the *con
                                    # execution-log.md, qa-report.md, and conditional artifacts
     reviews/{target-slug}/        # standalone review-ledger.md, no active change
     delivery/{target-slug}/       # standalone delivery-report.md
-    archive/CHANGELOG.md          # cumulative, newest release first
-    archive/{YYYY-MM-DD}-{release-slug}/   # RELEASE.md, archived changes, _discarded/
+    archive/{YYYY-MM-DD}-{release-slug}/   # RELEASE.md, CHANGELOG.md, archived changes, _discarded/
 ```
 
 Full artifact ownership table: see [config-and-state.md](./config-and-state.md).
@@ -113,7 +112,7 @@ Full artifact ownership table: see [config-and-state.md](./config-and-state.md).
 | more phases and artifacts | fewer phases and artifacts |
 | heavier orchestration | thin coordinator plus delegated workers |
 | separate stage QA and final verify | one `sddl-qa-review` skill with `stage`/`final` modes |
-| archive is a strict gate after verify, `planner` never archives | `sddl-archive` is release-scoped and user-initiated; `planner` changes may join a release under `Planned` |
+| archive is a strict gate after verify, `planner` never archives | `sddl-archive` is release-scoped and user-initiated; only shipped changes join a release, so `planner` changes never do |
 | heavier governance | faster flow with explicit escalation when safety drops |
 
 ## Multi-AI integration

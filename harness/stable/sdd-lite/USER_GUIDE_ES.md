@@ -43,7 +43,7 @@ sddl-init (bootstrap, una sola vez)
                          redactar el delivery? si / no)
 
 mas tarde, cuando cortas un release:
-  sddl-archive {release} -> RELEASE.md + archive/CHANGELOG.md
+  sddl-archive {release} -> RELEASE.md + CHANGELOG.md dentro de la carpeta del release
 ```
 
 Cada etapa necesita tu aprobacion antes de avanzar. El executor nunca avanza solo a la siguiente etapa.
@@ -174,29 +174,33 @@ Una sola tabla de confirmacion:
 ```
 Release v1.4.0 -> ./sdd-lite/openspec/archive/2026-12-11-v1.4.0/
 
-#  change-name           status        verdict     section   selected
-1  add-user-auth         completed     pass        Added     yes
-2  fix-login-redirect    completed     pass_warn   Fixed     yes
-3  plan-billing-v2       planned       -           Planned   no
-4  refactor-api-client   draft         -           Dropped   no
+#  change-name           status        verdict     section   action
+1  add-user-auth         completed     pass        Added     archive
+2  fix-login-redirect    completed     pass_warn   Fixed     archive
+3  plan-billing-v2       planned       -           -         keep
+4  refactor-api-client   draft         -           -         keep
 5  migrate-db-layer      completed     fail        -         excluded
 
-Actions: ok | add 3,4 | remove 2 | cancel
+Actions: ok | archive N | keep N | discard N | cancel
 ```
 
-- Los completados con QA `pass` o `pass_with_warnings` vienen seleccionados. La seccion sale de `objective`: `new-feature` -> Added, `bug-fix` -> Fixed, `refactor-rework` -> Changed.
-- Los `planned` entran solo si los agregas (Planned).
-- Cualquier otro entra solo si lo agregas con un motivo de una linea (Dropped), y va a la carpeta `_discarded/` del release.
-- Un QA `fail` nunca se archiva.
+- Los completados con QA `pass` o `pass_with_warnings` vienen en `archive`. La seccion sale de `objective`: `new-feature` -> Added, `bug-fix` -> Fixed, `refactor-rework` -> Changed.
+- Solo esos cambios entregados pueden entrar en un release. Todo lo demas, `planned` incluido, queda en `changes/` salvo que lo descartes con `discard` y un motivo de una linea.
+- Un QA `fail` no acepta ninguna accion.
 - Nada se mueve hasta `ok`.
 
 Resultado:
 
 - `archive/{fecha}-{release}/{nombre}/` — cada cambio, movido entero. Su `state.yaml` no se toca.
-- `archive/{fecha}-{release}/_discarded/{nombre}/` — los descartados, para que los borres vos si no sirven. La skill imprime el `rm -rf` con el path literal y avisa si `sdd-lite/` esta en `.gitignore`, pero nunca lo ejecuta.
-- `archive/{fecha}-{release}/RELEASE.md` — notas del release armadas solo con datos que ya existen: resumen del proposal, veredicto y riesgos residuales del QA, commits registrados. Lo que falta queda como `not recorded`; nunca se inventa.
-- `archive/CHANGELOG.md` — el release nuevo se agrega arriba, con link a su `RELEASE.md`. Los releases anteriores no se editan.
-- Un bloque Added / Fixed / Changed listo para pegar en el changelog del proyecto, que se imprime en el chat y nunca se escribe en el repo.
+- `archive/{fecha}-{release}/RELEASE.md` — notas de los cambios entregados, armadas solo con datos que ya existen: resumen del proposal, veredicto y riesgos residuales del QA, commits registrados. Lo que falta queda como `not recorded`; nunca se inventa.
+- `archive/{fecha}-{release}/CHANGELOG.md` — solo el bloque Added / Fixed / Changed de este release, listo para pegar en el changelog del proyecto. No se crea si el release no entrego nada.
+- `archive/{fecha}-{release}/_discarded/` — los descartados mas `DISCARDED.md` con tus motivos, para que los borres vos si no sirven. La skill imprime el `rm -rf` con el path literal y avisa si `sdd-lite/` esta en `.gitignore`, pero nunca lo ejecuta. Los descartados nunca aparecen en `RELEASE.md` ni en `CHANGELOG.md`.
+
+Cada carpeta de release es completa por si sola; no hay archivos compartidos entre releases. Para unir varios changelogs, concatenalos del mas nuevo al mas viejo:
+
+```bash
+cat $(ls -r ./sdd-lite/openspec/archive/2*/CHANGELOG.md) > combined-changelog.md
+```
 
 Reabrir un cambio es mover su carpeta de vuelta a `changes/{nombre}/`. No hace falta editar el estado.
 
@@ -227,11 +231,12 @@ Los cambios archivados antes de esta version (`archive/{fecha}-{nombre}/` con `a
     delivery/{target}/
       delivery-report.md      # delivery independiente sin cambio activo
     archive/
-      CHANGELOG.md            # acumulado, el release mas nuevo arriba
       {AAAA-MM-DD}-{release}/
         RELEASE.md            # notas del release y la decision de archivo
+        CHANGELOG.md          # bloque listo para pegar, solo de este release
         {nombre}/             # todos los artefactos del cambio, sin editar
         _discarded/
+          DISCARDED.md        # que se descarto y por que
           {nombre}/           # descartados, esperando que los borres vos
 ```
 

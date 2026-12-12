@@ -29,12 +29,13 @@ This contract defines where `sdd-lite` stores durable data, who owns each artifa
       {target-slug}/
         delivery-report.md       # standalone delivery runs without an active change
     archive/
-      CHANGELOG.md               # cumulative, newest release first
       {YYYY-MM-DD}-{release-slug}/
         RELEASE.md               # release notes plus the archive decision
+        CHANGELOG.md             # paste-ready block for this release only
         {change-name}/           # every artifact the change had, unedited
         _discarded/
-          {change-name}/         # dropped, pending manual deletion
+          DISCARDED.md           # what was discarded and why
+          {change-name}/         # discarded, pending manual deletion
 ```
 
 No persisted lite artifact should be written outside `./sdd-lite/`.
@@ -118,10 +119,11 @@ Archived releases live under `./sdd-lite/openspec/archive/`, owned by `sddl-arch
 
 | Artifact | Canonical path | Notes |
 |---|---|---|
-| archive changelog | `archive/CHANGELOG.md` | one section per release, newest first; earlier sections are never edited |
-| release notes | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md` | extractive notes plus the `archive_review` decision |
-| archived change | `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/` | `closed` and `planned` changes, moved intact |
-| dropped change | `archive/{YYYY-MM-DD}-{release-slug}/_discarded/{change-name}/` | staged for manual deletion by the user |
+| release notes | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md` | shipped changes only, extractive, plus the `archive_review` decision |
+| release changelog | `archive/{YYYY-MM-DD}-{release-slug}/CHANGELOG.md` | this release's block only; written only when it has entries |
+| archived change | `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/` | shipped changes, moved intact |
+| discard record | `archive/{YYYY-MM-DD}-{release-slug}/_discarded/DISCARDED.md` | discarded changes and the user's reasons |
+| discarded change | `archive/{YYYY-MM-DD}-{release-slug}/_discarded/{change-name}/` | staged for manual deletion by the user |
 
 Rules:
 
@@ -129,7 +131,8 @@ Rules:
 - `{YYYY-MM-DD}` is the archive date and `{release-slug}` comes from the label the user gave. The active `change-name` never carries a date.
 - Archiving is a move of the whole folder. No artifact is pruned, rewritten, or merged on the way in, and the moved `state.yaml` is not edited.
 - An existing release folder is never written into. A second run with the same label on the same day needs another label.
-- Nothing under `archive/` is ever deleted by a skill. `_discarded/` exists so the user can delete it manually with one literal path; `RELEASE.md` and `CHANGELOG.md` keep the record.
+- No file is shared between releases. Each release folder is complete on its own, and release changelogs combine by concatenation.
+- Nothing under `archive/` is ever deleted by a skill. `_discarded/` exists so the user can delete it manually with one literal path; discarded changes never appear in `RELEASE.md` or `CHANGELOG.md`.
 - Reopening is a plain move back into `changes/{change-name}/`. No state edit is needed.
 - Folders archived before release-scoped archiving (`archive/{YYYY-MM-DD}-{change-name}/` with `archive-report.md`) stay as they are.
 
@@ -156,8 +159,8 @@ Use this split consistently:
 - `qa-report.md` for stage review findings or final closeout findings
 - `review-ledger.md` for 4R or judgment-day findings, corroboration, and fix-round history
 - `delivery-report.md` for the frozen delivery target, the commit correlation evidence, the recorded commit SHAs, and which outputs were drafted
-- `RELEASE.md` for what one archived release contained and the decision that archived it
-- `archive/CHANGELOG.md` for the cumulative list of archived releases
+- `RELEASE.md` for what one archived release shipped and the decision that archived it
+- the release `CHANGELOG.md` for that release's paste-ready changelog block
 - `state.yaml` for lifecycle, resume, checkpoints, decisions, escalation route, and next action
 
 `state.yaml` is operational memory, not a chat transcript and not a substitute for the stage artifacts.

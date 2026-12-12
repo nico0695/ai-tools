@@ -135,16 +135,16 @@ Recommended options:
 Each `archive_review` checkpoint should include:
 
 - the release label and the release folder it resolves to
-- every candidate change with `change-name`, lifecycle status, QA verdict, release section, and whether it is selected
-- the action set: `ok`, `add N[,M]`, `remove N[,M]`, `cancel`
+- every candidate change with `change-name`, lifecycle status, QA verdict, release section, and its current action (`archive`, `keep`, `discard`, or `excluded`)
+- the action set: `ok`, `archive N[,M]`, `keep N[,M]`, `discard N[,M]`, `cancel`
 
 Rules:
 
 - Nothing moves before `ok`.
-- Only completed changes with a `pass` or `pass_with_warnings` verdict may be preselected.
-- A change with a `fail` verdict cannot be selected.
-- A change that would be dropped needs a one-line reason from the user before it is selected.
-- The table is reprinted after every `add` or `remove`; `ok` is the only confirmation.
+- Only completed changes with a `pass` or `pass_with_warnings` verdict may default to `archive`, and only they can be archived.
+- A change with a `fail` verdict accepts no action.
+- A discarded change needs a one-line reason from the user before it executes.
+- The table is reprinted after every action; `ok` is the only confirmation.
 - Unrecognized input restates the action set instead of being interpreted.
 - This checkpoint spans several changes and edits no `state.yaml`. It is recorded in the release's `RELEASE.md` under `Archive Decision`, not in `checkpoints[]`.
 

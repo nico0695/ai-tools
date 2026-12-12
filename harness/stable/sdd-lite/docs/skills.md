@@ -19,7 +19,7 @@ Reference for each of the 12 canonical skills under `skills/sddl-*/`. For where 
 | `sddl-deep-explorer` | Bounded read-only analysis | none by default | — |
 | `sddl-qa-review` | Stage review or final closeout | `qa-report.md`, `state.yaml` | `stage` / `final` |
 | `sddl-delivery` | Draft commit/PR/ticket text | `delivery-report.md`, `state.yaml` | `commit` / `pr` / `ticket` |
-| `sddl-archive` | Archive a release on user request | `archive/{date}-{release}/RELEASE.md`, `archive/CHANGELOG.md` | — |
+| `sddl-archive` | Archive a release on user request | `archive/{date}-{release}/RELEASE.md`, `archive/{date}-{release}/CHANGELOG.md` | — |
 
 ## Artifact dependency chain
 
@@ -174,15 +174,14 @@ Orchestrator-executed review protocols, not linear stages — the orchestrator f
 
 **Purpose.** Bookkeeping, not a second quality gate — archives a release when the user asks, trusting the QA verdict as-is. The release label always comes from the user. Never offered at closeout or at session start.
 
-| Candidate | Default | Disposition | Destination | Section |
+| Candidate | Default | Allowed | Destination | Section |
 |---|---|---|---|---|
-| completed, QA `pass` / `pass_with_warnings` | selected | `closed` | `{release}/{change}/` | Added / Fixed / Changed by `objective` |
-| `planned` | opt-in | `planned` | `{release}/{change}/` | Planned |
-| anything else | opt-in, one-line reason | `dropped` | `{release}/_discarded/{change}/` | Dropped |
-| QA `fail` | cannot be selected | — | stays in `changes/` | — |
+| completed, QA `pass` / `pass_with_warnings` | `archive` | `archive`, `keep`, `discard` | `{release}/{change}/` | Added / Fixed / Changed by `objective` |
+| anything else, `planned` included | `keep` | `keep`, `discard` (one-line reason) | `{release}/_discarded/{change}/` | none |
+| QA `fail` | stays in `changes/` | none | — | — |
 
-**Gate.** One `archive_review` table (`ok | add N | remove N | cancel`), recorded in `RELEASE.md` rather than in any `state.yaml`.
+**Gate.** One `archive_review` table (`ok | archive N | keep N | discard N | cancel`), recorded in `RELEASE.md` rather than in any `state.yaml`.
 
-**Outputs.** `RELEASE.md` (extractive: proposal summary, QA verdict and residual risks, recorded commits; missing data is `not recorded`), a new top section in `archive/CHANGELOG.md`, and a printed Added / Fixed / Changed block for the project's own changelog.
+**Outputs.** All inside the release folder: `RELEASE.md` (shipped changes only, extractive: proposal summary, QA verdict and residual risks, recorded commits; missing data is `not recorded`), `CHANGELOG.md` (this release's paste-ready block only, skipped when nothing shipped), and `_discarded/DISCARDED.md` when something was discarded. No file is shared between releases; release changelogs combine by concatenation.
 
-**Hard rules.** Never deletes (dropped changes wait in the release's `_discarded/` for manual deletion), never merges, never writes into an existing release folder, never edits a moved change — reopening is moving the folder back.
+**Hard rules.** Never deletes (discarded changes wait in the release's `_discarded/` for manual deletion), never merges, never writes into an existing release folder, never edits a moved change — reopening is moving the folder back.

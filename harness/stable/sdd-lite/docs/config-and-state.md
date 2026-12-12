@@ -93,11 +93,12 @@ Each fixes one facet of shared vocabulary so the 12 skills do not diverge indepe
       delivery-report.md        # only if sddl-delivery ran
     reviews/{target-slug}/review-ledger.md      # standalone reviews
     delivery/{target-slug}/delivery-report.md   # standalone delivery runs
-    archive/CHANGELOG.md                        # sddl-archive, newest release first
     archive/{YYYY-MM-DD}-{release-slug}/
       RELEASE.md                                # sddl-archive
-      {change-name}/                            # closed or planned, unedited
-      _discarded/{change-name}/                 # dropped, manual deletion
+      CHANGELOG.md                              # sddl-archive, this release's block only
+      {change-name}/                            # shipped, unedited
+      _discarded/DISCARDED.md                   # sddl-archive, discard reasons
+      _discarded/{change-name}/                 # discarded, manual deletion
 ```
 
 `archive/` is always a sibling of `changes/`, never a child, so `changes/*/` reliably lists active changes only.

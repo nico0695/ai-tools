@@ -188,12 +188,13 @@ All runtime files live under `./sdd-lite/`:
       {target-slug}/
         delivery-report.md   # standalone delivery runs without an active change
     archive/
-      CHANGELOG.md           # cumulative, newest release first
       {YYYY-MM-DD}-{release-slug}/
         RELEASE.md           # release notes plus the archive decision
+        CHANGELOG.md         # paste-ready block for this release only
         {change-name}/       # every artifact the change had, unedited
         _discarded/
-          {change-name}/     # dropped, pending manual deletion
+          DISCARDED.md       # what was discarded and why
+          {change-name}/     # discarded, pending manual deletion
 ```
 
 `archive/` is a sibling of `changes/`, not a child, so `changes/*/` always lists active changes only.
@@ -212,8 +213,8 @@ All runtime files live under `./sdd-lite/`:
 | `qa-report.md` | `sddl-qa-review` | Review findings and closeout evidence. |
 | `review-ledger.md` | orchestrator (via `sddl-code-review` / `sddl-judgment-day`) | 4R or judgment-day findings, corroboration, and fix rounds. |
 | `delivery-report.md` | `sddl-delivery` | Frozen delivery target, commit correlation evidence, recorded SHAs. |
-| `RELEASE.md` | `sddl-archive` | What one archived release contained and the decision that archived it. |
-| `archive/CHANGELOG.md` | `sddl-archive` | Cumulative list of archived releases, newest first. |
+| `RELEASE.md` | `sddl-archive` | What one archived release shipped and the decision that archived it. |
+| release `CHANGELOG.md` | `sddl-archive` | Paste-ready changelog block for one release. |
 
 ### Artifact budget (guidance)
 
@@ -245,7 +246,7 @@ All runtime files live under `./sdd-lite/`:
 | `sddl-deep-explorer` | Bounded, **read-only** analysis when a material unknown blocks routing. | Nothing persistent by default. |
 | `sddl-qa-review` | Unified review in `stage` or `final` mode. | `qa-report.md`, `state.yaml`. |
 | `sddl-delivery` | Drafts the commit message, PR description, and ticket content for work already done. `commit`, `pr`, or `ticket` mode. | `delivery-report.md`, `state.yaml`. |
-| `sddl-archive` | Archives a release on request: moves its changes out of `changes/` and writes release notes. Never offered automatically. | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md`, `archive/CHANGELOG.md`. |
+| `sddl-archive` | Archives a release on request: moves its shipped changes out of `changes/` and writes its notes and changelog block. Never offered automatically. | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md`, `archive/{YYYY-MM-DD}-{release-slug}/CHANGELOG.md`. |
 
 Execution profiles (CLI adapters, not extra stages):
 
@@ -310,7 +311,7 @@ preflight
   -> closeout offer once the change is completed: draft the delivery with sddl-delivery? yes / no
 
 later, when you cut a release:
-  sddl-archive {release-label} -> RELEASE.md + archive/CHANGELOG.md
+  sddl-archive {release-label} -> RELEASE.md + CHANGELOG.md inside the release folder
 ```
 
 ### Standalone review flows
@@ -392,29 +393,33 @@ One confirmation table:
 ```text
 Release v1.4.0 -> ./sdd-lite/openspec/archive/2026-12-11-v1.4.0/
 
-#  change-name           status        verdict     section   selected
-1  add-user-auth         completed     pass        Added     yes
-2  fix-login-redirect    completed     pass_warn   Fixed     yes
-3  plan-billing-v2       planned       -           Planned   no
-4  refactor-api-client   draft         -           Dropped   no
+#  change-name           status        verdict     section   action
+1  add-user-auth         completed     pass        Added     archive
+2  fix-login-redirect    completed     pass_warn   Fixed     archive
+3  plan-billing-v2       planned       -           -         keep
+4  refactor-api-client   draft         -           -         keep
 5  migrate-db-layer      completed     fail        -         excluded
 
-Actions: ok | add 3,4 | remove 2 | cancel
+Actions: ok | archive N | keep N | discard N | cancel
 ```
 
-- Completed changes with a `pass` or `pass_with_warnings` verdict are preselected. Their section comes from `objective`: `new-feature` → Added, `bug-fix` → Fixed, `refactor-rework` → Changed.
-- `planned` changes join only if you add them (Planned).
-- Anything else joins only if you add it with a one-line reason (Dropped), and goes to the release's `_discarded/` folder.
-- A `fail` verdict is never archived.
+- Completed changes with a `pass` or `pass_with_warnings` verdict default to `archive`. Their section comes from `objective`: `new-feature` → Added, `bug-fix` → Fixed, `refactor-rework` → Changed.
+- Only those shipped changes can join a release. Everything else, `planned` included, stays in `changes/` unless you `discard` it with a one-line reason.
+- A `fail` verdict accepts no action.
 - Nothing moves before `ok`.
 
 Result:
 
 - `archive/{date}-{release-slug}/{change-name}/` — each change, moved intact. Its `state.yaml` is not edited.
-- `archive/{date}-{release-slug}/_discarded/{change-name}/` — dropped changes, for you to delete if you no longer need them. The skill prints the literal `rm -rf` path and warns when `sdd-lite/` is gitignored, but never runs it.
-- `archive/{date}-{release-slug}/RELEASE.md` — release notes built only from existing digests: proposal summary, QA verdict and residual risks, and recorded commits. Missing data is written as `not recorded`, never invented.
-- `archive/CHANGELOG.md` — the new release is added at the top, linking to its `RELEASE.md`. Earlier releases are never edited.
-- A paste-ready Added / Fixed / Changed block for the project's own changelog, printed in chat and never written to the repo.
+- `archive/{date}-{release-slug}/RELEASE.md` — release notes for the shipped changes, built only from existing digests: proposal summary, QA verdict and residual risks, and recorded commits. Missing data is written as `not recorded`, never invented.
+- `archive/{date}-{release-slug}/CHANGELOG.md` — only this release's Added / Fixed / Changed block, ready to paste into the project's changelog. Not written when the release shipped nothing.
+- `archive/{date}-{release-slug}/_discarded/` — discarded changes plus `DISCARDED.md` with your reasons, for you to delete if you no longer need them. The skill prints the literal `rm -rf` path and warns when `sdd-lite/` is gitignored, but never runs it. Discarded changes never appear in `RELEASE.md` or `CHANGELOG.md`.
+
+Each release folder is complete on its own; no file is shared between releases. To combine several release changelogs, concatenate them newest first:
+
+```bash
+cat $(ls -r ./sdd-lite/openspec/archive/2*/CHANGELOG.md) > combined-changelog.md
+```
 
 Reopening a change is moving its folder back to `changes/{change-name}/`. No state edit is needed.
 
@@ -568,7 +573,7 @@ The orchestrator:
 | Heavier orchestration. | Thin coordinator plus delegated workers. |
 | Separate stage QA and final verify. | One `sddl-qa-review` skill with `stage` and `final` modes. |
 | Branch, PR, and issue support flows are reserved placeholders that were never implemented. | `sddl-delivery` drafts commit, PR, and ticket content in one skill, without ever executing git or calling a tracker. |
-| Archive is a strict gate after verify, and `planner` never archives. | `sddl-archive` is release-scoped and user-initiated: one run archives a release's changes (planned and dropped ones included, each in its own section) and writes its release notes. |
+| Archive is a strict gate after verify, and `planner` never archives. | `sddl-archive` is release-scoped and user-initiated: one run archives the changes a release shipped and writes its notes and changelog block. Planner changes never join a release. |
 | Heavier governance. | Faster flow with explicit escalation when safety drops. |
 
 Recommendation: use `sdd-lite` first for bounded work. Escalate to `sdd-v2` when the lite route is no longer safe (broad migrations, redesigns, repo-wide coordination).

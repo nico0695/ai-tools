@@ -61,7 +61,7 @@ Key ownership per artifact along this path:
 - `review-ledger.md` — 4R / judgment-day findings and fix-round history (only exists if a review ran)
 - `qa-report.md` — review findings and closeout evidence
 - `delivery-report.md` — only if `sddl-delivery` ran
-- `RELEASE.md` / `archive/CHANGELOG.md` — written by `sddl-archive` when the user archives a release
+- `RELEASE.md` / release `CHANGELOG.md` — written inside the release folder by `sddl-archive` when the user archives a release
 
 The orchestrator routes from digests and metadata in these files before rereading full bodies — see [config-and-state.md](./config-and-state.md).
 
@@ -87,7 +87,7 @@ flowchart LR
     A[Preflight] --> B[sddl-proposal] --> C[sddl-spec] --> D[sddl-design] --> E[sddl-plan] --> F([stop: lifecycle = planned])
 ```
 
-`sddl-plan` is the terminal stage for `objective: planner`. `next_action` never auto-routes to execution or QA. A `planner` change may join a release archive once it reaches `planned`, listed under `Planned` — this is a deliberate divergence from `sdd-v2`, where planner changes never archive.
+`sddl-plan` is the terminal stage for `objective: planner`. `next_action` never auto-routes to execution or QA. A `planner` change never joins a release archive, since it ships no code; the user may discard it during a release archive once it is no longer needed.
 
 ## `macro-plan-first` flow
 
@@ -123,6 +123,6 @@ The lite state keeps recording the escalation route rather than pretending the w
 `sddl-delivery` and `sddl-archive` are not stages in the proposal→plan→execute chain. Delivery acts on a change *after* `sddl-qa-review` final mode, or standalone over a bare commit range. Archive acts on a whole release, only when the user asks for it. Neither one is a quality gate:
 
 - `sddl-delivery` drafts commit/PR/ticket text only; it never runs git, never calls a tracker, never touches `lifecycle_status`. It can read from an active change or an already-archived one — archiving first never blocks drafting delivery for that change later.
-- `sddl-archive` moves a release's change folders into `archive/{YYYY-MM-DD}-{release-slug}/` without editing them, and writes `RELEASE.md` plus a new section of `archive/CHANGELOG.md`. It trusts the QA verdict as-is and never archives a `fail` verdict.
+- `sddl-archive` moves a release's change folders into `archive/{YYYY-MM-DD}-{release-slug}/` without editing them, and writes that release's `RELEASE.md` and `CHANGELOG.md` inside the release folder. It trusts the QA verdict as-is and never archives a `fail` verdict.
 
 Full details are in [skills.md](./skills.md).

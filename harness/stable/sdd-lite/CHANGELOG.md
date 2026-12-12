@@ -11,16 +11,16 @@ Date: 2026-12-11
 ### What changed
 
 - **Out of the normal flow.** The closeout offer after final QA is now delivery only (`yes` / `no`). The session-start accumulation check is gone. `sddl-archive` runs only when the user asks to archive a release, and the release label always comes from the user.
-- **One run archives one release.** Changes move to `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/`. Dropped changes go to that release's `_discarded/{change-name}/` for manual deletion.
-- **Release notes instead of per-change reports.** `RELEASE.md` groups the release as Added / Fixed / Changed (from `objective`), Planned, and Dropped. Every value is extracted from existing digests (proposal summary, QA verdict and residual risks, recorded commits); missing data is `not recorded`. The `archive_review` decision is recorded there.
-- **Cumulative changelog.** `archive/CHANGELOG.md` gets one new section per release at the top, linking to its `RELEASE.md`. Earlier sections are never edited. A paste-ready Added / Fixed / Changed block for the project's own changelog is printed, never written.
-- **Simpler selection.** Completed changes with a `pass` / `pass_with_warnings` verdict are preselected; `planned` and unfinished changes are opt-in (unfinished ones need a one-line reason); a `fail` verdict can never be selected. One table with `ok | add N | remove N | cancel`.
+- **One run archives one release.** Shipped changes move to `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/`. Changes the user discards go to that release's `_discarded/{change-name}/` for manual deletion, with reasons in `_discarded/DISCARDED.md`.
+- **Self-contained release folders.** Each release writes its own `RELEASE.md` (Added / Fixed / Changed from `objective`, extracted from existing digests: proposal summary, QA verdict and residual risks, recorded commits; missing data is `not recorded`; plus the `archive_review` decision) and its own `CHANGELOG.md` holding only that release's paste-ready block. No file is shared between releases; release changelogs combine by concatenation.
+- **Only shipped changes are recorded.** `RELEASE.md` and `CHANGELOG.md` list only completed changes with a passing verdict. `planned` and unfinished changes never join a release; the user may only keep or discard them.
+- **Simpler selection.** One table with `ok | archive N | keep N | discard N | cancel`. Shipped changes default to `archive`, everything else to `keep`; discarding needs a one-line reason; a `fail` verdict accepts no action.
 - **No state edits.** A moved `state.yaml` is not touched; living under `archive/` is what marks a change archived. Reopening is moving the folder back.
 
 ### Removed
 
 - `single` / `batch` modes, the stale and blocked candidate classes, relatedness clusters, and the `abandoned` / `superseded` dispositions
-- `templates/artifacts/archive-report.md` (replaced by `release-notes.md` and `archive-changelog.md`)
+- `templates/artifacts/archive-report.md` (replaced by `release-notes.md` and `release-changelog.md`)
 - the archive option in `orchestrator/modules/closeout-runtime.md` and the accumulation check in `SDDL-RUNTIME.md`
 
 ### Compatibility
