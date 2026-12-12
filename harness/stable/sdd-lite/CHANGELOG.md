@@ -25,10 +25,15 @@ Date: 2026-12-11
 
 ### Compatibility
 
-- `config.yaml` `archive.suggest_threshold` and `archive.stale_days` are deprecated and ignored; older files still validate.
+- `archive.suggest_threshold` and `archive.stale_days` are removed from `config.schema.yaml`. The runtime never validated `config.yaml`, so older files keep working; the next `sddl-init` run removes the block.
 - `lifecycle_status: archived` and `artifacts.archive_report` stay in `state.schema.yaml` as legacy values for changes archived before this version.
 - Existing `archive/{YYYY-MM-DD}-{change-name}/` folders stay where they are. No migration is needed.
 - `sddl-delivery` now looks for archived changes inside release folders, and uses the release folder date as the archive date.
+
+### `sddl-init` cleanup
+
+- **Generic config cleanup.** On every run, `sddl-init` drops any `config.yaml` key the schema does not declare and lists it in the summary, rewriting the config even when bootstrap is otherwise `already_usable`. This replaces one-off migration rules.
+- **`sddl-planner` migration removed.** The 0.3 → 0.4 rule that moved an `execution_profiles.sddl-planner` override to `sddl-architect` is gone; such a key is now dropped and reported like any other undeclared key. Stale `sddl-planner.*` adapters and pre-0.4 wrappers are still handled by the generic rules (adapter ids not in `profiles.yaml` are deleted; wrappers below the template's contract version are replaced).
 
 ## Unreleased — Codex model refresh
 

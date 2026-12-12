@@ -49,9 +49,9 @@ The wrapper checks them before activation. The worker loads its skill, uses inje
 
 Modules are loaded once per session. After compaction, reload a module only if its instructions are no longer available and another event of that type occurs.
 
-## Wrapper migration
+## Wrapper updates
 
-Wrapper contract `0.4` is intentionally strict. A consuming project with a pre-0.4 marked block must rerun `sddl-init`, preview the replacement, and approve replacing the entire block in `CLAUDE.md` and/or `AGENTS.md`. Do not merge old and new orchestration prose.
+Wrapper contracts are strict. A consuming project whose marked block is older than the current contract (`0.4`) must rerun `sddl-init`, preview the replacement, and approve replacing the entire block in `CLAUDE.md` and/or `AGENTS.md`. Do not merge old and new orchestration prose.
 
 `execution_profiles` is an optional config addition. Existing `config.yaml` files without that section stay valid; adapter files then keep template defaults.
 
@@ -68,4 +68,4 @@ Wrapper contract `0.4` is intentionally strict. A consuming project with a pre-0
 - Inline fallback: same approvals, routing, module triggers, and guardrails without claiming fresh-context isolation or that a named agent ran.
 - Interactive and auto: pacing differs; mandatory approvals do not.
 - Regenerated wrapper: marker version is `0.4` and points directly to `SDDL-RUNTIME.md`.
-- Adapter directory: exactly the eight `profiles.yaml` ids, no stale `sddl-planner.*` file, and each adapter's model/effort matches `profiles.yaml` or the `execution_profiles` override.
+- Adapter directory: exactly the eight `profiles.yaml` ids, no `sddl-*` file for any other id, and each adapter's model/effort matches `profiles.yaml` or the `execution_profiles` override.

@@ -240,9 +240,9 @@ It is not responsible for:
 
 Workers receive `sddl_role`, `stage`, `execution_profile`, `orchestration_allowed: false`, and `runtime_loading_allowed: false`. Host wrappers evaluate these fields before normal activation so a delegated worker cannot become a nested orchestrator.
 
-### Migrating pre-0.4 wrappers
+### Updating an older wrapper
 
-Runtime contract `0.4` is a strict migration (`0.3` wrappers name the retired `sddl-planner` profile). Existing consuming projects must rerun `sddl-init` and approve replacement of the complete marked block in `CLAUDE.md` and/or `AGENTS.md`. There is no compatibility alias for earlier wrapper paths; do not use sdd-lite in that project until its wrapper has been regenerated.
+A wrapper older than the current contract (`0.4`) is incompatible. Rerun `sddl-init` and approve replacement of the complete marked block in `CLAUDE.md` and/or `AGENTS.md` before using sdd-lite in that project. The same run removes adapters for retired profile ids and `config.yaml` keys the schema no longer declares.
 
 ## Objectives And Routes
 

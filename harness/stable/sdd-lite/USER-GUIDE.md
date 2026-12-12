@@ -87,7 +87,7 @@ The main SDD session keeps `orchestrator/SDDL-RUNTIME.md` loaded. Review, closeo
 
 Install the package with `./install.sh harness` from [ai-tools](https://github.com/nico0695/ai-tools) (copies `./sdd-lite/` into the project). `sddl-init` is the bootstrap skill: run it the first time, or when the bootstrap becomes stale.
 
-When upgrading a project from a wrapper older than contract `0.4`, rerun `sddl-init` and approve complete replacement of the marked `CLAUDE.md` and/or `AGENTS.md` block before resuming SDD work.
+When a project's wrapper is older than the current contract (`0.4`), rerun `sddl-init` and approve complete replacement of the marked `CLAUDE.md` and/or `AGENTS.md` block before resuming SDD work.
 
 ### What it does
 
@@ -116,7 +116,7 @@ When upgrading a project from a wrapper older than contract `0.4`, rerun `sddl-i
 
    All 12 canonical skills are installed: `sddl-init`, `sddl-proposal`, `sddl-spec`, `sddl-design`, `sddl-plan`, `sddl-executor`, `sddl-code-review`, `sddl-judgment-day`, `sddl-deep-explorer`, `sddl-qa-review`, `sddl-delivery`, `sddl-archive`.
 
-   Eight execution-profile adapters are also copied (generated, replaced on rerun; stale ids such as `sddl-planner` are removed): `sddl-light`, `sddl-framer`, `sddl-explorer`, `sddl-architect`, `sddl-sequencer`, `sddl-executor`, `sddl-reviewer`, `sddl-qa`. Claude files go to `.claude/agents/`; Codex files go to `.codex/agents/`. They do not replace skills. Codex TOML adapters are optional for inline operation but required for optimized `native-workers` routing. Override models in `execution_profiles` inside `config.yaml`, then rerun init; for Codex, `model: inherit` omits the generated TOML `model` key while preserving the configured effort.
+   Eight execution-profile adapters are also copied (generated, replaced on rerun; adapters for ids no longer in `profiles.yaml` are removed): `sddl-light`, `sddl-framer`, `sddl-explorer`, `sddl-architect`, `sddl-sequencer`, `sddl-executor`, `sddl-reviewer`, `sddl-qa`. Claude files go to `.claude/agents/`; Codex files go to `.codex/agents/`. They do not replace skills. Codex TOML adapters are optional for inline operation but required for optimized `native-workers` routing. Override models in `execution_profiles` inside `config.yaml`, then rerun init; for Codex, `model: inherit` omits the generated TOML `model` key while preserving the configured effort.
 
 7. **Wrapper injection.** Inserts a demarcated block between `<!-- sdd-lite:start -->` and `<!-- sdd-lite:end -->` in `CLAUDE.md` and/or `AGENTS.md`. If the block already exists, it is replaced; if the file is missing, it is created with only the wrapper. Confirmation is always required before inserting.
 
@@ -150,12 +150,13 @@ Main sections (validated by `schemas/config.schema.yaml`):
 | `quality_commands` | Commands for `install`, `test`, `build`, `lint`, `typecheck`, and optional `format`, `dev`. |
 | `bootstrap` | Metadata: `status` (`created`/`refreshed`/`already_usable`), `strategy`, timestamps, refresh flags, observed files and paths. |
 | `conventions` | `persisted_language: en`, `chat_language` (`es`/`en`), `asks_only_when_material`, etc. |
-| `archive` | Deprecated and ignored. Older `config.yaml` files may still carry it; it is safe to delete. |
 | `delivery` | Optional. `base_branch`, `pr_suggest_min_commits` (default 3), and `output_language` for `sddl-delivery`. |
 | `ai_setups` | Result of `sddl-init` steps 4–7: `detected`, `configured`, `skills_installed`, `agents_installed`, `wrappers_injected`. Optional top-level `execution_profiles` overrides adapter model/effort. |
 | `metadata` | `bootstrap_version`, `package_mode: lite`, `planner_terminal_skill: sddl-plan`, `final_closure_skill: sddl-qa-review`. |
 
 All internal paths live under `./sdd-lite/`. A root-level `openspec/` is never used.
+
+On every run, `sddl-init` removes any `config.yaml` key the schema no longer declares (for example the old `archive` block) and lists it in its summary.
 
 ---
 
