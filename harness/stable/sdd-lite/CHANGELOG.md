@@ -1,8 +1,8 @@
 # Changelog — sdd-lite
 
-## Unreleased — Release-scoped archive (same wrapper contract 0.4)
+## 0.5 — Release-scoped archive (same wrapper contract 0.4)
 
-Date: 2026-12-11
+Date: 2026-12-12
 
 ### Why
 
@@ -35,7 +35,7 @@ Date: 2026-12-11
 - **Generic config cleanup.** On every run, `sddl-init` drops any `config.yaml` key the schema does not declare and lists it in the summary, rewriting the config even when bootstrap is otherwise `already_usable`. This replaces one-off migration rules.
 - **`sddl-planner` migration removed.** The 0.3 → 0.4 rule that moved an `execution_profiles.sddl-planner` override to `sddl-architect` is gone; such a key is now dropped and reported like any other undeclared key. Stale `sddl-planner.*` adapters and pre-0.4 wrappers are still handled by the generic rules (adapter ids not in `profiles.yaml` are deleted; wrappers below the template's contract version are replaced).
 
-## Unreleased — Codex model refresh
+## 0.4.1 — Codex model refresh (same wrapper contract 0.4)
 
 Date: 2026-10-27
 
