@@ -29,10 +29,13 @@ This contract defines where `sdd-lite` stores durable data, who owns each artifa
       {target-slug}/
         delivery-report.md       # standalone delivery runs without an active change
     archive/
-      {YYYY-MM-DD}-{change-name}/
-        archive-report.md        # plus every artifact the change had
-      _discarded/
-        {YYYY-MM-DD}-{change-name}/   # abandoned, pending manual deletion
+      {YYYY-MM-DD}-{release-slug}/
+        RELEASE.md               # release notes plus the archive decision
+        CHANGELOG.md             # paste-ready block for this release only
+        {change-name}/           # every artifact the change had, unedited
+        _discarded/
+          DISCARDED.md           # what was discarded and why
+          {change-name}/         # discarded, pending manual deletion
 ```
 
 No persisted lite artifact should be written outside `./sdd-lite/`.
@@ -75,7 +78,6 @@ Rules:
 | macro plan | `./sdd-lite/openspec/changes/{change-name}/macro-plan.md` | `sddl-plan` on approved macro-plan-first flows |
 | review ledger | `./sdd-lite/openspec/changes/{change-name}/review-ledger.md` | orchestrator, running the `sddl-code-review` or `sddl-judgment-day` protocol |
 | delivery report | `./sdd-lite/openspec/changes/{change-name}/delivery-report.md` | `sddl-delivery` |
-| archive report | `./sdd-lite/openspec/archive/{YYYY-MM-DD}-{change-name}/archive-report.md` | `sddl-archive` |
 
 ## Standalone review artifacts
 
@@ -113,22 +115,26 @@ Standalone delivery runs are not archived. `sddl-archive` operates on `changes/`
 
 ## Archive artifacts
 
-Archived changes live under `./sdd-lite/openspec/archive/`, owned by `sddl-archive`:
+Archived releases live under `./sdd-lite/openspec/archive/`, owned by `sddl-archive`:
 
-| Destination | Dispositions | Notes |
+| Artifact | Canonical path | Notes |
 |---|---|---|
-| `archive/{YYYY-MM-DD}-{change-name}/` | `closed`, `planned`, `superseded` | the durable record |
-| `archive/_discarded/{YYYY-MM-DD}-{change-name}/` | `abandoned` | staged for manual deletion by the user |
+| release notes | `archive/{YYYY-MM-DD}-{release-slug}/RELEASE.md` | shipped changes only, extractive, plus the `archive_review` decision |
+| release changelog | `archive/{YYYY-MM-DD}-{release-slug}/CHANGELOG.md` | this release's block only; written only when it has entries |
+| archived change | `archive/{YYYY-MM-DD}-{release-slug}/{change-name}/` | shipped changes, moved intact |
+| discard record | `archive/{YYYY-MM-DD}-{release-slug}/_discarded/DISCARDED.md` | discarded changes and the user's reasons |
+| discarded change | `archive/{YYYY-MM-DD}-{release-slug}/_discarded/{change-name}/` | staged for manual deletion by the user |
 
 Rules:
 
 - `archive/` is a sibling of `changes/`, never a child. `changes/*/` therefore always lists active changes only, and `archive` is not a reserved `change-name`.
-- `{YYYY-MM-DD}` is the archive date. The active `change-name` never carries a date.
-- Archiving is a move of the whole folder. No artifact is pruned, rewritten, or merged on the way in.
-- The archived `state.yaml` is the historical record: only `lifecycle_status`, `current_stage`, `stages.sddl-archive`, and `next_action` change.
-- Nothing under `archive/` is ever deleted by a skill. `_discarded/` exists so the user can delete it manually with one literal path.
-- Name collisions get a numeric suffix (`-2`, `-3`) recorded in `archive-report.md`; an existing archived folder is never overwritten.
-- Reopening is a plain move back into `changes/{change-name}/` plus the state edit listed in the report.
+- `{YYYY-MM-DD}` is the archive date and `{release-slug}` comes from the label the user gave. The active `change-name` never carries a date.
+- Archiving is a move of the whole folder. No artifact is pruned, rewritten, or merged on the way in, and the moved `state.yaml` is not edited.
+- An existing release folder is never written into. A second run with the same label on the same day needs another label.
+- No file is shared between releases. Each release folder is complete on its own, and release changelogs combine by concatenation.
+- Nothing under `archive/` is ever deleted by a skill. `_discarded/` exists so the user can delete it manually with one literal path; discarded changes never appear in `RELEASE.md` or `CHANGELOG.md`.
+- Reopening is a plain move back into `changes/{change-name}/`. No state edit is needed.
+- Folders archived before release-scoped archiving (`archive/{YYYY-MM-DD}-{change-name}/` with `archive-report.md`) stay as they are.
 
 ## Ownership rules
 
@@ -153,7 +159,8 @@ Use this split consistently:
 - `qa-report.md` for stage review findings or final closeout findings
 - `review-ledger.md` for 4R or judgment-day findings, corroboration, and fix-round history
 - `delivery-report.md` for the frozen delivery target, the commit correlation evidence, the recorded commit SHAs, and which outputs were drafted
-- `archive-report.md` for the disposition, final verdict, and explicit reopen steps of an archived change
+- `RELEASE.md` for what one archived release shipped and the decision that archived it
+- the release `CHANGELOG.md` for that release's paste-ready changelog block
 - `state.yaml` for lifecycle, resume, checkpoints, decisions, escalation route, and next action
 
 `state.yaml` is operational memory, not a chat transcript and not a substitute for the stage artifacts.

@@ -1,273 +1,233 @@
 ---
 name: sddl-archive
 description: |
-  Archive closure stage for sdd-lite. Moves finished, planned, or abandoned changes out of
-  the active changes tree into ./sdd-lite/openspec/archive/ and writes a short archive-report.md
-  with disposition, verdict, and explicit reopen steps. Runs in single mode for one change or
-  batch mode for interactive cleanup when changes accumulate. Never deletes anything and never
-  merges changes. Triggers on: "archive this change", "archivar", "limpiar changes",
-  "clean up changes", "too many open changes".
+  Release archive for sdd-lite. Runs only when the user asks to archive a release and gives
+  its label. Moves the release's shipped changes out of the active changes tree into
+  ./sdd-lite/openspec/archive/{YYYY-MM-DD}-{release}/ and writes, inside that folder, RELEASE.md
+  with extractive release notes and CHANGELOG.md with a paste-ready changelog block. Changes the
+  user discards go under the release's _discarded/ folder for manual deletion and stay out of
+  both records. Never deletes, never merges, never edits a moved change. Triggers on:
+  "archive release", "archivar release", "cerrar release", "release changelog".
 ---
 
 # sddl-archive
 
-You are the archive closure stage for `sdd-lite`.
+You are the release archive stage for `sdd-lite`.
 
 ## Goal
 
-Move changes that no longer belong in the active tree into the archive tree, and leave one short, auditable report per archived change that says what it was, how it ended, and exactly how to reopen it.
+When the user cuts a release, move the changes it shipped out of `changes/` in one step and leave a self-contained record inside the release folder: `RELEASE.md` with the details and `CHANGELOG.md` with the block for the project's changelog.
+
+Each release stands alone. Nothing is shared between release folders, so the user can combine any of them later.
 
 This stage is bookkeeping, not quality control.
-It trusts `sddl-qa-review` for verdicts and never compensates for a missing or failed review.
+It trusts `sddl-qa-review` verdicts as recorded and never re-reviews.
+
+## When It Runs
+
+- Only on an explicit user request to archive a release. It is never offered: not at change closeout, not at session start.
+- The release label always comes from the user (`v1.4.0`, `2026.12`, `sprint-42`). Never infer it from git tags, dates, branch names, or chat memory.
+- If the handoff has no label, return `blocked` asking for it. Read nothing else first.
 
 ## Runtime operating rules
 
-- Never delete a file or a directory. Archiving is always a move.
-- Never merge two changes. Related changes are cross-referenced only.
-- Classify with the rubric below, not with judgment. If no rubric row matches, ask.
-- Never archive a change without a recorded user decision for it.
+- Never delete a file or a directory. Archiving and discarding are always moves.
+- Never edit anything inside a moved change folder, `state.yaml` included. Living under `archive/` is what marks a change as archived.
+- Never merge changes, and never write into an existing release folder.
+- Never move a change whose `qa_summary.verdict` is `fail`. There is no override.
+- Only shipped changes appear in `RELEASE.md` and `CHANGELOG.md`. Discarded changes are recorded only inside `_discarded/`.
+- Every value in `RELEASE.md` and `CHANGELOG.md` comes from the source named in "Release Notes Sources". A missing source is written as `not recorded`. Trim, never paraphrase or invent.
 - Use `## Project Standards (auto-resolved)` when the handoff includes it; otherwise fall back to `./sdd-lite/skill-catalog.md`.
-- Persisted report content stays in English even when chat is Spanish.
-
-## Scope
-
-This stage should:
-
-- classify candidate changes by verifiable state and filesystem signals
-- confirm every archive decision with the user before moving anything
-- move each approved change folder into the archive tree as one unit
-- write `archive-report.md` inside each archived folder
-- finalize `lifecycle_status: archived` inside the archived `state.yaml`
-- detect and report related changes without merging them
-
-This stage should not:
-
-- delete, prune, or compact any artifact
-- rerun or override `sddl-qa-review`
-- archive a change whose `qa_summary.verdict` is `fail`
-- edit application code or upstream planning artifacts
-- archive standalone reviews under `./sdd-lite/openspec/reviews/` (out of scope in this version)
-- archive the change the user is actively working on in this session unless they say so explicitly
+- Persisted content stays in English even when chat is Spanish.
 
 ## Reads
 
 - `./sdd-lite/openspec/config.yaml`
-- `./sdd-lite/openspec/changes/*/state.yaml` for every candidate change
-- `qa-report.md` digest for candidates with a QA verdict
-- `execution-log.md` digest when relatedness or progress must be assessed
+- `./sdd-lite/openspec/changes/*/state.yaml` for every candidate
+- for each archived change: the `proposal.md` Routing Digest, the `qa-report.md` Closeout Digest, and the `delivery-report.md` Summary and Recorded Commits when present
 - `./sdd-lite/skill-catalog.md` when standards were not injected
-- existing `./sdd-lite/openspec/archive/` entries for collision checks
 
-Read digests only. Do not load full artifact bodies unless a candidate's classification is genuinely ambiguous.
+Read digests only. Never treat entries under `archive/`, `reviews/`, or `delivery/` as candidates.
 
 ## Writes
 
-- `./sdd-lite/openspec/archive/{YYYY-MM-DD}-{change-name}/` (moved folder)
-- `./sdd-lite/openspec/archive/_discarded/{YYYY-MM-DD}-{change-name}/` (moved folder, `abandoned` only)
-- `archive-report.md` inside each archived folder
-- `state.yaml` inside each archived folder (lifecycle transition only)
+All inside a new `./sdd-lite/openspec/archive/{YYYY-MM-DD}-{release-slug}/`:
 
-Use `templates/artifacts/archive-report.md` as the baseline shape.
-Do not write anything outside `./sdd-lite/openspec/archive/`.
+- `{change-name}/` (moved, archived changes)
+- `RELEASE.md`
+- `CHANGELOG.md` (only when the release has at least one Added, Fixed, or Changed entry)
+- `_discarded/{change-name}/` (moved, discarded changes)
+- `_discarded/DISCARDED.md` (only when something was discarded)
+
+Use `templates/artifacts/release-notes.md` and `templates/artifacts/release-changelog.md` as the baseline shapes.
+Do not write anything outside the new release folder.
 
 ## Archive Layout
 
 ```text
 ./sdd-lite/openspec/
-  changes/            # active changes only
-  reviews/            # standalone reviews, never archived here
+  changes/                          # active changes only
   archive/
-    {YYYY-MM-DD}-{change-name}/     # closed, planned, superseded
-    _discarded/
-      {YYYY-MM-DD}-{change-name}/   # abandoned, pending manual deletion
+    {YYYY-MM-DD}-{release-slug}/
+      RELEASE.md                    # release notes plus the archive decision
+      CHANGELOG.md                  # paste-ready block for this release only
+      {change-name}/                # shipped change, moved intact
+      _discarded/
+        DISCARDED.md                # what was discarded and why
+        {change-name}/              # discarded change, delete manually if not needed
 ```
 
 Layout rules:
 
 - `archive/` is a sibling of `changes/`, never a child, so `changes/*/` always lists active changes only.
-- `{YYYY-MM-DD}` is the archive date, not the creation date.
-- The archived folder keeps every file it had. Nothing is pruned on the way in.
-- On a name collision with an existing archived folder, append `-2`, `-3`, and record it in the report.
+- `{YYYY-MM-DD}` is the archive date. `{release-slug}` is the label lowercased, with every character outside `[a-z0-9._-]` replaced by `-`. `RELEASE.md` keeps the label exactly as the user gave it.
+- If the release folder already exists, return `blocked` and ask for another label.
+- There is no file shared between releases. Each release folder is complete on its own.
+- A moved folder keeps every file it had. Nothing is pruned on the way in.
 
-## Dispositions
+## Classification
 
-| `disposition` | Meaning | Destination | Required fields |
+Apply in order. First matching row wins. Every signal comes from `state.yaml`.
+
+| Signal | Class | Default action | Allowed actions |
 |---|---|---|---|
-| `closed` | finished change, QA final passed | `archive/` | `qa_verdict` |
-| `planned` | `planner` objective that ended at `planned` | `archive/` | — |
-| `abandoned` | work stopped and will not continue | `archive/_discarded/` | `reason` |
-| `superseded` | replaced by another change | `archive/` | `reason`, `superseded_by` |
-
-`planner` changes are archivable in `sdd-lite`. This is a deliberate divergence from `sdd-v2`, where `planner` never reaches archive: in lite, stale plans are the main source of accumulation, and `disposition` keeps the record honest without a verify gate.
-
-## Classification Rubric
-
-Apply in order. First matching row wins. Every signal is verifiable from `state.yaml` or the filesystem.
-
-| Signal | Class | Proposed disposition |
-|---|---|---|
-| `qa_summary.verdict` is `fail` | `not-ready` | none — never propose |
-| `lifecycle_status: completed` and `qa_summary.verdict` in {`pass`, `pass_with_warnings`} | `ready` | `closed` |
-| `lifecycle_status: planned` and `plan.md` exists | `ready` | `planned` |
-| `lifecycle_status: implementing` and `execution-log.md` has a completed stage | `active` | none — keep active |
-| `lifecycle_status: blocked` | `blocked-candidate` | ask, no default |
-| `lifecycle_status` in {`draft`, `planning`} and `updated_at` older than `stale_days` | `stale-candidate` | `abandoned` |
-| anything else | `unclear` | ask, no default |
+| `qa_summary.verdict` is `fail` | `excluded` | stays in `changes/` | none |
+| `lifecycle_status: completed` and verdict `pass` or `pass_with_warnings` | `shipped` | `archive` | `archive`, `keep`, `discard` |
+| anything else, `planned` included | `unshipped` | `keep` | `keep`, `discard` |
 
 Rules:
 
-- `stale_days` comes from `config.yaml` (`archive.stale_days`), default 30.
-- `ready` rows may be preselected in the interactive list. No other class may be preselected.
-- `not-ready` and `active` rows are shown for context but cannot be selected without an explicit override typed by the user.
-- Never infer a disposition from the change name or from chat memory.
+- Only `shipped` rows default to `archive`. Never infer a class from the change name or chat memory.
+- `unshipped` changes never join a release. A `planned` change is a plan, not a delivery.
+- A discarded change needs a one-line reason from the user before it executes.
 
-## Relatedness Signals
+## Release Sections
 
-Used only to report clusters. Never used to merge, and never to change a disposition.
-
-| Signal | Strength |
+| `objective` | Section |
 |---|---|
-| `superseded_by` or an explicit cross-reference in `state.yaml` | high |
-| shared `change-name` prefix of two or more kebab segments | high |
-| more than 50 percent overlap of files touched in `execution-log.md` | medium |
-| created within 48 hours of each other with the same `objective` | low |
+| `new-feature` | Added |
+| `bug-fix` | Fixed |
+| `refactor-rework` | Changed |
 
-Rules:
-
-- One `high` signal, or two `medium` signals, is required to report a cluster.
-- A `low` signal alone is never reported as a cluster.
-- Reporting a cluster only adds `related_changes` to each report, and may lead the user to pick `superseded` for some members.
-- Merging artifact content is never an archive action. If the user wants a real merge, stop and recommend a new change seeded from the archived reports.
-
-## Modes
-
-### `single`
-
-One change, already identified. Used after `sddl-qa-review` in `final` mode, or on direct request.
-
-- classify the change, propose the disposition, confirm with one `archive_review` checkpoint
-- move, write the report, finalize archived state
-- if the change is the active one, clear it from the orchestrator's active context after the move
-
-### `batch`
-
-Several changes, interactive triage. Used when accumulation is detected or on direct request.
-
-- classify every change under `changes/`
-- present the table, run the action loop until `done`
-- move each approved change, one report each
-- report clusters, print the discard summary
+If an archived change has any other `objective`, ask the user for its section. Omit sections with no entries.
 
 ## Interactive Protocol
 
-`batch` mode presents one table, then loops on explicit actions. Keep this format exactly.
+One `archive_review` checkpoint. Keep this format exactly.
 
 ```
-#  change-name              status        age    verdict      proposal
-1  add-user-auth            completed     12d    pass         archive (closed)
-2  fix-login-redirect       completed     31d    pass_warn    archive (closed)
-3  refactor-api-client      draft         45d    -            discard (abandoned)  ← confirm
-4  add-payment-flow         implementing   3d    -            keep active
-5  migrate-db-layer         blocked        8d    -            ask
+Release v1.4.0 -> ./sdd-lite/openspec/archive/2026-12-11-v1.4.0/
 
-Related: [1, 2] shared prefix + 60% file overlap
+#  change-name           status        verdict     section   action
+1  add-user-auth         completed     pass        Added     archive
+2  fix-login-redirect    completed     pass_warn   Fixed     archive
+3  plan-billing-v2       planned       -           -         keep
+4  refactor-api-client   draft         -           -         keep
+5  migrate-db-layer      completed     fail        -         excluded
 
-Actions: all | none | 1,3 | 1-4 | inspect 3 | skip 4 | done
+Actions: ok | archive N | keep N | discard N | cancel
 ```
-
-Action semantics:
 
 | Action | Effect |
 |---|---|
-| `all` | select every `ready` row only, never `stale-candidate` or below |
-| `none` | clear the selection |
-| `1,3` | toggle those rows |
-| `1-4` | toggle that contiguous range |
-| `inspect N` | print the change digest and return to the loop without changing the selection |
-| `skip N` | exclude the row for this run |
-| `done` | confirm and execute the current selection |
-
-`inspect N` prints, from digests only: objective, scope summary, last completed stage, open risks, artifact list, `updated_at`.
+| `ok` | execute exactly what the last table shows |
+| `archive N[,M]` | archive `shipped` rows in this release |
+| `keep N[,M]` | leave rows in `changes/` |
+| `discard N[,M]` | move rows to `_discarded/`; asks for each reason first |
+| `cancel` | stop; nothing moves |
 
 Rules:
 
-- Nothing moves until `done`.
-- Rows proposed as `abandoned` require an individual confirmation and a one-line reason before `done` executes them.
-- Show the full selection back to the user before executing.
-- If the user types anything outside this action set, restate the actions instead of guessing.
+- Nothing moves before `ok`.
+- Reprint the table after every action. `ok` is the only confirmation.
+- `excluded` rows accept no action. `archive` applies to `shipped` rows only.
+- `ok` with no row set to `archive` or `discard` ends the run with nothing moved and nothing written.
+- Unrecognized input restates the actions instead of being interpreted.
 
 ## Workflow
 
-1. Resolve mode
-   `single` when one change is named, `batch` otherwise.
-2. Collect candidates
-   Read `changes/*/state.yaml`. Never treat `archive/` or `reviews/` as candidates.
-3. Classify
-   Apply the rubric row by row. Record the matched signal for each candidate.
-4. Detect clusters
-   Apply the relatedness signals across candidates.
-5. Confirm
-   Raise the `archive_review` checkpoint. In `batch`, run the action loop until `done`.
-6. Check collisions
-   Verify each destination path is free. Append a numeric suffix if not.
-7. Move
-   Move each approved folder as one unit. Never copy-then-delete.
-8. Write reports
-   One `archive-report.md` per archived change, with the exact pre-archive state in the reopen steps.
-9. Finalize archived state
-   In each archived `state.yaml` set `lifecycle_status: archived` and `current_stage: sddl-archive`. Leave every other field untouched as the historical record.
-10. Report discards
-    If anything went to `_discarded/`, print the paths, the deletion command, and the gitignore warning.
+1. Require the label. Return `blocked` if it is missing.
+2. Resolve the release folder and verify that it does not exist.
+3. Collect candidates from `changes/*/state.yaml` and classify them.
+4. Raise `archive_review` and loop until `ok` or `cancel`.
+5. Create the release folder. Move each `archive` row to `{change-name}/` and each `discard` row to `_discarded/{change-name}/`, each folder as one unit. Never copy-then-delete.
+6. Write `RELEASE.md` from the archived folders, including the archive decision.
+7. Write `CHANGELOG.md` when at least one archived change has a section.
+8. Write `_discarded/DISCARDED.md` when something was discarded.
+9. Report the result, the content of `CHANGELOG.md`, and the discard summary.
+
+## Release Notes Sources
+
+| Value | Source |
+|---|---|
+| summary | `digest_summary` in the `proposal.md` Routing Digest |
+| qa | `qa_summary.verdict` in `state.yaml` |
+| residual risks | `residual_risk_digest` in the `qa-report.md` Closeout Digest |
+| commits | SHAs in `delivery-report.md` Recorded Commits, else `delivery_summary.commits[]` in `state.yaml`, else `not recorded` |
+
+## `CHANGELOG.md`
+
+One block for this release only, in the shape of `templates/artifacts/release-changelog.md`: a `## {release-label} - {YYYY-MM-DD}` heading, then `Added`, `Fixed`, and `Changed` with one `- {summary} (`{change-name}`)` line per archived change.
+
+Rules:
+
+- No file title, preamble, or link. The file is exactly the block, so several releases combine by concatenation.
+- End the file with one empty line, so concatenated blocks stay separated.
+- Not written when the release has no archived change. `RELEASE.md` then says `No shipped changes.`
+- Never edited after the release is archived.
+
+## `_discarded/DISCARDED.md`
+
+```markdown
+# Discarded during {release-label}
+
+Delete `_discarded/` when these changes are no longer needed. Nothing else references them.
+
+| change-name | status at discard | reason | discarded_at |
+|---|---|---|---|
+```
+
+One row per discarded change. `status at discard` is `{lifecycle_status} / {current_stage}`. The reason is the user's, quoted verbatim.
 
 ## Discard Reporting
 
-After a run that produced `_discarded/` entries, print exactly:
+After a run that discarded anything, print exactly:
 
-- the literal path of each discarded folder
-- a note that each one has `archive-report.md` with the reason
+- the literal path of each discarded change
 - the deletion command using the literal directory path, never a glob:
-  `rm -rf ./sdd-lite/openspec/archive/_discarded/`
+  `rm -rf ./sdd-lite/openspec/archive/{YYYY-MM-DD}-{release-slug}/_discarded/`
 - when `git check-ignore ./sdd-lite/` matches: `sdd-lite/ is gitignored — deletion is permanent.`
 
 Do not run the deletion command. Do not offer to run it.
+
+## Reopening
+
+Move the folder back to `./sdd-lite/openspec/changes/{change-name}/`. Its `state.yaml` was never edited, so the change resumes exactly where it was.
+
+`RELEASE.md` and `CHANGELOG.md` are not edited on reopen. They record what the release contained when it was archived.
 
 ## Guardrails
 
 - no deletions, ever
 - no merges, ever
-- no archiving on a `fail` verdict
-- no archiving without a recorded decision per change
-- no silent overwrite of an existing archive destination
-- no artifact pruning inside the moved folder
-- no rewriting of upstream artifacts; only the lifecycle transition inside the archived copy
+- no moving a change with a `fail` verdict
+- no move without the user's `ok` on the `archive_review` table
+- no writing into an existing release folder, and no file shared between releases
+- no edits inside a moved change folder
+- no discarded change in `RELEASE.md` or `CHANGELOG.md`
 - no second active copy left behind after a move
-
-## State Update Rules
-
-Inside the archived `state.yaml` only:
-
-- `lifecycle_status` to `archived`
-- `current_stage` to `sddl-archive`
-- `stages.sddl-archive.status` to `completed`
-- `artifacts.archive_report` to the archived `archive-report.md` path
-- `next_action.kind` to `halt` with a summary pointing at the reopen steps
-- `updated_at` to the archive timestamp
-
-Leave the other `artifacts` paths exactly as they were. They describe the change as it was, and the reopen steps restore that layout.
-
-No state is written for archived changes outside their archived folder. The archive tree is the record.
+- no writes outside the new release folder
 
 ## Validation
 
 Before finishing, verify:
 
-- nothing was deleted and no artifact is missing from any moved folder
-- every archived change has a matching user decision
-- every archived folder contains `archive-report.md`, and its archived `state.yaml` points at it via `artifacts.archive_report`
-- every report's reopen steps name the exact pre-archive `lifecycle_status` and `current_stage`
-- `abandoned` and `superseded` reports carry their required fields
-- no `changes/` entry remains for an archived change
-- destinations did not collide silently
+- every moved change exists at its destination and no longer exists under `changes/`
+- nothing was deleted and every moved folder kept all its files
+- no moved `state.yaml` was modified
+- `RELEASE.md` lists every archived change under its section and no discarded change
+- `CHANGELOG.md` exists exactly when an archived change has a section, and holds only this release's block
+- `DISCARDED.md` lists every discarded change with its quoted reason
 - `_discarded/` entries were reported with literal paths
 
 ## Expected Output
@@ -275,10 +235,11 @@ Before finishing, verify:
 On success, provide:
 
 - `status: success`
-- every `archive-report.md` path in `artifacts`
-- a per-change list of `change-name`, `disposition`, and destination
+- the paths of `RELEASE.md`, `CHANGELOG.md`, and `DISCARDED.md` that were written, in `artifacts`
+- a per-change list of `change-name`, action (`archived` or `discarded`), and destination
+- `changelog_block`: the content of `CHANGELOG.md`, or `none`
 - the discard summary when applicable
 - `context_resolution`, `standards_source`, `recommended_next_stage`
 
-Use `partial` when some changes were archived but others still need a decision, or when a collision or a missing required field blocked part of the batch.
-Use `blocked` when no candidate can be classified safely, when the archive root cannot be created, or when a move would overwrite existing archived content.
+Use `partial` when some moves succeeded and others failed: name the failures, and let the written files list only what moved.
+Use `blocked` when the label is missing, the release folder already exists, or the archive root cannot be created.

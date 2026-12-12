@@ -107,7 +107,7 @@ Rules:
 - use `config.yaml` quality commands as the canonical starting point for final checks
 - only `final` mode may move the change to `lifecycle_status: completed`
 - `pass_with_warnings` or `fail` must not silently mark the change completed
-- when the change reaches `completed`, set `recommended_next_stage: sddl-delivery` so the orchestrator can raise its closeout offer, which covers both drafting the delivery and archiving; do neither of those here
+- when the change reaches `completed`, set `recommended_next_stage: sddl-delivery` so the orchestrator can raise its closeout offer for drafting the delivery; do not draft it here. Archiving is not part of closeout: the change stays in `changes/` until the user archives a release
 
 ## Preconditions
 

@@ -62,6 +62,7 @@ properties:
         type: string
         minLength: 1
   lifecycle_status:
+    description: "`archived` is legacy: sddl-archive wrote it before release-scoped archiving. The current sddl-archive never edits state.yaml; a change is archived when its folder lives under archive/."
     type: string
     enum:
       - draft
@@ -161,6 +162,7 @@ properties:
         type: string
         minLength: 1
       archive_report:
+        description: "Legacy: archive-report.md path written by sddl-archive before release-scoped archiving."
         type: string
         minLength: 1
       delivery_report:
