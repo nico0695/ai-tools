@@ -4,10 +4,12 @@ description: |
   Capture, formalize, resume, update, close, reopen, list, and export task files in the local task-ledger
   registry (`.local/task-ledger/`). Use when the user explicitly works with task-ledger tasks: initializing
   the registry, recording a bug, feature, task, or idea as a task file, resuming or updating a `TL-NNN`
-  task, closing or reopening one, listing tasks, or preparing a task for a tracker.
+  task, closing or reopening one, listing tasks, preparing a task for a tracker, or explicitly keeping
+  a Markdown task backlog or promoting a request from one.
   Triggers on: "tl-task", "task ledger", "task-ledger", "nueva ficha", "crear ficha", "registrar bug",
   "registrar tarea", "registrar idea", "retomar ficha", "retomá TL-", "cerrar tarea TL-", "reabrir TL-",
-  "listar fichas", "exportar ficha", "new task file", "log a bug", "resume TL-", "close TL-".
+  "armá un backlog de pedidos", "promové este pedido del backlog", "create a task intake backlog",
+  "promote this backlog entry", "listar fichas", "exportar ficha", "new task file", "log a bug", "resume TL-", "close TL-".
   Do not trigger on generic coding requests (fix this bug, implement a feature, write tests, review code,
   commit, open a PR) unless the user mentions the task ledger, a task file, or a `TL-` ID. Do not trigger
   on analyzing a task's impact (use `tl-impact`).
@@ -35,7 +37,8 @@ file stays in the language the user gave it.
 
 ## Step 0 — Resolve the registry
 
-Do this before every operation except `init`. Follow `references/registry.md` §Resolve:
+Do this before task operations other than `init`. For backlog intake and promotion, follow the
+registry resolution in `references/backlog.md`. For other operations follow `references/registry.md` §Resolve:
 
 1. Pick the candidate: the registry folder the user gave, or the ancestor of a given `task.md` that holds
    `config.yaml` + `tasks/`; otherwise the default location from the stable root.
@@ -61,6 +64,12 @@ Follow `references/registry.md` §Init:
 4. Otherwise create only `config.yaml` and `tasks/`.
 5. If the registry is inside the checkout, warn that `.local/` is not ignored by Git automatically. Do not
    edit `.gitignore`.
+
+### backlog
+
+Follow `references/backlog.md` for explicit intake or promotion. Intake proposes the Markdown entries
+and saves the approved requests. Promotion uses normal capture and moves the entry to `Registered`
+after the task is verified.
 
 ### capture
 
@@ -208,4 +217,5 @@ need the user's decision only when they change the visible result, data, costs, 
   reopen, `history.md`, `impact.md`, `drafts/`.
 - `references/registry.md`: location, resolution, `init`, `config.yaml`, no Git, invalid files, next ID.
 - `references/search.md`: search order, duplicates, regressions, relations, project context, Git, trackers.
+- `backlog.md`: optional Markdown intake, review, and promotion.
 - `assets/task.md`: capture template.

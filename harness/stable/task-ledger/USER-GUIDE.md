@@ -46,6 +46,16 @@ it warns that `.local/` is not ignored by Git automatically. It does not edit `.
 
 ## Typical flows
 
+### Optional backlog
+
+Ask “Put these requests in `backlog-invoices.md` and check which ones already have a task.” Review
+the proposed wording and next steps before saving. Named lists and the general `backlog.md` go under
+`backlog/` next to `tasks/`. With an explicit path, you can capture the list before initializing a registry.
+
+Ask “Promote Download an issued invoice from `backlog-invoices.md`” when you want a task file.
+A saved draft or a confirmed existing task moves the entry from `Pending` to `Registered` with its TL
+link and approved wording. Covered requests and requests you reject go under `Resolved`.
+
 ### Capture → formalize → close
 
 > "New task file: login fails on Safari with a correct password, Chrome works. Not sure if iOS too."

@@ -13,7 +13,7 @@ execution board.
 Two skills:
 
 - **`tl-task`** (main): initializes the registry, captures, searches context, formalizes, updates, closes,
-  reopens, lists, and exports tasks.
+  reopens, lists, and exports tasks. Supports optional Markdown backlog intake and promotion.
 - **`tl-impact`** (optional): read-only analysis of one task: flows, shared contracts, side effects, and
   technical risks. Separates evidence, hypotheses, and unverified points. It writes nothing; to keep an analysis
   the user asks `tl-task` to save it.
@@ -48,6 +48,7 @@ harness/stable/task-ledger/
         task-contract.md   # task.md keys, body, states, ready rules, refs, validation, closure, history
         registry.md        # location, resolution, init, config.yaml, invalid files
         search.md          # search, duplicates, regressions, relations, Git use
+        backlog.md         # optional intake and promotion
       assets/
         task.md            # minimal capture template
     tl-impact/
@@ -56,11 +57,14 @@ harness/stable/task-ledger/
 
 ## Registry Layout
 
-Created by `tl-task` `init` in the consuming project, never part of this package:
+In the consuming project, `tl-task init` creates `config.yaml` and `tasks/`. Backlog files are added
+on request.
 
 ```text
 <project_root>/.local/task-ledger/   # or <repo_root>/.local/task-ledger/ for a standalone clone
   config.yaml
+  backlog/         # optional, created when saving a backlog list here
+    backlog.md     # general list, with named lists alongside it
   tasks/
     TL-001-login-fails-on-safari/
       task.md      # required
@@ -77,6 +81,7 @@ automatically and `init` never edits `.gitignore`.
 | File | Written by | Purpose |
 |---|---|---|
 | `config.yaml` | `tl-task` (`init`, never overwritten) | repo reference and optional project settings |
+| `backlog/*.md` or an explicit Markdown path | `tl-task`, on request | reviewed requests and links to registered tasks |
 | `task.md` | `tl-task` | current task text and metadata |
 | `history.md` | `tl-task` | material changes that would otherwise be lost |
 | `impact.md` | `tl-task`, on request | saved `tl-impact` analysis |

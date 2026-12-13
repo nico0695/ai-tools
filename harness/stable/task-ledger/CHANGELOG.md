@@ -1,5 +1,10 @@
 # Changelog — task-ledger
 
+## Unreleased
+
+- Optional Markdown backlog intake with batch review and named lists under `backlog/`. Registered
+  requests link to a task. Covered or explicitly rejected requests appear under `Resolved`.
+
 ## 0.1 — MVP
 
 Date: 2026-12-08

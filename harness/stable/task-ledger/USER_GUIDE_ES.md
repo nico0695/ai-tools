@@ -54,6 +54,18 @@ Git; no edita `.gitignore`.
   tracker va a `refs` con `kind: tracker`. No cambia el `status` local.
 - **Cerrar:** solo cuando lo pedís, sin exigir PR. Advierte si queda una comprobación pendiente.
 
+## Backlog opcional
+
+> “Armá `backlog-invoices.md` con estos pedidos. Conservá sus condiciones, revisá qué cubren las fichas existentes y mostrame la propuesta antes de guardar”.
+
+Revisá la descripción propuesta y el siguiente paso de cada pedido antes de guardar. Podés usar
+`backlog.md` para la lista general o nombrar otra. Las listas se guardan en `backlog/`, junto a `tasks/`.
+Si indicás una ruta explícita, podés guardar la lista antes de inicializar el registro.
+
+`Pending` reúne los pedidos que requieren una acción. Cuando promociones un pedido o confirmes que ya
+tiene un TL, pasa a `Registered` con su texto validado y el enlace. Una ficha `draft` alcanza. Los pedidos
+cubiertos o que decidas rechazar quedan en `Resolved` con el resultado.
+
 ## Estados
 
 `draft` (incompleta o esperando decisión) · `ready` (lista para trabajar, no validada) · `closed` (inactiva, no
