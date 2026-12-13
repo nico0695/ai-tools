@@ -50,9 +50,19 @@ Git; no edita `.gitignore`.
   principal con su procedencia; la secundaria lleva `duplicate_of` y sigue abierta.
 - **Impacto:** "tl-impact TL-001" devuelve Evidence / Hypotheses / Not verified sin escribir nada. Para
   guardarlo: "guardá ese análisis en TL-001" → `impact.md` + `refs` con `kind: impact`.
-- **Exportar:** "exportá TL-001": texto autocontenido en el chat; `drafts/` solo si lo pedís; el vínculo del
-  tracker va a `refs` con `kind: tracker`. No cambia el `status` local.
+- **Exportar:** «Exportá TL-001». Devuelve un Markdown con título, objetivo principal y descripción,
+  que empieza con un resumen. Al llegar a `ready`, la skill ofrece la exportación una vez.
+  Si pedís guardarla, queda en `drafts/`. El enlace del tracker va a `refs` con `kind: tracker`.
+  El estado local se conserva.
 - **Cerrar:** solo cuando lo pedís, sin exigir PR. Advierte si queda una comprobación pendiente.
+
+## Formato de exportación
+
+En `init` podés guardar `export_format: generic` o `export_format: jira`. Si omitís la preferencia,
+se usa el formato genérico. «Exportá TL-001 para Jira» aplica el formato solo a esa salida.
+«Usá Jira como formato de exportación por defecto» guarda la preferencia del proyecto.
+
+En Jira, pegá el título en Título y el objetivo más la descripción en Descripción.
 
 ## Backlog opcional
 

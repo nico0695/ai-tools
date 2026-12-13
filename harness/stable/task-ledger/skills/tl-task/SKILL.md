@@ -5,7 +5,7 @@ description: |
   registry (`.local/task-ledger/`). Use when the user explicitly works with task-ledger tasks: initializing
   the registry, recording a bug, feature, task, or idea as a task file, resuming or updating a `TL-NNN`
   task, closing or reopening one, listing tasks, preparing a task for a tracker, or explicitly keeping
-  a Markdown task backlog or promoting a request from one.
+  a Markdown task backlog, promoting a request from one, or changing the ledger’s default export format.
   Triggers on: "tl-task", "task ledger", "task-ledger", "nueva ficha", "crear ficha", "registrar bug",
   "registrar tarea", "registrar idea", "retomar ficha", "retomá TL-", "cerrar tarea TL-", "reabrir TL-",
   "armá un backlog de pedidos", "promové este pedido del backlog", "create a task intake backlog",
@@ -58,7 +58,7 @@ Pick the operation from the request. If it is unclear, ask one short question.
 Follow `references/registry.md` §Init:
 
 1. Detect the repo and the default location. No Git repo → ask for the registry location and the repo path.
-2. Show the destination and ask to confirm or change it. Write nothing before the confirmation.
+2. Show the destination and optionally offer an export format for a new registry. Confirm before writing.
 3. `config.yaml` and `tasks/` exist → report that the registry exists and stop. `config.yaml` exists but
    `tasks/` is missing → create only `tasks/`. Never touch an existing `config.yaml`.
 4. Otherwise create only `config.yaml` and `tasks/`.
@@ -85,7 +85,7 @@ after the task is verified.
 4. Add `type` only if it is already known. Add `severity` or `complexity` only with a basis.
 5. Save an incomplete report as is. Record each relevant missing piece as one line under
    `## Open questions`.
-6. Reply with the ID, the path, and what is still missing for `ready`.
+6. Reply using §Task confirmation below.
 
 ### find
 
@@ -115,6 +115,8 @@ Use to complete a task, move it to `ready`, or record any material change.
 7. On a material change (content, status, relations, refs, evidence), set `updated_at` to today. If the
    change would lose information (objective or acceptance change, reverted decision, consolidated
    duplicate), add a line to `history.md` (`task-contract.md` §`history.md`).
+
+8. Reply using §Task confirmation below.
 
 Specific updates:
 
@@ -167,12 +169,26 @@ Specific updates:
 
 ### export
 
-1. Return in chat a self-contained text for a tracker: title, objective, acceptance, and the context needed
-   to act. Use `export_target` from `config.yaml` only to shape the text.
-2. Leave out drafts and internal analysis (such as `impact.md`) unless the user asks for them.
-3. Save the text under `drafts/` only if the user asks.
-4. When the user gives the tracker item URL or ID, add it as a ref (`kind: tracker`) and set `updated_at`.
-5. Do not change the local `status`. Do not call tracker APIs.
+1. Render one Markdown document in chat using `references/export.md`. Save it under `drafts/` only on
+   request.
+2. When the user gives the tracker item URL or ID, add it as a ref (`kind: tracker`) and set `updated_at`.
+3. Do not change the local `status`. Do not call tracker APIs.
+
+### set default export format
+
+On explicit request to change the project default, follow `references/registry.md` §Change export
+format. A request to format one export does not change the default.
+
+## Task confirmation
+
+After capture or formalization, show the ID, title, actual status, and link to the saved task. Include
+what still blocks `ready` if relevant. When the user asks for a preview, show the proposed objective and
+the key criteria or open decisions. Before writing, use a brief preview only when it helps resolve a
+material interpretation. Focus it on what the user needs to validate.
+
+If the task just entered `ready`, offer to export it once as part of this confirmation. Name the tracker
+if known, otherwise offer a generic export. If the user already requested an export, provide it in the
+same flow instead of offering. An update to a task that was already `ready` does not repeat the offer.
 
 ## User decisions
 
@@ -206,7 +222,8 @@ need the user's decision only when they change the visible result, data, costs, 
 - Let any `kind` in `refs` trigger behavior.
 - Conclude a duplicate from a shared module, title, or common error alone.
 - Write inverse links, or consolidate duplicates without confirmation.
-- Overwrite `config.yaml`, create a second registry, store a pointer to the registry, or edit `.gitignore`.
+- Replace an existing `config.yaml`, change settings without an explicit request, create a second
+  registry, store a pointer to the registry, or edit `.gitignore`.
 - Rewrite an invalid file unless the user asks to repair that file.
 - Use Git routinely, `fetch`, store diffs, or treat a commit as proof of cause or deployment
   (`search.md` §Git). Location detection with `git rev-parse` is not history use.
@@ -218,4 +235,5 @@ need the user's decision only when they change the visible result, data, costs, 
 - `references/registry.md`: location, resolution, `init`, `config.yaml`, no Git, invalid files, next ID.
 - `references/search.md`: search order, duplicates, regressions, relations, project context, Git, trackers.
 - `backlog.md`: optional Markdown intake, review, and promotion.
+- `references/export.md`: Markdown export, format selection, and guidance by task intent.
 - `assets/task.md`: capture template.

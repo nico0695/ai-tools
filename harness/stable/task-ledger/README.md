@@ -49,6 +49,7 @@ harness/stable/task-ledger/
         registry.md        # location, resolution, init, config.yaml, invalid files
         search.md          # search, duplicates, regressions, relations, Git use
         backlog.md         # optional intake and promotion
+        export.md          # Markdown export formats and guidance
       assets/
         task.md            # minimal capture template
     tl-impact/
@@ -80,7 +81,7 @@ automatically and `init` never edits `.gitignore`.
 
 | File | Written by | Purpose |
 |---|---|---|
-| `config.yaml` | `tl-task` (`init`, never overwritten) | repo reference and optional project settings |
+| `config.yaml` | `tl-task` (`init`, export preference updated on request) | repo reference and optional project settings |
 | `backlog/*.md` or an explicit Markdown path | `tl-task`, on request | reviewed requests and links to registered tasks |
 | `task.md` | `tl-task` | current task text and metadata |
 | `history.md` | `tl-task` | material changes that would otherwise be lost |

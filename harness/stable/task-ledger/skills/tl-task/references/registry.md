@@ -63,7 +63,8 @@ No Git repo and no path given → ask for the registry path.
    - Git repo → main worktree and default location (above).
    - No Git repo → ask for the registry location and the repo path. Do not assume either.
 2. Show the proposed destination and the `repo` value. Ask the user to confirm or give another location.
-   Write nothing until confirmed.
+   Offer `generic` or `jira` as an optional default export format for a new registry in that same
+   confirmation. Write nothing until confirmed.
 3. The destination has `config.yaml` and `tasks/` → report that the registry exists (and whether
    `config.yaml` is valid, see below) and stop. It has `config.yaml` but no `tasks/` → create only `tasks/`.
    Never touch an existing `config.yaml`.
@@ -81,7 +82,8 @@ No Git repo and no path given → ask for the registry path.
 | `repo` | yes | path to the main worktree. Relative to the registry folder when the registry and the repo move together (portable); otherwise absolute |
 | `project` | no | project name, when it helps |
 | `context_paths` | no | list of paths, relative to `repo`, where to look for context (docs, specs) |
-| `export_target` | no | free text or URL of the tracker; only used to shape export text |
+| `export_target` | no | free text or URL of the tracker used as context for export |
+| `export_format` | no | `generic` or `jira`; defaults to `generic` when omitted |
 
 No other keys. Omit optional keys without a value. Never write a placeholder: if a required value cannot
 be resolved, ask.
@@ -95,12 +97,19 @@ context_paths:
   - docs
   - src/auth
 export_target: https://tracker.example.com/projects/SHOP
+export_format: jira
 ```
 
 Standalone clone (registry at `/code/shop/.local/task-ledger/`): `repo: ../..`.
 
 Before using `config.yaml`, check that it parses, has `repo`, and that `repo` resolves to an existing
-folder. If not, report the problem and ask the user to fix it. Do not overwrite or rewrite it.
+folder. If not, report the problem and ask the user to fix it. Do not overwrite or rewrite invalid YAML.
+
+## Change export format
+
+For an existing registry, change only `export_format` on explicit request to change the default. Accept
+`generic` or `jira`. Read and validate the current config, preserve its other settings and comments, and
+report the saved preference. The user can also edit this key directly. Keep initialization separate.
 
 ## Invalid files
 

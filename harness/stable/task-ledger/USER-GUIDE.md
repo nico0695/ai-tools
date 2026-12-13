@@ -153,8 +153,15 @@ You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. T
 
 > "Export TL-001 for the tracker."
 
-You get a self-contained text in chat (title, objective, acceptance, needed context), without drafts or
-internal analysis. It is saved under `drafts/` only if you ask. Give the created item's URL and it is added
+You get one Markdown document with Title, Main objective, and Description starting with an Overview.
+Additions such as reproduction steps or acceptance criteria depend on what makes the task actionable.
+For Jira, paste the title into Title/Summary and the objective plus description into Description.
+
+When a task reaches `ready`, `tl-task` offers to export it once. Choose `generic` or `jira` during
+`init` if you want to save a preference in `export_format`. You can also say “Use Jira as the default
+export format” later, or “Export TL-001 for Jira” for a one-off export. The default is `generic`.
+
+The document is saved under `drafts/` only if you ask. Give the created item's URL and it is added
 as a `kind: tracker` ref. The local `status` does not change.
 
 ## Statuses
