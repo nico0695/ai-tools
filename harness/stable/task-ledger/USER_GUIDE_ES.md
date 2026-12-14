@@ -49,12 +49,15 @@ Git; no edita `.gitignore`.
 - **Duplicado:** explica en qué coincide y en qué difiere y pregunta. Si confirmás, suma lo nuevo a la
   principal con su procedencia; la secundaria lleva `duplicate_of` y conserva su estado.
 - **Impacto:** "tl-impact TL-001" devuelve Evidence / Hypotheses / Not verified sin escribir nada. Para
-  guardarlo: "guardá ese análisis en TL-001" → `impact.md` + `refs` con `kind: impact`.
+  guardarlo, pedí «Guardá ese análisis en TL-001». El primer guardado es directo. Podés pedir
+  análisis y guardado juntos. Volver a analizar conserva el informe previo. Para reemplazarlo,
+  confirmá el cambio o pedí el reemplazo explícitamente. Si aceptás un ajuste propuesto a la ficha,
+  `tl-task` lo aplica en la misma conversación. El código del proyecto queda intacto.
 - **Exportar:** «Exportá TL-001». Devuelve un Markdown con título, objetivo principal y descripción,
   que empieza con un resumen. Al llegar a `ready`, la skill ofrece la exportación una vez.
   Si pedís guardarla, queda en `drafts/`. El enlace del tracker va a `refs` con `kind: tracker`.
   El estado local se conserva.
-- **Cerrar:** solo cuando lo pedís, sin exigir PR. Advierte si queda una comprobación pendiente.
+- **Cerrar:** solo cuando lo pedís, sin exigir PR. Agrupa en una pregunta las comprobaciones materiales pendientes que aún no aceptaste. Los pasos sin marcar se informan sin exigir otra confirmación.
 
 ## Organizar y consultar
 

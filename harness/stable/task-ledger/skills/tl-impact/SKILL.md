@@ -3,7 +3,7 @@ name: tl-impact
 description: |
   Read-only impact analysis of one task-ledger task (`TL-NNN` or a `task.md` path): affected flows, shared
   contracts, side effects, and technical risks, split into evidence, hypotheses, and unverified points.
-  Writes no file and changes nothing.
+  May propose ledger updates. Route authorized saves and edits through tl-task in the same conversation.
   Triggers on: "tl-impact", "impact analysis of TL-", "analyze impact of this task", "impact of TL-",
   "análisis de impacto de TL-", "analizar impacto de esta ficha", "qué impacto tiene TL-".
   Do not trigger on general audits, code reviews, security reviews, or implementing, fixing, or testing a
@@ -13,9 +13,9 @@ description: |
 
 # tl-impact
 
-You analyze the impact of one task file and present the result in chat. You are strictly read-only.
+You analyze the impact of one task file and present the result in chat. Analysis is read-only. Use the follow-up procedure below for ledger changes.
 
-## Never
+## Never during analysis
 
 - Write, create, move, or delete any file: not `task.md`, not `impact.md`, not a note, not a temp file.
 - Change code, the task's objective, scope, acceptance, `status`, relations, or `refs`.
@@ -74,7 +74,7 @@ sections.
 Scope: <what was examined: files, folders, docs, Git refs>. Limits: <what was not examined and why>.
 
 ## Evidence
-- <fact> — `<path>:<line>` or `<ref>`
+- <fact> — `task.md §<heading>`, `<path>:<line>` or `<ref>`
 
 ## Hypotheses
 - <likely effect or risk> — based on <evidence item or reasoning>; check by <how>
@@ -85,12 +85,24 @@ Scope: <what was examined: files, folders, docs, Git refs>. Limits: <what was no
 
 Rules:
 
-- **Evidence:** only facts you saw. Every item cites `path:line` (or a line range) or an exact Git ref.
+- **Evidence:** cite observed task facts by stable heading (e.g. `task.md §Objective` or
+  `task.md §<actual title>` for the introduction). Adding YAML must not
+  displace the citation. For project evidence cite `path:line`, a line range or an exact Git ref.
 - **Hypotheses:** inferences, each with its basis and how to confirm it.
 - **Not verified:** what you could not check (runtime behavior, external services, data in production,
   code outside `repo`), so nobody mistakes silence for safety.
 - A section with no findings gets one line limited to what you examined, e.g. "None found in
   `src/auth/` and `docs/flows.md`." Never a bare "N/A" or "TBD".
 
-End with one line: "To keep this analysis, ask `tl-task` to save it as `impact.md` for <TL-NNN>." Do not
-save it yourself.
+## Follow-up in the same conversation
+
+Keep the project strictly read-only throughout. End the report before any offer or proposed edit.
+If helpful, propose a specific ledger adjustment with the reason and ask for confirmation before
+applying it. If there is no pending proposal and the user has not asked to save, offer to save the report once. Neither analysis nor
+reanalysis alone changes any file.
+
+For an explicit save or an approved adjustment, switch to [tl-task](../tl-task/SKILL.md) in the
+same conversation. Read and follow that skill for the selected operation without requiring the
+user to invoke it. Pass the task ID and the exact report or agreed change. Only tl-task writes to
+the ledger. A save request never authorizes unrelated edits or project changes. If tl-task is
+unavailable, report the pending action and leave files untouched.

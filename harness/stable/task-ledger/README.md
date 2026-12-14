@@ -16,8 +16,8 @@ Two skills:
   reopens, lists and exports tasks. It also handles tags, checklists, hierarchies, dependencies,
   registry checks and optional Markdown backlog intake and promotion.
 - **`tl-impact`** (optional): read-only analysis of one task: flows, shared contracts, side effects, and
-  technical risks. Separates evidence, hypotheses, and unverified points. It writes nothing; to keep an analysis
-  the user asks `tl-task` to save it.
+  technical risks. Separates evidence, hypotheses, and unverified points. Analysis leaves files intact. In the same conversation,
+  `tl-task` handles explicit saves and confirmed ledger edits. Project code stays read-only.
 
 No orchestrator, stage engine, wrapper, or tracker integration.
 

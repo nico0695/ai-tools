@@ -146,7 +146,8 @@ Confirm a new type to formalize it again. Reopening it without reclassification 
 
 Use Scope to record boundaries. Checkboxes record steps and never prove acceptance.
 A parent keeps its own state. Ask to close just the parent or the whole branch. Identify any pending
-material checks you explicitly accept. You can report completion, cancellation, duplication or
+material checks you explicitly accept. The agent groups pending material checks into a single
+question. Unchecked steps alone do not require acceptance. You can report completion, cancellation, duplication or
 replacement when closing. A plain close needs no outcome.
 
 ### Resume a draft
@@ -170,7 +171,10 @@ You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. T
 
 > "Save that analysis for TL-001."
 
-`tl-task` confirms, writes `impact.md` next to `task.md`, and adds this entry to `refs`:
+An explicit first save writes `impact.md` immediately through `tl-task`. You can also ask to
+analyze and save together. Reanalysis alone preserves the old report. Saving different content
+requires confirmation unless you explicitly request replacement. Confirm proposed ledger changes
+separately in the same conversation. Project files remain untouched. The task keeps one reference:
 
 ```yaml
   - kind: impact

@@ -174,9 +174,14 @@ retries that make no material change leave dates unchanged.
    descendants. Report gaps in traversal. If the scope is ambiguous, resolve whether to close just the
    parent or the branch, detach or reassign children, or cancel. Closing the branch requires explicit
    authorization.
-2. Report open dependencies and pending checklist items for the scope. If any material checks remain,
-   including in the branch, name them and obtain explicit acceptance of closing with those checks pending.
-   A mention of the checks does not authorize closing with them pending. Preserve links and checkbox values.
+2. Report open dependencies and unchecked steps without blocking closure. Preserve links and checkboxes.
+   Treat a check as material and pending only when the record or user explicitly establishes both facts,
+   in any section. An unchecked “Review contrast”, an acceptance criterion or missing evidence alone
+   does not establish this. Never infer successful validation from closure.
+   Group all such checks across the selected branch into one request, separate from informational
+   items. Ask only about checks the user has not already accepted leaving pending. A mention alone
+   is insufficient. A clear yes to the grouped question covers the named checks. Once accepted, proceed
+   without asking about the same items again unless new material information changes the scope.
 3. Validate the authorized scope before writing. Set `status: closed` and the date for each task actually
    closed. Verify each saved task and report any partial results. On retry, reconcile observed results
    before writing and only apply outstanding authorized changes.
@@ -219,9 +224,20 @@ Keep the information that would otherwise be lost and avoid copying earlier vers
 
 ## `impact.md` and `drafts/`
 
-- Save `impact.md` only on explicit request and with confirmation, including before replacement. Write
-  the `tl-impact` analysis as presented (see `tl-impact/SKILL.md` §Step 4) without its closing save hint. Keep a single `refs` entry
-  `{kind: impact, target: impact.md}` and update `updated_at` when saved.
+For an explicit save request, identify the task and the presented analysis. Resolve any ambiguity
+before writing. Keep only the report from `tl-impact` Step 4, excluding offers and proposed edits.
+
+1. Check the destination immediately before writing. A first save is already authorized, including
+   “analyze and save”. An identical report needs no rewrite. If different content exists, keep both
+   files unchanged and ask before replacing unless the user explicitly authorized replacement.
+   Recheck if the file changed after approval. A new analysis alone never authorizes a save.
+2. Write and verify the authorized report beside the task. Maintain a single
+   `{kind: impact, target: impact.md}` in `refs`. Preserve unrelated references and status.
+   Update `updated_at` only for material changes to the report or reference. Verify both files.
+   On partial failure report what persisted and reconcile the reference on retry.
+3. Saving the report never approves separate task edits. Apply only requested or confirmed ledger
+   changes through the ordinary update rules, including readiness and history when appropriate.
+
 - `drafts/` exists only when the user asks to keep a draft, such as an export text.
 
 ## `severity` and `complexity`

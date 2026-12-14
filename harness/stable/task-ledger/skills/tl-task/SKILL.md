@@ -71,14 +71,16 @@ Keep keys, internal headings and filenames in English and free text in the langu
   relations for links. Create only approved tasks and links. Ordinary checkbox edits skip breakdown.
 - **Backlog** intake, review and promotion use `backlog.md`. Follow normal capture for new tasks.
   When also asked to decompose, verify registration of the main task before continuing with breakdown.
-- **Save impact** only on request through the contract's impact procedure. Confirm before saving
-  and confirm again before replacing an existing impact.md.
+- **Impact follow-up.** Follow the contract's impact procedure. An explicit first save goes ahead
+  immediately. Ask before overwriting different content unless replacement was explicitly authorized.
+  Handle confirmed task adjustments independently through the applicable operation above.
 
 ### Close or reopen
 
 Follow the contract and use `relations.md` to inspect descendants and dependencies. Close only on
 explicit request. Resolve ambiguous scope with the user. A branch closure requires explicit authority
-and acceptance of any pending material checks, even on descendants. Mentioning a check is insufficient.
+and acceptance of explicitly pending material checks, even on descendants. Group them once.
+Unchecked steps alone are informational. Proceed when the identified checks are accepted.
 Never infer closure or reopening from a commit, validation, checkbox, relationship or another task's state.
 Reopen only as requested, archiving prior closure and revalidating the task.
 

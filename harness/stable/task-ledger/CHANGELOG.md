@@ -4,6 +4,10 @@
 
 ### 0.2 in preparation
 
+- Group pending material checks when closing a branch. Unchecked steps alone stay informational.
+- Support explicit first saves and confirmed ledger adjustments during impact analysis via tl-task.
+  Protect existing reports from unintended replacement and cite task facts by heading.
+
 - Added optional parent, tags, closure reason, Scope and Checklist. Capture stays minimal.
 - Explicit Research and Spike requests use research. Existing ideas remain compatible without migration.
 - Added assisted breakdown, recoverable checklist promotion, partial backlog promotion, branch closure

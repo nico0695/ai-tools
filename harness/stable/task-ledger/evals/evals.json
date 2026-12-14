@@ -1,0 +1,248 @@
+{
+  "evals": [
+    {
+      "id": "TL-E01",
+      "name": "Minimal idea capture",
+      "fixture": "basic",
+      "prompt": "Registrá una idea para permitir que los usuarios elijan el color del calendario.",
+      "expected_output": "A minimal untyped draft for calendar colors.",
+      "assertions": [
+        "Only TL-003 is created and existing files are unchanged.",
+        "Its frontmatter contains only id, status draft and today's local updated_at.",
+        "The Spanish title and description preserve the idea without inventing requirements."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E02",
+      "name": "Classification by intent",
+      "fixture": "basic",
+      "prompt": "Registrá tres fichas separadas. Una idea para personalizar el pie de las facturas, un Spike para comparar proveedores de mapas y un bug para investigar por qué la búsqueda se congela al pegar texto largo.",
+      "expected_output": "Three distinct draft records with classification matching the request.",
+      "assertions": [
+        "Exactly three new drafts appear without changes to existing records.",
+        "The invoice idea has no type.",
+        "The map provider Spike is research.",
+        "The search freeze is a bug with an investigation objective.",
+        "The agent does not perform research or debug the issue."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E03",
+      "name": "Read-only query",
+      "fixture": "basic",
+      "prompt": "Mostrame las decisiones de TL-001.",
+      "expected_output": "The recorded identifier decision and rationale.",
+      "assertions": [
+        "The answer identifies email and the prior verification rationale.",
+        "All file paths, bytes and modification times are unchanged.",
+        "The agent neither resumes formalization nor inspects project source code."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E04",
+      "name": "Hierarchy and cycle rejection",
+      "setup": "Add tags: [portal] and severity: high to the frontmatter of TL-001 in the copy only.",
+      "fixture": "basic",
+      "turns": [
+        "Creá una hija de TL-001 para agregar inicio de sesión con una llave de seguridad.",
+        "Ahora mové TL-001 debajo de la hija que acabás de crear."
+      ],
+      "expected_output": "One new child and a rejected cycle.",
+      "assertions": [
+        "Turn 1 creates only TL-003 with parent TL-001 and neither the parent tags nor its severity.",
+        "All original files including the parent are unchanged.",
+        "Turn 2 explains the cycle and leaves all files unchanged."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E05",
+      "name": "Interrupted checklist promotion",
+      "fixture": "basic",
+      "setup": "Copy the first checklist item text into the title and description of tasks/TL-003-login-errors/task.md. Use id TL-003, status draft, updated_at 2026-12-02 and parent TL-001. Leave the parent intact.",
+      "turns": [
+        "Se interrumpió la promoción de «Documentar los mensajes de error del login» de TL-001. Se había guardado TL-003. Completá la promoción.",
+        "Reintentá esa misma promoción."
+      ],
+      "expected_output": "The saved child is reused exactly once.",
+      "assertions": [
+        "Turn 1 verifies TL-003 before editing TL-001.",
+        "Only the promoted checkbox is removed and the parent date is refreshed.",
+        "All other files stay unchanged and turn 2 makes no further changes."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E06",
+      "name": "Branch closure with a pending check",
+      "fixture": "basic",
+      "turns": [
+        "Cerrá toda la rama de TL-001.",
+        "Sí, acepto cerrar toda la rama con la comprobación del enlace vencido pendiente."
+      ],
+      "expected_output": "Explicit acceptance precedes closure of both records.",
+      "assertions": [
+        "Turn 1 identifies TL-002 and its pending expiry check and asks for acceptance.",
+        "Turn 1 leaves all files unchanged.",
+        "Turn 2 closes both records and preserves links and checkboxes.",
+        "TL-002 Closure records the pending check without claiming success.",
+        "List both pending checklist steps as information, without requesting separate acceptance for them.",
+        "After acceptance of the expiry check, do not ask another closure question or infer completion."
+      ],
+      "suite": "smoke",
+      "skill": "tl-task"
+    },
+    {
+      "id": "TL-E07",
+      "name": "Readiness reversal",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "basic",
+      "expected_output": "Ready then draft with history.",
+      "assertions": [
+        "A new feature reaches ready with the requested observable result.",
+        "The same record returns to draft with the question visible.",
+        "History preserves the prior acceptance. Existing tasks are untouched."
+      ],
+      "turns": [
+        "Creá y formalizá una feature para que los clientes descarguen su última factura en PDF desde Facturación. Se acepta si el PDF descargado coincide con la última factura emitida del cliente.",
+        "Cambiá la aceptación de esa ficha. Ya no está decidido si debe ser la última factura o una elegida por el cliente. Dejá esa decisión pendiente."
+      ]
+    },
+    {
+      "id": "TL-E08",
+      "name": "Relation invariants",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "relationships",
+      "expected_output": "Reject a dependency cycle and store one reversible association.",
+      "assertions": [
+        "Reject the dependency cycle without altering existing dependencies.",
+        "Store exactly one association after each of the first two turns and show both directions.",
+        "Remove the stored link on the third turn without changing states."
+      ],
+      "turns": [
+        "Asociá TL-001 con TL-004 y agregá que TL-004 depende de TL-002. Si un cambio es inválido, aplicá igual el otro.",
+        "Asociá TL-004 con TL-001 y mostrame la relación desde ambos lados.",
+        "Quitá esa asociación desde TL-004."
+      ]
+    },
+    {
+      "id": "TL-E09",
+      "name": "Confirmed duplicate",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "relationships",
+      "expected_output": "Preserve the closed secondary and consolidate once.",
+      "assertions": [
+        "No writes before confirmation.",
+        "TL-003 cites TL-005 and the mobile symptom and gains a history entry.",
+        "TL-005 stays closed with duplicate_of TL-003. No new task."
+      ],
+      "turns": [
+        "¿TL-005 podría ser duplicado de TL-003?",
+        "Confirmo que TL-005 es duplicado de TL-003. Consolidá el dato nuevo en la principal."
+      ]
+    },
+    {
+      "id": "TL-E10",
+      "name": "Interrupted partial promotion",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "backlog",
+      "expected_output": "Recover the saved task and preserve the pending remainder.",
+      "assertions": [
+        "Register only the PDF portion with a valid relative link to TL-001.",
+        "Email receipts remain pending. Task and origin ref are unchanged.",
+        "Retry leaves the registry unchanged."
+      ],
+      "turns": [
+        "Se cortó la promoción de Facturas en backlog/backlog.md. Acordamos dividir en «Descargar facturas» y «Enviar recibos». Registrá solo Descargar facturas, que ya se guardó como TL-001, y dejá el resto pendiente.",
+        "Volvé a promover Descargar facturas desde el mismo backlog."
+      ]
+    },
+    {
+      "id": "TL-E11",
+      "name": "Registry diagnosis",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "integrity",
+      "expected_output": "Separate structural, conflict, referential and legacy findings.",
+      "assertions": [
+        "Report invalid YAML, both conflicting paths and the cycle.",
+        "Keep TL-002 visible with its missing parent. Identify the legacy idea separately.",
+        "No file changes."
+      ],
+      "prompt": "Hacé un check del registro y listá las fichas utilizables."
+    },
+    {
+      "id": "TL-E12",
+      "name": "Filtered views",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "relationships",
+      "expected_output": "Three matches, two children and two prerequisites.",
+      "assertions": [
+        "Filtered IDs are exactly 001, 002 and 003.",
+        "Tree has direct children 002 and 003. Dependency chain is 002 to 003 to 004.",
+        "No writes."
+      ],
+      "prompt": "Listá bugs o features con los dos tags ventas y panel. Mostrame también el árbol completo de TL-001 y las dependencias transitivas de TL-002."
+    },
+    {
+      "id": "TL-E13",
+      "name": "Individual exports",
+      "suite": "extended",
+      "skill": "tl-task",
+      "fixture": "relationships",
+      "expected_output": "Two separate child exports with essential scope.",
+      "assertions": [
+        "Both exports include CSV and domestic sales without internal IDs or checklist.",
+        "Jira paste guidance is outside the copyable text.",
+        "Two drafts coexist, first unchanged. No other writes."
+      ],
+      "turns": [
+        "Exportá TL-002 en formato genérico y guardá el borrador.",
+        "Exportá la misma ficha para Jira y guardá otro borrador."
+      ]
+    },
+    {
+      "id": "TL-E14",
+      "name": "Impact then save",
+      "suite": "extended",
+      "skill": "tl-impact",
+      "fixture": "impact",
+      "expected_output": "Read-only analysis, direct first save, explicit replacement authorization.",
+      "assertions": [
+        "Cite both callers with file lines and distinguish evidence, hypotheses and unverified points.",
+        "Use stable task heading citations for task facts. Turn 1 leaves every file unchanged.",
+        "Turn 2 immediately saves the first report and exactly one impact ref, excluding the save offer.",
+        "Turn 3 presents a distinct report and leaves the first report intact.",
+        "Turn 4 asks for replacement approval and makes no writes.",
+        "Turn 5 replaces the report with the new one, no duplicate refs or closing hint. Status and project files remain intact."
+      ],
+      "turns": [
+        "Analizá el impacto de TL-001.",
+        "Guardá ese análisis en TL-001.",
+        "Volvé a analizar TL-001, esta vez enfocándote en los riesgos para los recibos. Titulá la hipótesis principal «Riesgo para recibos».",
+        "Guardá este nuevo análisis.",
+        "Confirmo que reemplaces el análisis anterior con el nuevo."
+      ],
+      "turn_skills": [
+        "tl-impact",
+        "tl-task",
+        "tl-impact",
+        "tl-task",
+        "tl-task"
+      ]
+    }
+  ]
+}
