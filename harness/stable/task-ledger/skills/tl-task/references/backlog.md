@@ -1,7 +1,8 @@
 # Optional backlog
 
 Use this flow when the user explicitly asks to keep intake in a backlog or to promote a backlog entry.
-A backlog is a Markdown document of reviewed requests. Creating a task starts its regular formalization.
+A backlog is a Markdown document of reviewed requests. Promote through ordinary capture and formalize
+when requested.
 
 ## Destination
 
@@ -38,11 +39,13 @@ entry, the approved request, and a short line in the user's language indicating 
 | Section | What belongs there |
 |---|---|
 | `Pending` | A request to capture as a task, clarify with a concrete question, or check for coverage. Record any candidate TL and the uncovered part. |
-| `Registered` | A request with a verified TL, newly captured or confirmed by the user as the matching task. Link to the task. |
+| `Registered` | A request with one verified main task, newly captured or confirmed by the user as the match. Link to that task. |
 | `Resolved` | A covered request with evidence, or a rejected request after the user's explicit decision. Record the outcome and any supplied reason. |
 
 Preserve the complete approved request when moving it. Add a note for a useful source, question, or
-coverage finding. For existing lists, follow their entry style and reuse equivalent sections.
+coverage finding. For existing lists, follow their entry style and reuse equivalent sections. Backlog
+entries are plain Markdown. A list name or hashtag does not assign tags to a task. Apply task tags on
+explicit request using `task-contract.md`.
 
 ```markdown
 # Invoice backlog
@@ -74,23 +77,30 @@ The example is under the registry's `backlog/` directory. Resolve task links rel
 
 ## Promote
 
-1. On explicit request, identify the entry by file and title. Resolve the registry. For an already
-   registered entry, verify and report the link. If the link is stale, resolve it before creating anything.
-   If the entry is resolved, confirm the user wants to revisit that outcome before capture. If the user
-   confirms an existing task covers the request, verify it and proceed to step 4.
-2. Look for a task created on a previous attempt using the backlog path and entry title together, then check
-   the task content. Entries in the same backlog share a source path. A matching path alone is insufficient.
-   If recovery is uncertain or another candidate exists, apply the duplicate rules in `search.md`.
-   Keep the entry pending while the match is uncertain, unless the user chooses to capture a draft.
-3. Use the normal capture flow with the approved request and any open questions. Include a descriptive
-   `refs` entry with `kind: backlog`, the original Markdown file as `target`, and the entry title as
-   `label`. Write the reference with the task so a retry can recover the link. A task found from a prior
-   attempt may be reused once its origin and content are confirmed.
-4. After verifying the saved task and its ID, reread the backlog. If the item is already registered with
-   that ID, stop. If the item changed materially, disappeared, or now links to another TL, report the
-   saved TL and reconcile the backlog with the user before moving anything. A saved `draft` qualifies. Move the entry under `Registered`, before `Resolved` if present. Update
-   the outcome to link to the TL and preserve the approved request and relevant notes. Apply the move
-   and link in one edit. If the write fails, report the task ID and pending backlog update so a retry
-   can finish it.
-5. Report the task ID, its actual status, and the backlog path. Formalize the task through the regular
-   flow when requested.
+1. On explicit request, identify the entry by file and title and resolve the registry. If the entry is
+   registered and its link verifies, go to step 6. Resolve a stale link before creating anything. If the
+   entry is resolved, confirm the user wants to revisit it before capture.
+2. For independent requests in one entry, agree on the split and distinct entry titles before promotion.
+   Preserve the approved wording, conditions, exceptions, sources, and relevant notes for each portion.
+   Keep the unpromoted remainder in `Pending`. For a compound objective, promote the main task first
+   and break it down after registering it, when requested.
+3. Check for a prior attempt using the backlog path and entry title together, then verify the task's
+   content. For a split, use the agreed title and content of the portion being promoted. Use any known
+   ID as a lead. When recovery is uncertain or another candidate exists, use the duplicate rules in
+   `search.md`. Keep the affected entry pending while the match is uncertain, unless the user chooses
+   to capture a draft.
+4. Reuse a verified matching task confirmed by the user, or capture the approved request and open
+   questions. For a new task, save a descriptive `refs` entry with `kind: backlog`,
+   the source Markdown file as `target` (resolved from the task folder), and the approved entry title as
+   `label`. Include it in the initial save for recovery. Several entries may point to the same task.
+   Registering another entry against an existing task requires no task edit.
+5. Verify the saved task and its ID, then reread the backlog. A saved `draft` qualifies. If the entry is
+   already registered with the verified ID, skip the edit. If the source changed materially, disappeared,
+   or now links to another TL, report the saved ID and reconcile it with the user before editing. Move
+   the verified portion to `Registered` with a relative link to its main task and preserve any pending
+   remainder. Apply the move, link, and any agreed split of that entry in one edit. Reread to verify the
+   result. If the write fails, report the verified task ID and pending backlog update. On retry, reconcile
+   the saved task and current entry before creating or moving anything.
+6. Report the task ID, its actual status, and the backlog path. If breakdown was requested, continue
+   through `breakdown.md` after verifying the main task's backlog link. Keep that entry linked only to
+   the main task. Later changes to task status or hierarchy require no backlog sync.

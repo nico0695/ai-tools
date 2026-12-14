@@ -1,200 +1,227 @@
 # Task contract
 
-The single source of truth for what a task folder contains and when a task may change state. Registry
-location, `config.yaml`, and `init` are described in `registry.md`; search and duplicates in `search.md`.
+Read this contract before writing any `task.md`. Use [registry.md](registry.md) for the canonical shared
+registry, configuration, structural validation, and ID allocation. Use [search.md](search.md) for project
+context and duplicate consolidation and [relations.md](relations.md) for link validation and traversal.
 
 ## Task folder
 
 ```text
 tasks/<id>-<slug>/
   task.md      # the only required file
-  history.md   # only when a material change would otherwise lose information
+  history.md   # only for the events specified below
   impact.md    # only when the user asked to keep a tl-impact analysis
   drafts/      # only when the user asked to keep a draft (e.g. an export text)
 ```
 
-- **`id`:** `TL-` plus a sequential number of at least 3 digits (`TL-001`, `TL-042`, `TL-1000`). The next ID
-  is the highest number among all folders in `tasks/` (valid or not) plus one. IDs are never reused. Check that
-  the ID does not exist right before creating the folder: several worktrees share one registry.
-- **`slug`:** kebab-case ASCII derived from the title at creation, at most 40 characters. It never changes,
-  even if the title does.
-- ID and path stay the same through closure and reopening. No index file exists: lists and inverse links are
-  derived by reading the task files.
+- Use `TL-` plus a sequential number padded to at least three digits (`TL-001`, `TL-1000`). Include
+  invalid TL folders when finding the highest number. Recheck the ID immediately before creation and
+  recompute on collision. This check does not reserve the ID across worktrees.
+- Generate the slug from the initial title in kebab-case ASCII, up to 40 characters. Keep the ID and
+  folder path through title changes, moves in the hierarchy, closure, and reopening.
+- Derive lists and inverse links from task files. Keep the canonical registry shared across worktrees.
 
 ## `task.md` frontmatter
 
 | Key | Required | Values |
 |---|---|---|
-| `id` | yes | `TL-NNN`; must match the folder prefix |
-| `type` | no | `bug` · `feature` · `task` · `idea` |
+| `id` | yes | `TL-` followed by at least three digits, matching the folder prefix |
+| `type` | for `ready` | `task` · `feature` · `bug` · `research` · `idea` (legacy only) |
 | `status` | yes | `draft` · `ready` · `closed` |
 | `severity` | no | `low` · `medium` · `high` |
 | `complexity` | no | `low` · `medium` · `high` |
 | `updated_at` | yes | local date `YYYY-MM-DD` |
-| `duplicate_of` | no | one task ID |
+| `parent` | no | one task ID in the same registry, stored on the child |
+| `duplicate_of` | no | one main task ID |
 | `related` | no | list of task IDs |
 | `blocked_by` | no | list of task IDs |
+| `tags` | no | list of unique lowercase strings with no leading `#` |
 | `refs` | no | list of `{kind, target, label?}` |
-| `validated_commit` | no | exact commit SHA |
+| `validated_commit` | no | exact SHA of the last check tied to a commit |
+| `closure_reason` | no | `completed` · `cancelled` · `duplicate` · `superseded`, only when `closed` |
 
-- Omit an optional key when it has no value. `type`, `severity`, and `complexity` have no default.
-- No other keys are defined (no `priority`, no tracker fields); never add one. Unknown keys found in an existing
-  file are preserved untouched when editing.
+- Omit empty optional keys. Preserve unknown keys already present and only add keys defined here.
+  Set `type`, `severity`, and `complexity` only when supported by the available information.
+  A requirement can define a feature or an acceptance condition. Use `parent` for hierarchy,
+  without adding requirement, epic or subtask types.
+- Store task relations as IDs on the declaring task and derive their inverses. Keep paths and URLs in
+  `refs`. Use [relations.md](relations.md) to create, validate, remove, and read links.
+- Add or remove tags on request. Normalize requested tags to lowercase, strip the leading `#`, and
+  deduplicate (`#Auth` and `auth` both map to `auth`). Omit `tags` when the last tag is removed.
+  Assign tags only as requested, independently of backlog text, parents, and affected files.
+  Quote YAML strings such as `"true"` or `"123"` that could otherwise parse as other types.
 
-Example (a bug ready to fix, with references and a validated commit):
+A draft child of an existing `TL-003` can have tags before it has a type.
 
-```yaml
+```markdown
 ---
 id: TL-007
-type: bug
-status: ready
-severity: high
-complexity: low
-updated_at: 2026-12-08
-duplicate_of: TL-003
-related: [TL-002]
-refs:
-  - kind: tracker
-    target: https://tracker.example.com/browse/APP-123
-  - kind: impact
-    target: impact.md
-    label: login flow analysis
-validated_commit: 3f9c2ab1e4d5
+status: draft
+updated_at: 2026-12-13
+parent: TL-003
+tags: [auth, users]
 ---
+
+# Account recovery
+
+Let users recover access from the sign-in form.
+
+## Open questions
+
+- How long should the recovery link remain valid?
 ```
 
 ## Body
 
-```markdown
-# <title>
+Start with a `#` title and a short description. Include only the `##` sections with content, in this order.
+Use the English headings and keys below. Keep free text in the language the user supplied.
 
-<short description>
+| Heading | Content |
+|---|---|
+| `Objective` | Concrete goal. State whether a bug is being investigated or fixed. |
+| `Scope` | Relevant limits and exclusions. Keep the structure as simple as the content allows. |
+| `Acceptance` | Additional observable outcomes, without repeating an already checkable result. |
+| `Checklist` | Internal steps as Markdown checkboxes. |
+| `Open questions` | Missing information and decisions. |
+| `Decisions` | Confirmed decisions and their reasons. |
+| `Validation` | Checks performed and observed results. |
+| `Closure` | Context for the current closure. |
 
-## Objective
-## Acceptance
-## Open questions
-## Decisions
-## Validation
-## Closure
-```
+Keep the current definition in the task body and use history when replacing information that still matters.
 
-- Only the title and the short description are required. Add a `##` section only when it has content; never
-  write an empty or placeholder section. Use exactly these headings, in this order.
-- The body holds the current text, not a log. Decisions keep the decision and its reason, not the
-  conversation.
-- Headings and keys are in English; free text stays in the language the user gave it.
-- Never invent data to fill the contract.
+### Checklist
+
+Use `- [ ]` and `- [x]` for internal steps. Apply requested or approved additions, edits, removals, moves,
+checks, and unchecks. Omit the section when empty. Checkboxes have no task IDs or dependencies, and checking
+them does not validate acceptance or change task status. For promotion to a child, follow
+[breakdown.md](breakdown.md).
 
 ## Capture
 
-A new task has `id`, `status: draft`, `updated_at`, a title, and a short description (`assets/task.md`).
-Add `type` only if it is already known; otherwise omit the key. An incomplete report may be saved as is.
+Simple capture uses [assets/task.md](../assets/task.md) with `id`, `status: draft`, `updated_at`, a title,
+and a short description. Add a type if already known. Save incomplete reports as provided and record
+relevant open questions. A request to record an idea can create an untyped draft.
+
+When the user requests capture and formalization together, apply the ready rules before saving. Create the
+task directly in `ready` when those rules are met. When a type is missing during formalization, propose it
+and confirm before assigning it. Review relevant known context and group material questions before asking.
 
 ## States
 
-- **`draft`:** newly captured, missing information, or waiting on a decision. Record a relevant question under
-  `## Open questions` instead of using another state.
-- **`ready`:** meets the rules below. `ready` does not mean validated nor necessarily unblocked.
-- **`closed`:** no longer active (see Closure). It does not mean every check passed.
-- `blocked_by` expresses an execution dependency. It never changes the state by itself and never stands in
-  for a missing decision.
+- `draft` records a new or incomplete definition, including unresolved decisions under `## Open questions`.
+- `ready` records a defined, checkable task. Evidence and execution dependencies remain separate.
+- `closed` marks the work inactive on explicit request. Record validation separately.
+
+Each task has its own state. A parent's readiness is independent of its children's states. Report
+completion of the last child without automatically closing the parent. If a child's open question affects
+the parent's scope, propose reviewing the parent. Use `blocked_by` for execution dependencies and
+`## Open questions` for decisions.
 
 ### `ready` rules
 
-All types need: `type` set, a concrete objective, an observable way to check it, and limits when they change
-acceptance. Do not repeat the expected result as a separate criterion if it already works as one. A pending
-decision that changes business behavior, scope, material constraints, or acceptance blocks `ready` until the
-user answers. `severity` and `complexity` are never required.
+Require a supported type, a concrete objective, an observable check, and any limits that affect acceptance.
+Keep the task in `draft` while a decision about behavior, scope, material constraints, or acceptance is
+pending.
 
 | Type | Additionally needs |
 |---|---|
-| `bug` (to fix) | observed behavior, expected behavior, how to verify. Environment, version, or reproduction only when they distinguish the case or make it checkable. Root cause is not required |
-| `bug` (to investigate) | what to find out and what to deliver |
-| `feature` | capability or outcome, affected user or flow, observable acceptance |
-| `task` | technical or operational deliverable, reason, verification; behavior to preserve when it is an acceptance criterion |
-| `idea` | opportunity and value if known; to be ready as exploration, a concrete question and the evidence that would decide it. It commits to no implementation |
+| `task` | Technical or operational deliverable, reason, verification, and behavior to preserve when relevant. |
+| `feature` | Capability or outcome, affected user or flow, and observable acceptance. |
+| `bug` (investigate) | Observed defect, what to clarify, and what to deliver. |
+| `bug` (fix) | Observed and expected behavior and how to verify. Include environment, version, or reproduction if needed to distinguish or verify the case. Root cause is optional. |
+| `research` | Question or objective, bounded scope, expected result, and observable evidence or completion criterion. Record any supplied timebox, alternatives, or constraints. |
 
-- A bug's `## Objective` says whether it is to **investigate** or to **fix**; there is no separate field. When
-  an investigated bug moves to fixing, update objective and acceptance and re-evaluate `ready`; it does not
-  carry over automatically.
-- A requirement is either a `feature` or an acceptance condition of another task; there is no `requirement`
-  type.
-- An `idea` that is decided for implementation links to its task with `related`.
+Use `research` only on an explicit request to record a research task, investigation, or Spike.
+Investigating an observed defect can be the objective of a `bug`. When a bug moves from investigation to
+fixing, update the objective and acceptance and revalidate.
 
-## `updated_at`
+Legacy `idea` records remain readable, searchable, listable, exportable, and eligible for closure with
+their existing type. Confirm reclassification before formalizing an Idea again. Reopening an Idea without
+reclassification returns it to `draft`. Preserve existing Idea records without bulk conversion.
 
-Set to the local date on creation and on every material change to content, status, relations, references, or
-evidence. Reading, searching, or listing never changes it.
+### Updates and `updated_at`
 
-## Relations
+Apply simple metadata, tag, reference, link, or checklist edits without starting formalization. When an
+edit changes the definition of active work, reapply the ready rules. If it loses readiness, return it to
+`draft`, record what needs to be resolved, and report the change. Checklist promotion requires revalidation
+only if it changes the definition of the work.
 
-- Only task IDs: `duplicate_of` (scalar), `related` (list), `blocked_by` (list). Never paths or URLs.
-- Stored only on the declaring side; inverses are derived when listing or showing. Never write inverse links.
-- `duplicate_of` links a secondary task to the main one without closing it.
-- `related` is context; `blocked_by` is a real dependency.
-- Relations and `refs` are never mixed.
+Set the local date on creation and on material changes to the edited task's content, metadata, state, links,
+references, or evidence. Derived links require no edits to other task files. Reads, rejected edits, and
+retries that make no material change leave dates unchanged.
 
 ## `refs`
 
-- Optional. Each entry: `kind` (free, descriptive), `target` (path or URL to the original), `label` (optional).
-- No `kind` triggers behavior. Examples: `tracker` (exported item), `impact` (saved analysis), `doc`.
-- Relative paths resolve from the folder that contains `task.md`, not from the working directory nor the repo
-  root: `target: impact.md` is the file next to the task. URLs are used as given.
-- Point to originals; never copy their content, keep a separate references file, or store diffs.
+- Each entry has a descriptive `kind`, the original path, URL or supplied tracker ID as `target`, and an optional `label`.
+- Resolve relative paths from the folder containing `task.md`. For example, `target: impact.md` points to
+  the file next to the task. Keep URLs as supplied.
+- Point to originals in `refs` without copying sources or saving diffs. A `kind` such as `tracker`,
+  `impact`, or `doc` is descriptive and never triggers actions.
 
 ## Validation
 
-- Optional `## Validation` section: what was checked and the observed result; when useful, method, version,
-  source, and limits. It may be one line, a link to existing proof with the relevant result, or a longer block.
-- A planned test, a PR, or a generic green check does not prove a criterion.
-- `validated_commit` is the exact commit of the last check actually tied to a commit, even if it failed. Never
-  default to `HEAD` and never infer it.
-- When the criteria or the relevant code change, the previous validation stays as background and no longer
-  proves the current objective.
+- Record what was checked and the observed result in `## Validation`. Add method, version, source, or
+  limits when relevant. A planned test, PR, generic green check, or commit found in Git does not prove a
+  criterion. Record evidence already available without running the project, tests, builds, or reviews.
+- Set `validated_commit` to the exact SHA of the last performed check tied to a commit, even if it failed.
+  Never use an inferred SHA or default to `HEAD`.
+- Preserve previous evidence as background when criteria or relevant code change.
 
 ## Closure
 
-- Close only on the user's explicit request. Neither a PR nor evidence is required.
-- If a material check is pending and the user has not accepted it, warn and confirm before closing. Mentioning
-  it is not accepting it; only an explicit "close with it pending" is.
-- Write a short reason in `## Closure` when closing as duplicate, as discarded, or with material checks
-  pending. A plain close does not create `history.md`.
-- Closing records existing results and links when they add value. It never runs tests or reviews, opens or
-  merges PRs, or changes an external tracker.
+1. Close tasks in `draft` or `ready` only on explicit request. For a parent, use
+   [relations.md](relations.md) to identify all open descendants at any depth, including under closed
+   descendants. Report gaps in traversal. If the scope is ambiguous, resolve whether to close just the
+   parent or the branch, detach or reassign children, or cancel. Closing the branch requires explicit
+   authorization.
+2. Report open dependencies and pending checklist items for the scope. If any material checks remain,
+   including in the branch, name them and obtain explicit acceptance of closing with those checks pending.
+   A mention of the checks does not authorize closing with them pending. Preserve links and checkbox values.
+3. Validate the authorized scope before writing. Set `status: closed` and the date for each task actually
+   closed. Verify each saved task and report any partial results. On retry, reconcile observed results
+   before writing and only apply outstanding authorized changes.
+4. Record existing results and links when useful. Closing needs neither a PR nor evidence and triggers
+   no tests, reviews, PR operations, or changes to an external tracker.
+
+Write `closure_reason` only when the user reports a clear outcome. Use `completed` for an achieved
+objective, `cancelled` for abandoned work, `duplicate` for work represented in another record, or
+`superseded` for work replaced by another requirement or task. Explain cancellations, duplicates,
+replacements, and material checks left pending in `## Closure`. A plain close may omit the reason and
+section without creating history or asking for a reason.
+
+For links under a closed parent follow [relations.md](relations.md) §Hierarchy.
 
 ## Reopen
 
-- Same folder, ID, and history.
-- Move the previous `## Closure` to `history.md`.
-- Back to `ready` only if objective and acceptance are still valid and the `ready` rules are met; otherwise
-  `draft` (missing context or a decision to confirm).
-- The previous validation is background and does not prove the reopened case: mark the existing
-  `## Validation` as prior to the reopen (with date) and keep `validated_commit` as is.
+1. Reopen a closed task on explicit request. Keep its ID, path, relations, tags, and checklist. Leave other
+   records in their current states.
+2. Record the reopening in `history.md` with the date, any supplied reason, and the previous
+   `closure_reason` and `## Closure` text when present. Verify the history entry before removing the old
+   closure metadata and section from `task.md`. If interrupted, check the saved entry and task before
+   retrying. Reconcile an ambiguous history entry before appending another.
+3. Revalidate using the ready rules. Set `ready` if the objective and acceptance still hold and all
+   conditions are met. Otherwise set `draft` and record the missing context or decision. Reopening a legacy
+   Idea without a confirmed reclassification leaves it in `draft`.
+4. Mark existing validation as prior to reopening with the reopen date. Retain the evidence, its dates,
+   links, and `validated_commit`. Update `updated_at` and verify the saved task.
 
 ## `history.md`
 
-Created only when a material change would lose information in `task.md`:
-
-- reopening (the previous `## Closure` moves here)
-- change of objective or acceptance (e.g. investigate → fix)
-- a reverted decision
-- consolidation of a confirmed duplicate
-
-One line per entry, oldest first. `<change>` and `<reason>` are free text in the user's language; only YAML
-keys and section headings are in English:
+Add a dated line on reopening, reversal of a decision, consolidation of a confirmed duplicate, or a
+material change that replaces relevant context, objective, or acceptance. Keep entries in chronological
+order in the user's language.
 
 ```markdown
 - YYYY-MM-DD — <change> — <reason>
 ```
 
-Never one entry per edit and never copies of earlier versions.
+Keep the information that would otherwise be lost and avoid copying earlier versions of the task.
 
 ## `impact.md` and `drafts/`
 
-- `impact.md` exists only when the user asks to keep a `tl-impact` analysis. Saving it is an update: write the
-  analysis as presented (format in `tl-impact/SKILL.md` §Step 4, without its closing save hint), add a `refs`
-  entry `{kind: impact, target: impact.md}` if not already present, update `updated_at`, and confirm first,
-  also before replacing an existing one.
+- Save `impact.md` only on explicit request and with confirmation, including before replacement. Write
+  the `tl-impact` analysis as presented (see `tl-impact/SKILL.md` §Step 4) without its closing save hint. Keep a single `refs` entry
+  `{kind: impact, target: impact.md}` and update `updated_at` when saved.
 - `drafts/` exists only when the user asks to keep a draft, such as an export text.
 
 ## `severity` and `complexity`

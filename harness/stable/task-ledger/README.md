@@ -1,10 +1,10 @@
 # task-ledger
 
-Status: 0.1 MVP ([CHANGELOG.md](./CHANGELOG.md)).
+0.2 in development, based on the 0.1 MVP ([CHANGELOG.md](./CHANGELOG.md)).
 
 Start here: [USER-GUIDE.md](./USER-GUIDE.md) (Spanish quick guide: [USER_GUIDE_ES.md](./USER_GUIDE_ES.md)).
 
-`task-ledger` turns a bug, requirement, task, or idea into a clear task file that can be completed and resumed
+`task-ledger` turns a bug, feature, task or research request into a clear task file that can be completed and resumed
 without the original conversation. The local registry is the source of truth for formalization; it is not an
 execution board.
 
@@ -13,7 +13,8 @@ execution board.
 Two skills:
 
 - **`tl-task`** (main): initializes the registry, captures, searches context, formalizes, updates, closes,
-  reopens, lists, and exports tasks. Supports optional Markdown backlog intake and promotion.
+  reopens, lists and exports tasks. It also handles tags, checklists, hierarchies, dependencies,
+  registry checks and optional Markdown backlog intake and promotion.
 - **`tl-impact`** (optional): read-only analysis of one task: flows, shared contracts, side effects, and
   technical risks. Separates evidence, hypotheses, and unverified points. It writes nothing; to keep an analysis
   the user asks `tl-task` to save it.
@@ -33,6 +34,17 @@ No orchestrator, stage engine, wrapper, or tracker integration.
 - Git is local, read-only, and used only when it helps; no `fetch`. Trackers are read only on request.
 - Package files, keys, headings, and templates are in English; free text stays in the user's language.
 
+## Organizing work
+
+Capture still needs only `id`, `status`, `updated_at`, a title and a description. New types are
+`task`, `feature`, `bug` and `research`. Ideas can be captured untyped. Existing `idea` files remain
+readable without migration and require confirmed reclassification for renewed formalization.
+
+Use Scope for boundaries, Checklist for internal steps and `parent` on a child for a separate
+deliverable. Tags group tasks across branches. Ask “Show the tree under TL-001” or “Check the
+task-ledger registry” for read-only views. A closed task can carry an optional `closure_reason`.
+Each task retains its own state and acceptance criteria.
+
 ## Package Layout
 
 ```text
@@ -46,8 +58,10 @@ harness/stable/task-ledger/
       SKILL.md
       references/
         task-contract.md   # task.md keys, body, states, ready rules, refs, validation, closure, history
-        registry.md        # location, resolution, init, config.yaml, invalid files
-        search.md          # search, duplicates, regressions, relations, Git use
+        registry.md        # location, resolution, init, config.yaml, invalid files, check
+        search.md          # search, duplicates, filters, views, Git use
+        relations.md       # hierarchy, links, traversal, cycles
+        breakdown.md       # decomposition, reuse, checklist promotion
         backlog.md         # optional intake and promotion
         export.md          # Markdown export formats and guidance
       assets/

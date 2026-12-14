@@ -1,12 +1,15 @@
 # Tracker export
 
 Use the saved task as the source. Summarize and reorganize confirmed content while preserving its meaning.
-Keep unresolved decisions and suggested behavior outside the copyable Markdown. Return one Markdown
-document in chat using the user's language for headings and content.
+Return one Markdown document for one task per operation, including when exporting a parent. Export
+children individually by ID. Use the user's language for headings and content. Note unresolved decisions,
+proposals, contradictions, and material gaps outside the copyable document.
 
 Save the same document under the task's `drafts/` only on request. Use `export.md` unless the user names
 another file. If the destination exists, use the first available numbered suffix, such as `export-2.md`.
-Replace an existing file only when the user explicitly asks. Report the saved path.
+Replace an existing file only when the user explicitly asks. Verify the saved document and report its path.
+Export leaves the task and its state untouched. Record a tracker URL or ID supplied for the task through a separate
+`refs` update. Export makes no tracker API calls.
 
 ## Format preference
 
@@ -45,9 +48,10 @@ show a no-results message.
 ```
 
 Write a short objective that says why the work matters. Start Description with an Overview that says
-what is requested. Add sections only when they help someone understand, implement, or verify the work.
-If the expected behavior already makes the result verifiable, avoid repeating it as acceptance criteria.
-Use additional criteria for distinct outcomes, constraints, or alternatives that matter.
+what is requested. Include confirmed scope limits and exclusions when they affect the work. Add sections
+only when they help someone understand, implement, or verify the work. If the expected behavior already
+makes the result verifiable, avoid repeating it as acceptance criteria. Use additional criteria for
+distinct outcomes, constraints, or alternatives that matter.
 
 | Task intent | Content to consider |
 |---|---|
@@ -55,13 +59,20 @@ Use additional criteria for distinct outcomes, constraints, or alternatives that
 | Investigate a bug | Observation, question to resolve, and the evidence or deliverable expected from the investigation |
 | Deliver a feature or improvement | Affected user or flow, desired change, and observable outcomes |
 | Complete a technical or operational task | Deliverable, verification, and constraints that affect execution |
-| Explore an idea | Opportunity, question, and evidence needed to decide |
+| Research | Question, scope, and expected outcome, such as evidence, a recommendation, or a decision |
+| Legacy Idea | Recorded opportunity, question, and evidence needed to decide |
 
 Use the common structure with the available facts when the type is unknown. Keep agreed restrictions
-and material edge cases. During formalization, ask about an open decision only when the answer changes
-behavior, scope, or acceptance. Offer a potentially useful secondary case separately as optional. Leave
-out speculative steps, empty subsections, and internal material such as `impact.md` unless requested.
+and material edge cases. Leave out speculative steps and empty subsections. Omit internal IDs,
+frontmatter, history, and impact analysis by default. Include the checklist only when requested.
+
+For a child task, use `relations.md` to read its parent and include only the confirmed context essential
+to understanding the child's objective, decisions, or constraints. Report conflicting or unavailable
+parent context outside the document. For a parent task, include a brief summary of its direct children
+in Description only when requested, deriving the list through `relations.md`. A Mermaid block can help
+when a flow, hierarchy, or dependency needs a diagram. Include enough text for the document to make
+sense without rendering the diagram.
 
 If the user exports an incomplete task, give a useful draft from the facts available. Keep the three
-main headings and Overview when there is meaningful content for them. If the objective is missing,
-omit that section rather than inventing a purpose. Identify material gaps outside the copyable Markdown.
+main headings and Overview when there is meaningful content for them. Omit Main objective if the saved
+material gives no purpose for the work.
