@@ -1,6 +1,6 @@
 # Registry
 
-Where the registry lives, how to find it, how `init` creates it, and how to handle invalid files. The task
+Where the registry lives, how to find it, how `init` creates it, and how to check its integrity. The task
 folder contents are defined in `task-contract.md`.
 
 A **registry** is a folder that contains `config.yaml` and `tasks/`. A registry **with data** has at least
@@ -47,8 +47,10 @@ Run before every operation except `init`:
    - otherwise → the default location (above), if it contains `config.yaml` and `tasks/`.
 2. Also check the default location, even when the user gave a path. In a managed workspace check both
    `<parent>/.local/task-ledger/` and `<main worktree>/.local/task-ledger/`.
-3. Two registries with data → list both with their task counts and ask which one is canonical. Do not
-   create a third, merge, or sync them.
+3. Deduplicate paths to the same registry. For multiple distinct registries, report paths and counts.
+   If just one contains data and the explicit candidate is absent or agrees, use that registry.
+   Otherwise ask which is canonical, including when an explicit empty registry conflicts with a
+   populated default. Never merge, sync, or create another registry to resolve a conflict.
 4. One registry → use it. Nothing found → ask the user for the registry path. Do not create a registry;
    suggest `init` only if the user says there is none yet.
 
@@ -68,7 +70,7 @@ No Git repo and no path given → ask for the registry path.
 3. The destination has `config.yaml` and `tasks/` → report that the registry exists (and whether
    `config.yaml` is valid, see below) and stop. It has `config.yaml` but no `tasks/` → create only `tasks/`.
    Never touch an existing `config.yaml`.
-4. If another registry with data exists at the default location, apply the two-registries rule above
+4. If another registry with data exists at the default location, resolve the conflict with the user
    before creating anything.
 5. Create only `config.yaml` and the empty `tasks/` folder. Nothing else: no index, no README, no task.
 6. If the registry is inside a Git checkout, warn: "`.local/` is not ignored by Git automatically; add it
@@ -113,13 +115,13 @@ report the saved preference. The user can also edit this key directly. Keep init
 
 ## Invalid files
 
-A task folder is invalid when:
+A task folder is structurally invalid when:
 
 - it has no `task.md`
-- `task.md` cannot be parsed, or its frontmatter is not valid YAML
+- `task.md` cannot be parsed, or its frontmatter is not a valid YAML mapping
 - a required key (`id`, `status`, `updated_at`) is missing
-- a value is outside its enum or format (`task-contract.md` §`task.md` frontmatter)
-- `id` differs from the folder prefix
+- a known field has an invalid shape, enum, or format (`task-contract.md` §`task.md` frontmatter)
+- `id` differs from the folder prefix, or the required title or description is missing
 
 For each invalid folder:
 
@@ -127,8 +129,34 @@ For each invalid folder:
 2. Exclude it from lists and searches.
 3. Never rewrite it on your own. Repair it only when the user asks, and only that file.
 
-Duplicate ID (two folders with the same `TL-` prefix or the same `id`): report both paths and do not write
-to either until the user resolves it.
+For each ID, collect matching folder prefixes and valid ID claims from readable frontmatter, including
+claims in otherwise invalid files. If different folders claim the same ID, report every path in the
+conflict. Keep those records out of normal results and treat the ID as ambiguous in relations. Do not
+write to any affected record until the conflict is resolved. Continue with unaffected records.
+
+Keep a structurally valid, unambiguous task visible when a well-formed relation ID cannot resolve or
+a relation participates in a cycle. Show the affected link and follow `relations.md` §Traverse.
+Existing `idea` tasks and preserved unknown keys are compatible with the contract. Report observed
+contradictions, such as an active task with a valid `closure_reason` or a `ready` task without a type,
+as warnings.
+
+## Check
+
+Scan the resolved registry's task folders and report the following using task IDs, fields and paths
+where available.
+
+| Category | Report |
+|---|---|
+| Coverage | Registry path, folders found and inspected, counts of usable, structurally invalid and conflicting records, and any unreadable or uninspected paths. Note overlapping categories if applicable. |
+| Structural errors and ID conflicts | Missing task files, malformed frontmatter, invalid or missing required content, folder/ID mismatches, and every path involved in an ID conflict. |
+| Referential problems | Broken, ambiguous and self-referencing task links and cycles for each directed relation separately. Use `relations.md` §Validate changes and §Traverse. |
+| Warnings | Redundant declarations, repeated list IDs, direct parent-child dependencies, deep branches, and contradictions observed in the recorded fields. |
+| Legacy | Existing `idea` records. |
+
+Include counts for the findings and identify any conclusions limited by partial coverage. `check` is a
+read-only local diagnostic. It leaves files and dates alone and does not save a report, run project code,
+audit the meaning of the work, or verify the destinations of `refs`. A repair requires an explicit request
+for the affected file.
 
 ## Next ID
 
@@ -136,5 +164,7 @@ to either until the user resolves it.
 2. Take the number after `TL-` in each folder name that starts with `TL-<digits>`.
 3. Next ID = highest number + 1, zero-padded to at least 3 digits (`TL-001` when `tasks/` is empty,
    `TL-1000` after `TL-999`). Never reuse a number, even from an invalid folder.
-4. Right before creating `tasks/<id>-<slug>/`, check again that no folder starts with that ID (another
-   worktree may have created it). If one does, recompute.
+4. Right before creating `tasks/<id>-<slug>/`, check again for that ID in folder prefixes and valid ID
+   claims (another worktree may have created it). Recompute after a folder collision. If only a
+   mismatched frontmatter claim occupies the next ID, report it and resolve it before creating that ID.
+   This recheck does not reserve the ID atomically.

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### 0.2 in preparation
+
+- Group pending material checks when closing a branch. Unchecked steps alone stay informational.
+- Support explicit first saves and confirmed ledger adjustments during impact analysis via tl-task.
+  Protect existing reports from unintended replacement and cite task facts by heading.
+
+- Added optional parent, tags, closure reason, Scope and Checklist. Capture stays minimal.
+- Explicit Research and Spike requests use research. Existing ideas remain compatible without migration.
+- Added assisted breakdown, recoverable checklist promotion, partial backlog promotion, branch closure
+  and relationship validation. Reopening archives the previous outcome.
+- Added read-only queries, filters, tree and dependency views and registry integrity checks.
+  Individual exports support scope, research, essential parent context and optional checklists.
+
+### Earlier changes
+
 - Task confirmation offers export when a task reaches `ready`. Tracker exports use a shared Markdown
   structure with optional `generic` or `jira` preferences per registry.
 - Optional Markdown backlog intake with batch review and named lists under `backlog/`. Registered

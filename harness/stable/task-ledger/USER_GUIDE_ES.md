@@ -1,14 +1,10 @@
 # task-ledger — Guía rápida
 
-`task-ledger` guarda una ficha Markdown por bug, feature, tarea o idea en un registro local, para completarla y
-retomarla sin la conversación original. Formaliza el trabajo; no lo ejecuta.
-
-Guía completa en inglés: [USER-GUIDE.md](./USER-GUIDE.md). Contrato de la ficha:
-[task-contract.md](./skills/tl-task/references/task-contract.md).
+[Inicio](./README.md) · [Guía en inglés](./USER-GUIDE.md) · [Arquitectura](./docs/architecture.md) · [Flujos y controles](./docs/flow.md)
 
 ## Skills
 
-- **`tl-task`:** init, capturar, buscar, formalizar/actualizar, cerrar, reabrir, listar, exportar.
+- **`tl-task`:** init, capturar, buscar, formalizar, organizar, comprobar el registro, cerrar, reabrir, listar, exportar.
 - **`tl-impact`:** análisis de impacto de una ficha en el chat, de solo lectura.
 
 ## Instalación
@@ -47,20 +43,37 @@ Git; no edita `.gitignore`.
   plantea las decisiones que cambian comportamiento o aceptación. Con todo resuelto, pasa a `ready`.
 - **Retomar:** "retomá TL-001". Alcanza con la ficha.
 - **Duplicado:** explica en qué coincide y en qué difiere y pregunta. Si confirmás, suma lo nuevo a la
-  principal con su procedencia; la secundaria lleva `duplicate_of` y sigue abierta.
+  principal con su procedencia; la secundaria lleva `duplicate_of` y conserva su estado.
 - **Impacto:** "tl-impact TL-001" devuelve Evidence / Hypotheses / Not verified sin escribir nada. Para
-  guardarlo: "guardá ese análisis en TL-001" → `impact.md` + `refs` con `kind: impact`.
+  guardarlo, pedí «Guardá ese análisis en TL-001». El primer guardado es directo. Podés pedir
+  análisis y guardado juntos. Volver a analizar conserva el informe previo. Para reemplazarlo,
+  confirmá el cambio o pedí el reemplazo explícitamente. Si aceptás un ajuste propuesto a la ficha,
+  `tl-task` lo aplica en la misma conversación. El código del proyecto queda intacto.
 - **Exportar:** «Exportá TL-001». Devuelve un Markdown con título, objetivo principal y descripción,
   que empieza con un resumen. Al llegar a `ready`, la skill ofrece la exportación una vez.
   Si pedís guardarla, queda en `drafts/`. El enlace del tracker va a `refs` con `kind: tracker`.
   El estado local se conserva.
-- **Cerrar:** solo cuando lo pedís, sin exigir PR. Advierte si queda una comprobación pendiente.
+- **Cerrar:** solo cuando lo pedís, sin exigir PR. Agrupa en una pregunta las comprobaciones materiales pendientes que aún no aceptaste. Los pasos sin marcar se informan sin exigir otra confirmación.
+
+## Organizar y consultar
+
+- «Registrá y formalizá un Spike para comparar proveedores de login móvil. Entregá una tabla de flujos con fuentes». Una investigación explícita usa `research`. Investigar un fallo puede seguir siendo un `bug`.
+- «Registrá una idea» crea un borrador sin tipo. Podés consultar, buscar, exportar y cerrar las fichas `idea` existentes. Para volver a formalizarlas, confirmá un tipo nuevo. Si las reabrís sin reclasificar, quedan en `draft`.
+- «Proponé cómo dividir TL-002». Usá Scope para los límites, Checklist para pasos internos e hijas para entregables propios. Al promover un paso se verifica la hija antes de retirar el checkbox.
+- «Mové TL-003 debajo de TL-002». Solo cambia el padre de TL-003. La rama conserva sus IDs, rutas y estados. «TL-003 depende de TL-004» registra un vínculo que se conserva al cerrar TL-004.
+- «Agregá #Auth y mobile a TL-003». Se guardan en minúsculas. «Listá bugs o features con auth y mobile» exige ambos tags e incluye cerradas.
+- «Mostrame las decisiones de TL-003» o «Mostrame el árbol de TL-002 y el resumen por estado». Consultar no inicia la formalización ni cambia archivos.
+- «Revisá la integridad del registro de task-ledger con check». Informa cobertura, errores, IDs repetidos, vínculos rotos, ciclos y fichas legacy sin reparar nada.
+- «Cerrá solo el padre» o «Cerrá toda la rama». Si quedan comprobaciones materiales pendientes, indicá si aceptás cerrar con ellas pendientes. Podés informar si se completó, canceló, duplicó o reemplazó el trabajo. Al reabrir, el cierre pasa al historial y se revalida el estado.
 
 ## Formato de exportación
 
 En `init` podés guardar `export_format: generic` o `export_format: jira`. Si omitís la preferencia,
 se usa el formato genérico. «Exportá TL-001 para Jira» aplica el formato solo a esa salida.
 «Usá Jira como formato de exportación por defecto» guarda la preferencia del proyecto.
+
+Se exporta una ficha por vez con los límites pertinentes y el contexto confirmado indispensable
+del padre. Pedí expresamente la checklist o un resumen de las hijas si los necesitás.
 
 En Jira, pegá el título en Título y el objetivo más la descripción en Descripción.
 
@@ -76,10 +89,13 @@ Si indicás una ruta explícita, podés guardar la lista antes de inicializar el
 tiene un TL, pasa a `Registered` con su texto validado y el enlace. Una ficha `draft` alcanza. Los pedidos
 cubiertos o que decidas rechazar quedan en `Resolved` con el resultado.
 
+Si hay pedidos independientes, acordá la división y dejá el resto pendiente. Para un objetivo
+compuesto podés pedir «Registrá este pedido y proponé cómo dividirlo». La entrada enlaza solo al padre.
+
 ## Estados
 
 `draft` (incompleta o esperando decisión) · `ready` (lista para trabajar, no validada) · `closed` (inactiva, no
-implica que todo pasó). Reglas de `ready` por tipo en el contrato.
+implica que todo pasó). Consultá las [reglas de `ready` por tipo](./skills/tl-task/references/task-contract.md#ready-rules).
 
 ## Qué no hace
 

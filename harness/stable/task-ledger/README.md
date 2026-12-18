@@ -1,99 +1,25 @@
-# task-ledger
+# Task Ledger
 
-Status: 0.1 MVP ([CHANGELOG.md](./CHANGELOG.md)).
+[0.2 in development](./CHANGELOG.md) · [User guide](./USER-GUIDE.md) · [Guía rápida en español](./USER_GUIDE_ES.md)
 
-Start here: [USER-GUIDE.md](./USER-GUIDE.md) (Spanish quick guide: [USER_GUIDE_ES.md](./USER_GUIDE_ES.md)).
+Task Ledger keeps project work in local Markdown files. Capture a short request now and
+resume it later by ID. Each task carries its current scope, decisions and evidence across
+conversations and worktrees.
 
-`task-ledger` turns a bug, requirement, task, or idea into a clear task file that can be completed and resumed
-without the original conversation. The local registry is the source of truth for formalization; it is not an
-execution board.
+- **`tl-task`** records and organizes work. Ask it to formalize a bug, split a feature,
+  find dependencies or prepare a Markdown export for a tracker.
+- **`tl-impact`** examines one task against the project and reports likely effects in chat.
+  You can ask `tl-task` to save the analysis or apply an agreed change to the task.
 
-## What It Is
+Both skills leave project code untouched. They do not execute tasks, run tests or reviews,
+write to Git, manage PRs or update external trackers.
 
-Two skills:
+## Where to start
 
-- **`tl-task`** (main): initializes the registry, captures, searches context, formalizes, updates, closes,
-  reopens, lists, and exports tasks. Supports optional Markdown backlog intake and promotion.
-- **`tl-impact`** (optional): read-only analysis of one task: flows, shared contracts, side effects, and
-  technical risks. Separates evidence, hypotheses, and unverified points. It writes nothing; to keep an analysis
-  the user asks `tl-task` to save it.
-
-No orchestrator, stage engine, wrapper, or tracker integration.
-
-## Core Rules
-
-- One canonical registry per project, shared by all its worktrees. No pointer file, no second registry.
-- `tasks/<id>-<slug>/task.md` is the only required file per task. ID and path never change.
-- The contract lives only in `skills/tl-task/references/task-contract.md`.
-- States: `draft`, `ready`, `closed`. `ready` follows per-type rules and is never set while a decision that
-  changes behavior, scope, or acceptance is pending.
-- Never invent data and never write empty sections. `type`, `severity`, and `complexity` have no default.
-- Lists and inverse links are derived from task files; there is no index.
-- Close only on explicit request. No tests, reviews, PRs, or tracker changes are executed.
-- Git is local, read-only, and used only when it helps; no `fetch`. Trackers are read only on request.
-- Package files, keys, headings, and templates are in English; free text stays in the user's language.
-
-## Package Layout
-
-```text
-harness/stable/task-ledger/
-  README.md
-  USER-GUIDE.md
-  USER_GUIDE_ES.md
-  CHANGELOG.md
-  skills/
-    tl-task/
-      SKILL.md
-      references/
-        task-contract.md   # task.md keys, body, states, ready rules, refs, validation, closure, history
-        registry.md        # location, resolution, init, config.yaml, invalid files
-        search.md          # search, duplicates, regressions, relations, Git use
-        backlog.md         # optional intake and promotion
-        export.md          # Markdown export formats and guidance
-      assets/
-        task.md            # minimal capture template
-    tl-impact/
-      SKILL.md
-```
-
-## Registry Layout
-
-In the consuming project, `tl-task init` creates `config.yaml` and `tasks/`. Backlog files are added
-on request.
-
-```text
-<project_root>/.local/task-ledger/   # or <repo_root>/.local/task-ledger/ for a standalone clone
-  config.yaml
-  backlog/         # optional, created when saving a backlog list here
-    backlog.md     # general list, with named lists alongside it
-  tasks/
-    TL-001-login-fails-on-safari/
-      task.md      # required
-      history.md   # only when a material change would lose information
-      impact.md    # only when the user asked to keep a tl-impact analysis
-      drafts/      # only when the user asked to keep a draft
-```
-
-The location can be chosen at `init`; the internal layout is fixed. `.local/` is not ignored by Git
-automatically and `init` never edits `.gitignore`.
-
-## File Ownership
-
-| File | Written by | Purpose |
-|---|---|---|
-| `config.yaml` | `tl-task` (`init`, export preference updated on request) | repo reference and optional project settings |
-| `backlog/*.md` or an explicit Markdown path | `tl-task`, on request | reviewed requests and links to registered tasks |
-| `task.md` | `tl-task` | current task text and metadata |
-| `history.md` | `tl-task` | material changes that would otherwise be lost |
-| `impact.md` | `tl-task`, on request | saved `tl-impact` analysis |
-| `drafts/` | `tl-task`, on request | saved drafts, such as an export text |
-
-`tl-impact` owns no file.
-
-## What It Does Not Do
-
-- sync with or write to external trackers; export is manual text
-- generate seeds, handoffs, or formats for other harnesses (point them at a `task.md` instead)
-- run tests or reviews, or open or merge PRs
-- semantic search or automatic consolidation of duplicates
-- track `priority` or map fields to trackers
+| I want to… | Read |
+|---|---|
+| Install the skills and create my first task | [First run and examples](./USER-GUIDE.md#install) |
+| Understand the registry and who writes each file | [Architecture](./docs/architecture.md) |
+| Follow a request through capture, breakdown and closure | [Task flow](./docs/flow.md) |
+| Check when the agent asks, stops or writes | [Operation guards](./docs/flow.md#operation-guards) |
+| Validate a change to the harness | [Regression evals](./evals/README.md) |

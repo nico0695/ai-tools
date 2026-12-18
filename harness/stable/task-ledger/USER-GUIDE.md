@@ -1,16 +1,12 @@
 # task-ledger — User Guide
 
-`task-ledger` keeps one Markdown file per bug, feature, task, or idea in a local registry, so the work can be
-completed and resumed without the original conversation. It formalizes work; it does not run it.
-
-Spanish quick guide: [USER_GUIDE_ES.md](./USER_GUIDE_ES.md). Rules and layout: [README.md](./README.md).
-The full task contract: [task-contract.md](./skills/tl-task/references/task-contract.md).
+[Overview](./README.md) · [Guía rápida](./USER_GUIDE_ES.md) · [Architecture](./docs/architecture.md) · [Flow and guards](./docs/flow.md)
 
 ## Skills
 
 | Skill | Use it to |
 |---|---|
-| `tl-task` | init the registry, capture, find, formalize/update, close, reopen, list, export |
+| `tl-task` | init the registry, capture, find, formalize, organize, check, close, reopen, list, export |
 | `tl-impact` | get a read-only impact analysis of one task in chat (writes nothing) |
 
 ## Install
@@ -55,6 +51,9 @@ the proposed wording and next steps before saving. Named lists and the general `
 Ask “Promote Download an issued invoice from `backlog-invoices.md`” when you want a task file.
 A saved draft or a confirmed existing task moves the entry from `Pending` to `Registered` with its TL
 link and approved wording. Covered requests and requests you reject go under `Resolved`.
+
+For independent requests, agree on a split and leave the rest pending. For a compound objective,
+ask “Register this entry and propose a breakdown.” Only the verified parent is linked from the entry.
 
 ### Capture → formalize → close
 
@@ -121,6 +120,32 @@ Fix: users with valid credentials can log in on Safari.
 
 A plain close needs no `## Closure` and no `history.md`. A PR is never required.
 
+### Classify and organize work
+
+Ask “Capture and formalize a Spike comparing two login providers for mobile users. Deliver a table
+of supported flows backed by provider documentation.” Explicit research requests use `research`.
+Investigating a defect can remain a `bug`. Capture alone saves a draft. New ideas start untyped
+unless you specify a supported type. You can still read, find, export or close an old `idea`.
+Confirm a new type to formalize it again. Reopening it without reclassification yields a draft.
+
+| Ask | Result |
+|---|---|
+| “Add #Auth and mobile to TL-002.” | Stores lowercase tags once, without starting formalization. |
+| “Propose a breakdown of TL-002.” | Suggests internal checklist steps, child deliverables or independent tasks for review. |
+| “Promote the accessibility checklist item to a child.” | Saves and verifies the child before removing the step. |
+| “Move TL-003 under TL-002.” | Changes the root of that branch only. Descendants keep their IDs, routes and states. |
+| “TL-003 requires TL-004.” | Records a dependency. Closing TL-004 keeps the link. |
+| “Show the decisions on TL-003.” | Reads the saved section without inspecting project code or resuming. |
+| “List bugs or features tagged auth and mobile.” | Matches either type and both tags, including closed tasks. |
+| “Show the tree under TL-002 and summarize its descendants.” | Shows nested tasks and counts by state and closure reason. |
+| “Check the task-ledger registry.” | Reports coverage, invalid files, conflicts, broken links, cycles and legacy entries without repairs. |
+
+Use Scope to record boundaries. Checkboxes record steps and never prove acceptance.
+A parent keeps its own state. Ask to close just the parent or the whole branch. Identify any pending
+material checks you explicitly accept. The agent groups pending material checks into a single
+question. Unchecked steps alone do not require acceptance. You can report completion, cancellation, duplication or
+replacement when closing. A plain close needs no outcome.
+
 ### Resume a draft
 
 > "Resume TL-001."
@@ -131,7 +156,7 @@ The task file alone is enough. The agent reads it, checks code and docs, and ask
 
 When a new report looks like an existing task, the agent explains what matches and what differs and asks.
 It never merges on its own. Once you confirm, the new information goes into the main task with its source,
-and an existing secondary task gets `duplicate_of: TL-001` without being closed. Inverse links are never
+and an existing secondary task gets `duplicate_of: TL-001` and retains its original state. Inverse links are never
 written; `list` derives them.
 
 ### Impact analysis
@@ -142,7 +167,10 @@ You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. T
 
 > "Save that analysis for TL-001."
 
-`tl-task` confirms, writes `impact.md` next to `task.md`, and adds this entry to `refs`:
+An explicit first save writes `impact.md` immediately through `tl-task`. You can also ask to
+analyze and save together. Reanalysis alone preserves the old report. Saving different content
+requires confirmation unless you explicitly request replacement. Confirm proposed ledger changes
+separately in the same conversation. Project files remain untouched. The task keeps one reference:
 
 ```yaml
   - kind: impact
@@ -156,6 +184,9 @@ You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. T
 You get one Markdown document with Title, Main objective, and Description starting with an Overview.
 Additions such as reproduction steps or acceptance criteria depend on what makes the task actionable.
 For Jira, paste the title into Title/Summary and the objective plus description into Description.
+
+Export one task at a time. Relevant scope and essential confirmed parent context travel with the
+task. Ask explicitly for a checklist or a brief summary of a parent’s children.
 
 When a task reaches `ready`, `tl-task` offers to export it once. Choose `generic` or `jira` during
 `init` if you want to save a preference in `export_format`. You can also say “Use Jira as the default
@@ -172,7 +203,7 @@ as a `kind: tracker` ref. The local `status` does not change.
 | `ready` | `type` set, concrete objective, observable check; no pending decision that changes behavior, scope, or acceptance. Not "validated" |
 | `closed` | no longer active, closed only when you ask; not "every check passed" |
 
-Per-type `ready` rules (bug to investigate vs to fix, feature, task, idea) are in
+Per-type `ready` rules (bug to investigate vs to fix, feature, task, research) are in
 [task-contract.md](./skills/tl-task/references/task-contract.md#ready-rules). `blocked_by` never changes the
 status. Reopening keeps the same ID and moves the previous closure to `history.md`.
 
