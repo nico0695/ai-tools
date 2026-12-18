@@ -1,10 +1,6 @@
 # task-ledger — Guía rápida
 
-`task-ledger` guarda una ficha Markdown por bug, feature, tarea o investigación en un registro local, para completarla y
-retomarla sin la conversación original. Formaliza el trabajo; no lo ejecuta.
-
-Guía completa en inglés: [USER-GUIDE.md](./USER-GUIDE.md). Contrato de la ficha:
-[task-contract.md](./skills/tl-task/references/task-contract.md).
+[Inicio](./README.md) · [Guía en inglés](./USER-GUIDE.md) · [Arquitectura](./docs/architecture.md) · [Flujos y controles](./docs/flow.md)
 
 ## Skills
 
@@ -99,7 +95,7 @@ compuesto podés pedir «Registrá este pedido y proponé cómo dividirlo». La 
 ## Estados
 
 `draft` (incompleta o esperando decisión) · `ready` (lista para trabajar, no validada) · `closed` (inactiva, no
-implica que todo pasó). Reglas de `ready` por tipo en el contrato.
+implica que todo pasó). Consultá las [reglas de `ready` por tipo](./skills/tl-task/references/task-contract.md#ready-rules).
 
 ## Qué no hace
 

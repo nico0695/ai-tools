@@ -1,10 +1,6 @@
 # task-ledger — User Guide
 
-`task-ledger` keeps one Markdown file per bug, feature, task, or research request in a local registry, so the work can be
-completed and resumed without the original conversation. It formalizes work; it does not run it.
-
-Spanish quick guide: [USER_GUIDE_ES.md](./USER_GUIDE_ES.md). Rules and layout: [README.md](./README.md).
-The full task contract: [task-contract.md](./skills/tl-task/references/task-contract.md).
+[Overview](./README.md) · [Guía rápida](./USER_GUIDE_ES.md) · [Architecture](./docs/architecture.md) · [Flow and guards](./docs/flow.md)
 
 ## Skills
 
