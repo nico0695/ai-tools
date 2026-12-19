@@ -45,6 +45,8 @@ test('task-ledger units copy only its two skills per provider', () => {
     '.claude/skills/tl-task', '.claude/skills/tl-impact', '.agents/skills/tl-task', '.agents/skills/tl-impact',
   ]);
   assert.ok(units.every((u) => u.kind === 'dir' && u.provider && existsSync(path.join(u.src, 'SKILL.md'))));
+  const skillsDir = path.join(REPO, 'harness', 'stable', 'task-ledger', 'skills') + path.sep;
+  assert.ok(units.every((u) => u.src.startsWith(skillsDir)), 'evals/ and agents/ must never be installed');
 });
 
 test('sdd-lite units are unchanged', () => {

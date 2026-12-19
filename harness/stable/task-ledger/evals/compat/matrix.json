@@ -1,0 +1,9 @@
+{
+  "configs": [
+    {"id": "codex-terra-medium", "cli": "codex", "model": "gpt-6.1-terra", "effort": "medium", "reps": 3, "gating": true},
+    {"id": "opencode-deepseek-flash", "cli": "opencode", "model": "opencode-go/deepseek-v4.1-flash", "effort": null, "reps": 3, "gating": true},
+    {"id": "claude-sonnet-medium", "cli": "claude", "model": "sonnet", "effort": "medium", "reps": 3, "gating": true},
+    {"id": "claude-haiku", "cli": "claude", "model": "haiku", "effort": null, "reps": 1, "gating": false},
+    {"id": "codex-luna", "cli": "codex", "model": "gpt-6-luna", "effort": "medium", "reps": 1, "gating": false}
+  ]
+}
