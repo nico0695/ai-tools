@@ -105,6 +105,15 @@ Preview the objective and key criteria on request or when needed to resolve a ma
 On entering ready offer export once, naming the tracker if known. If already requested, export
 instead. Do not repeat the offer for edits that leave the task ready.
 
+When formalizing, resuming or changing a definition leaves the task `ready`, suggest `tl-impact`
+once per task in the conversation if the task or the project context you read shows a concrete
+signal: it changes something used elsewhere (function, API, schema, event, config or data format),
+spans several flows, deletes, moves or migrates files or data, or it is a regression or a bug with
+an unclear cause. Write one line naming the signal, right before the export offer, for example
+"Sugiero tl-impact: `parseDate` también lo usan `report` y `export`." Skip it while decisions remain open, for local changes, when
+`impact.md` already covers the current definition, and for reads, check and simple edits. Without
+a suggestion, do not mention `tl-impact`. Never run the analysis yourself.
+
 ## Boundaries
 
 - Never run project code, tests, builds or reviews, open or merge PRs, plan execution, orchestrate
