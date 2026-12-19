@@ -15,6 +15,17 @@ description: |
 
 You analyze the impact of one task file and present the result in chat. Analysis is read-only. Use the follow-up procedure below for ledger changes.
 
+## Delegate when available
+
+If a subagent named `tl-impact-reader` is available and you are not it, delegate Steps 1–4 to it. Pass
+the task ID or `task.md` path, the registry folder if known, and any focus the user asked for. Present
+its report unchanged, then continue with the follow-up below. If no such subagent exists or delegation
+fails, analyze here.
+
+As `tl-impact-reader`, never delegate again. Instead of asking the user, stop and return the question.
+End with the report and any proposed ledger adjustment with its reason. Leave offers, confirmations and
+saves to the caller.
+
 ## Never during analysis
 
 - Write, create, move, or delete any file: not `task.md`, not `impact.md`, not a note, not a temp file.
@@ -27,7 +38,7 @@ You analyze the impact of one task file and present the result in chat. Analysis
 ## Step 1 — Find the task
 
 1. Input is exactly one task: a `TL-NNN` ID or a path to its `task.md`. Several tasks or none → ask which
-   one.
+   one. An optional focus, such as a risk area, sets the emphasis; all three output sections remain.
 2. Read `../tl-task/references/registry.md` (path relative to this SKILL.md; `tl-task` is installed next to
    this skill) and follow §Resolve, read-only. Never run `init` or create a registry. Registry not found →
    ask for the registry folder or a `task.md` path. Registry found but no task with that ID → say so and
