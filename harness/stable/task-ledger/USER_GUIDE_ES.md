@@ -25,6 +25,11 @@ mkdir -p ~/app/.claude/skills
 cp -R harness/stable/task-ledger/skills/tl-task harness/stable/task-ledger/skills/tl-impact ~/app/.claude/skills/
 ```
 
+Opcional: copiá la plantilla `agents/<agente>/tl-impact-reader.*` en `.claude/agents/`, `.opencode/agents/`
+o `.codex/agents/` para que `tl-impact` corra en su propio contexto. Usa el modelo de la sesión; para
+otro, cambialo en tu copia o en el default de subagentes del agente
+([detalle](./USER-GUIDE.md#impact-subagent)).
+
 ## Primer uso
 
 > "tl-task init"
@@ -44,6 +49,8 @@ Git; no edita `.gitignore`.
 - **Retomar:** "retomá TL-001". Alcanza con la ficha.
 - **Duplicado:** explica en qué coincide y en qué difiere y pregunta. Si confirmás, suma lo nuevo a la
   principal con su procedencia; la secundaria lleva `duplicate_of` y conserva su estado.
+- **Sugerencia de impacto:** cuando una ficha queda en `ready` y toca algo que se usa en otros lugares,
+  varios flujos o una migración, `tl-task` sugiere `tl-impact` en una línea con el motivo. Nunca lo corre solo.
 - **Impacto:** "tl-impact TL-001" devuelve Evidence / Hypotheses / Not verified sin escribir nada. Para
   guardarlo, pedí «Guardá ese análisis en TL-001». El primer guardado es directo. Podés pedir
   análisis y guardado juntos. Volver a analizar conserva el informe previo. Para reemplazarlo,

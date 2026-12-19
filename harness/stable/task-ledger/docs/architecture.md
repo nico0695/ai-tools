@@ -6,8 +6,9 @@
 
 [tl-task](../skills/tl-task/SKILL.md) selects the operation and loads the references it needs.
 It owns all ledger writes. [tl-impact](../skills/tl-impact/SKILL.md) reads one task and the
-relevant project files, separating evidence, hypotheses and unverified points. A follow-up
-can switch to `tl-task` in the same conversation. The [operation guards](./flow.md#operation-guards)
+relevant project files, separating evidence, hypotheses and unverified points. It delegates
+to the optional `tl-impact-reader` subagent when the agent has one, so file reads stay out of the
+conversation. A follow-up can switch to `tl-task` in the same conversation. The [operation guards](./flow.md#operation-guards)
 explain what each request authorizes.
 
 The installer copies the two skill folders. The consuming project keeps its data separately.

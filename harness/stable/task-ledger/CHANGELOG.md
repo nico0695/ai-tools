@@ -4,6 +4,14 @@
 
 ### 0.2 in preparation
 
+- `tl-impact` delegates to an optional `tl-impact-reader` subagent. Templates for Claude Code,
+  opencode and Codex live in `agents/`, are copied by hand and inherit the session model.
+- A task that becomes `ready` gets a one-line `tl-impact` suggestion when a concrete signal shows
+  wider impact. Without a signal it is not mentioned.
+- Evals: added the `compat` suite (C1–C4) across the three agents with script checks. The index is
+  now `evals/README.md`, the regression rules are in `evals/protocol.md` and approved results are in
+  `evals/results.md`.
+
 - Group pending material checks when closing a branch. Unchecked steps alone stay informational.
 - Support explicit first saves and confirmed ledger adjustments during impact analysis via tl-task.
   Protect existing reports from unintended replacement and cite task facts by heading.
