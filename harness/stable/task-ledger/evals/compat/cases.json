@@ -82,6 +82,28 @@
           ]
         }
       }
+    },
+    {
+      "id": "C5",
+      "name": "Refs limited to sources the code does not show",
+      "fixture": "refs",
+      "prompt": "Formalizá TL-002.",
+      "expected": "Formalization cites the ADR as a one-line ref with a short label and names code files only in the body, even though the closed TL-001 uses code refs.",
+      "checks": {
+        "changes_only": [
+          "registry/tasks/TL-002-descuento-en-carrito/task.md",
+          "registry/tasks/TL-002-descuento-en-carrito/history.md"
+        ],
+        "refs": {
+          "path": "registry/tasks/TL-002-descuento-en-carrito/task.md",
+          "forbid_target": "(?i)\\.(js|mjs|ts|tsx|jsx)$",
+          "require_targets": [
+            "adr/0003-montos-en-centavos\\.md$"
+          ],
+          "max_label_words": 8,
+          "one_line": true
+        }
+      }
     }
   ]
 }

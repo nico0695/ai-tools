@@ -115,8 +115,7 @@ severity: high
 complexity: low
 updated_at: 2026-12-10
 refs:
-  - kind: tracker
-    target: https://tracker.example.com/browse/APP-123
+  - {kind: tracker, target: https://tracker.example.com/browse/APP-123}
 validated_commit: 3f9c2ab1e4d5
 ---
 

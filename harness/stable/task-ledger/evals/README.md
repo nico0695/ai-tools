@@ -9,7 +9,7 @@ Evals live in the catalog only. The installer copies `skills/`, never `evals/` o
 | Suite | Checks | Runs with | Judged by |
 |---|---|---|---|
 | Regression: `smoke` TL-E01–E06, `extended` TL-E07–E14 ([evals.json](./evals.json)) | Skill behavior case by case | One subagent per case, driven by an evaluator session | The evaluator, per [protocol.md](./protocol.md) |
-| Compat C1–C4 ([compat/cases.json](./compat/cases.json)) | The same skills in Claude Code, Codex and opencode: discovery, `tl-impact` suggestions and delegation to `tl-impact-reader` | The real CLIs headless, per [compat/matrix.json](./compat/matrix.json) | Script checks: file hashes, final answer, trace |
+| Compat C1–C5 ([compat/cases.json](./compat/cases.json)) | The same skills in Claude Code, Codex and opencode: discovery, `tl-impact` suggestions, delegation to `tl-impact-reader` and which `refs` formalization writes | The real CLIs headless, per [compat/matrix.json](./compat/matrix.json) | Script checks: file hashes, final answer, trace |
 
 Fixtures under `fixtures/` are synthetic and shared by both suites. Never execute project files.
 

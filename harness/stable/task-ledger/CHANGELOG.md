@@ -8,7 +8,10 @@
   opencode and Codex live in `agents/`, are copied by hand and inherit the session model.
 - A task that becomes `ready` gets a one-line `tl-impact` suggestion when a concrete signal shows
   wider impact. Without a signal it is not mentioned.
-- Evals: added the `compat` suite (C1–C4) across the three agents with script checks. The index is
+- `refs` hold sources the code does not show by itself (designs, trackers, backlog, `impact.md`, docs
+  or ADRs). Formalization names code files in the body, keeps labels to a few words and writes new
+  entries on one line. Existing entries are left as they are.
+- Evals: added the `compat` suite (C1–C5) across the three agents with script checks. The index is
   now `evals/README.md`, the regression rules are in `evals/protocol.md` and approved results are in
   `evals/results.md`.
 

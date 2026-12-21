@@ -51,6 +51,9 @@ Git; no edita `.gitignore`.
   principal con su procedencia; la secundaria lleva `duplicate_of` y conserva su estado.
 - **Sugerencia de impacto:** cuando una ficha queda en `ready` y toca algo que se usa en otros lugares,
   varios flujos o una migración, `tl-task` sugiere `tl-impact` en una línea con el motivo. Nunca lo corre solo.
+- **Refs:** guardan solo lo que el código no muestra: diseños, trackers, backlog, `impact.md`, docs o
+  ADRs. Los archivos de código se nombran en el cuerpo, donde se entiende para qué importan. Cada ref
+  nueva ocupa una línea con una etiqueta corta.
 - **Impacto:** "tl-impact TL-001" devuelve Evidence / Hypotheses / Not verified sin escribir nada. Para
   guardarlo, pedí «Guardá ese análisis en TL-001». El primer guardado es directo. Podés pedir
   análisis y guardado juntos. Volver a analizar conserva el informe previo. Para reemplazarlo,
