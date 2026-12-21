@@ -96,8 +96,9 @@ During formalization or resume, check whether the project already answers a mate
 
 1. Read the code and docs relevant to the task's area or flow. Start with `context_paths` from
    `config.yaml` when set, then the code the task names.
-2. Use what you find to fill facts (observed behavior, affected flow, current rule) and cite it with a
-   ref (`kind: doc`) when the task depends on it: compute the path relative to the folder containing
+2. Use what you find to fill facts (observed behavior, affected flow, current rule) in the body, naming
+   the code files where they matter. Add a ref only for a doc or ADR the task relies on, never for a
+   single code file (`task-contract.md` §refs): compute the path relative to the folder containing
    `task.md` (or use an absolute path). Do not copy content into the task.
 3. Ask the user only what the code and docs do not answer, or what is a user decision (`SKILL.md` §User
    decisions and confirmation).

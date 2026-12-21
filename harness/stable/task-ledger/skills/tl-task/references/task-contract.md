@@ -157,6 +157,16 @@ retries that make no material change leave dates unchanged.
   the file next to the task. Keep URLs as supplied.
 - Point to originals in `refs` without copying sources or saving diffs. A `kind` such as `tracker`,
   `impact`, or `doc` is descriptive and never triggers actions.
+- A ref is a source the task depends on that the code does not show by itself: a design, tracker
+  item, backlog entry, `impact.md`, or a doc or ADR holding a rule or decision the task relies on.
+  Name code files, functions and flows in the body where they matter, not in `refs`; cite a code folder
+  only when the task depends on that area as a whole. Never add a ref to a file the task deletes,
+  moves or renames.
+- Keep a label to a few words (at most eight) that name the source; a backlog entry keeps its title.
+  Facts, values and current behavior go in the body.
+- Write each entry you add on one line, such as `- {kind: doc, target: ../../docs/adr/0003-cents.md, label: ADR 0003}`,
+  even when other entries or tasks use the multi-line layout; leave those entries as they are. Quote a
+  value that contains a comma, `#`, brackets or braces.
 
 ## Validation
 
