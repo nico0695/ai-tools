@@ -1,0 +1,4 @@
+repo: ./project
+context_paths:
+  - docs
+  - src

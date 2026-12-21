@@ -27,7 +27,7 @@ BASELINES = LOCAL / "baselines" / "compat"
 RESULTS_MD = EVALS / "results.md"
 SKILLS = ("tl-task", "tl-impact")
 HOST_DIRS = {".claude", ".agents", ".opencode", ".codex"}
-CHECK_KEYS = {"changes_only", "created", "frontmatter", "final_matches", "final_not_matches", "delegated_to"}
+CHECK_KEYS = {"changes_only", "created", "frontmatter", "final_matches", "final_not_matches", "delegated_to", "refs"}
 
 LAYOUT = {
     "claude": {"skills": ".claude/skills", "agent": ("claude/tl-impact-reader.md", ".claude/agents/tl-impact-reader.md")},
@@ -58,8 +58,10 @@ def validate(cases: Dict[str, Any], configs: List[Dict[str, Any]]) -> List[str]:
         unknown = set(case["checks"]) - CHECK_KEYS
         if unknown or not case["checks"]:
             errors.append("%s: unknown or empty checks %s" % (case["id"], sorted(unknown)))
-        for key in ("final_matches", "final_not_matches"):
-            for rx in case["checks"].get(key, []):
+        refs = case["checks"].get("refs", {})
+        patterns = refs.get("require_targets", []) + ([refs["forbid_target"]] if "forbid_target" in refs else [])
+        for key in ("final_matches", "final_not_matches", "refs"):
+            for rx in (patterns if key == "refs" else case["checks"].get(key, [])):
                 try:
                     re.compile(rx)
                 except re.error as exc:
@@ -230,6 +232,32 @@ def frontmatter(path: Path) -> Dict[str, str]:
     return out
 
 
+def refs_entries(path: Path) -> List[Dict[str, Any]]:
+    """Minimal reader for `refs` in block or one-line flow style; enough for the fixtures' YAML."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return []
+    entries, inside = [], False
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if re.match(r"^refs:\s*$", line):
+            inside = True
+        elif inside and re.match(r"^\S", line):
+            inside = False
+        elif inside and re.match(r"^\s*-\s", line):
+            entries.append({"lines": [line]})
+        elif inside and entries and line.strip():
+            entries[-1]["lines"].append(line)
+    for entry in entries:
+        for key in ("kind", "target", "label"):
+            rx = r"\b%s:\s*(\"[^\"]*\"|'[^']*'|[^,}]+)" % key
+            match = next((m for m in (re.search(rx, line) for line in entry["lines"]) if m), None)
+            entry[key] = match.group(1).strip().strip("'\"").strip() if match else None
+        entry["one_line"] = len(entry["lines"]) == 1 and bool(re.match(r"^\s*-\s*\{.*\}\s*$", entry["lines"][0]))
+    return entries
+
+
 def evaluate(case: Dict[str, Any], cfg: Dict[str, Any], before: Dict[str, str], after: Dict[str, str],
              final: str, events: List[Dict[str, Any]], work: Path) -> List[Dict[str, str]]:
     checks = case["checks"]
@@ -263,6 +291,24 @@ def evaluate(case: Dict[str, Any], cfg: Dict[str, Any], before: Dict[str, str], 
     for rx in checks.get("final_not_matches", []):
         match = re.search(rx, final)
         add("final lacks " + rx, not match, "found: %r" % match.group(0) if match else "")
+    spec = checks.get("refs")
+    if spec:
+        hits = [p for p in after if fnmatch.fnmatch(p, spec["path"])]
+        if len(hits) != 1:
+            add("refs", False, "files: %s" % hits)
+        else:
+            entries = refs_entries(work / hits[0])
+            targets = [e["target"] or "" for e in entries]
+            problems = ["code file %s" % t for t in targets if re.search(spec.get("forbid_target", r"$^"), t)]
+            problems += ["missing %s" % rx for rx in spec.get("require_targets", [])
+                         if not any(re.search(rx, t) for t in targets)]
+            limit = spec.get("max_label_words")
+            if limit:
+                problems += ["long label %r" % e["label"] for e in entries
+                             if e["label"] and len(e["label"].split()) > limit]
+            if spec.get("one_line"):
+                problems += ["multi-line %s" % e["target"] for e in entries if not e["one_line"]]
+            add("refs", not problems, "; ".join(problems) or "targets: %s" % targets)
     spec = checks.get("delegated_to")
     if spec:
         found = delegated(events, spec["agent"])
