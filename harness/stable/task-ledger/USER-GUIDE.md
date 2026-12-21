@@ -31,6 +31,26 @@ cp -R harness/stable/task-ledger/skills/tl-task harness/stable/task-ledger/skill
 
 Always install both: `tl-impact` reads `../tl-task/references/registry.md`.
 
+### Impact subagent
+
+Optional. Copy the template for your agent so `tl-impact` runs in its own context and only its
+report reaches the conversation. The installer does not copy it.
+
+```bash
+mkdir -p ~/app/.claude/agents && cp harness/stable/task-ledger/agents/claude/tl-impact-reader.md ~/app/.claude/agents/
+mkdir -p ~/app/.opencode/agents && cp harness/stable/task-ledger/agents/opencode/tl-impact-reader.md ~/app/.opencode/agents/
+mkdir -p ~/app/.codex/agents && cp harness/stable/task-ledger/agents/codex/tl-impact-reader.toml ~/app/.codex/agents/
+```
+
+It uses the session model. To pick another one, set it in your copy or in the agent's default for
+subagents. The skill never names a model.
+
+| Agent | In the copied template | Default for all subagents |
+|---|---|---|
+| Claude Code | `model: sonnet` (also `effort`) | `CLAUDE_CODE_SUBAGENT_MODEL` in settings `env` |
+| opencode | `model: provider/model` | — |
+| Codex | `model = "…"`, `model_reasoning_effort = "…"` | `agents.default_subagent_model` in `config.toml` |
+
 ## First run
 
 > "tl-task init"
@@ -163,7 +183,10 @@ written; `list` derives them.
 
 > "tl-impact TL-001"
 
-You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. To keep it:
+You get `Evidence`, `Hypotheses`, and `Not verified` in chat; no file changes. With the
+[impact subagent](#impact-subagent) installed, the analysis runs there and you get the same report.
+When a task becomes `ready` and touches something used elsewhere, several flows or a migration,
+`tl-task` suggests `tl-impact` in one line with the reason. It never runs it on its own. To keep a report:
 
 > "Save that analysis for TL-001."
 

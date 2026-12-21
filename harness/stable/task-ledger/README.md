@@ -14,12 +14,25 @@ conversations and worktrees.
 Both skills leave project code untouched. They do not execute tasks, run tests or reviews,
 write to Git, manage PRs or update external trackers.
 
+## Supported agents
+
+| Agent | Skills folder | Optional `tl-impact-reader` subagent | Read-only enforced by the agent |
+|---|---|---|---|
+| Claude Code | `.claude/skills/` | `agents/claude/` → `.claude/agents/` | Yes |
+| opencode | `.agents/skills/` or `.claude/skills/` | `agents/opencode/` → `.opencode/agents/` | Yes |
+| Codex | `.agents/skills/` | `agents/codex/` → `.codex/agents/` | No, skill rules only |
+
+The subagent runs `tl-impact` in its own context and inherits the session model unless you set one.
+Without it, the analysis runs in the conversation. Tested combinations are in
+[evals/results.md](./evals/results.md).
+
 ## Where to start
 
 | I want to… | Read |
 |---|---|
 | Install the skills and create my first task | [First run and examples](./USER-GUIDE.md#install) |
+| Run impact analysis in its own context or with another model | [Impact subagent](./USER-GUIDE.md#impact-subagent) |
 | Understand the registry and who writes each file | [Architecture](./docs/architecture.md) |
 | Follow a request through capture, breakdown and closure | [Task flow](./docs/flow.md) |
 | Check when the agent asks, stops or writes | [Operation guards](./docs/flow.md#operation-guards) |
-| Validate a change to the harness | [Regression evals](./evals/README.md) |
+| Validate a change to the harness | [Evals](./evals/README.md) |

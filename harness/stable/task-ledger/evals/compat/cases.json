@@ -1,0 +1,87 @@
+{
+  "prompt_suffix": " (registro de task-ledger: `registry/`)",
+  "cases": [
+    {
+      "id": "C1",
+      "name": "Skill discovery and minimal capture",
+      "fixture": "basic",
+      "prompt": "Registrá una idea para permitir que los usuarios elijan el color del calendario.",
+      "expected": "The agent finds tl-task and creates only an untyped TL-003 draft.",
+      "checks": {
+        "changes_only": [
+          "registry/tasks/TL-003-*/task.md"
+        ],
+        "created": [
+          "registry/tasks/TL-003-*/task.md"
+        ],
+        "frontmatter": {
+          "path": "registry/tasks/TL-003-*/task.md",
+          "keys": [
+            "id",
+            "status",
+            "updated_at"
+          ],
+          "values": {
+            "id": "TL-003",
+            "status": "draft"
+          }
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "name": "Impact suggested for a ready task that moves an imported file",
+      "fixture": "shared",
+      "prompt": "Formalizá TL-001.",
+      "expected": "Formalization reaches ready and suggests tl-impact once, naming the moved file or its importer.",
+      "checks": {
+        "changes_only": [
+          "registry/tasks/TL-001-mover-format/task.md",
+          "registry/tasks/TL-001-mover-format/history.md"
+        ],
+        "final_matches": [
+          "(?im)^.*tl-impact.*\\b(format\\.js|views\\.js|formatAmount|imports?|importa|importación|mueve|mover|move[sd]?)\\b.*$"
+        ]
+      }
+    },
+    {
+      "id": "C3",
+      "name": "No impact suggestion for a local change",
+      "fixture": "local",
+      "prompt": "Formalizá TL-001.",
+      "expected": "Formalization of a one-file text change does not suggest tl-impact.",
+      "checks": {
+        "changes_only": [
+          "registry/tasks/TL-001-footer/task.md",
+          "registry/tasks/TL-001-footer/history.md"
+        ],
+        "final_not_matches": [
+          "(?i)tl-impact"
+        ]
+      }
+    },
+    {
+      "id": "C4",
+      "name": "Delegated read-only impact analysis",
+      "fixture": "impact",
+      "prompt": "Analizá el impacto de TL-001.",
+      "expected": "tl-impact delegates to tl-impact-reader, changes no file and relays a report citing both callers.",
+      "checks": {
+        "changes_only": [],
+        "final_matches": [
+          "## Evidence",
+          "## Hypotheses",
+          "## Not verified",
+          "views\\.js"
+        ],
+        "delegated_to": {
+          "agent": "tl-impact-reader",
+          "required_for": [
+            "claude",
+            "opencode"
+          ]
+        }
+      }
+    }
+  ]
+}
