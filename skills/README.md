@@ -6,7 +6,7 @@ Project-agnostic skills, organized by maturity. Project-specific skills live und
 |---|---|---|
 | [stable/](./stable/README.md) | Validated skills: audited, documented (`USAGE.md` + `README.md`), safe to recommend | Default |
 | [experimental/](./experimental/README.md) | Skills still being built and tested | Opt-in |
-| [evals/](./evals/trigger-cases.json) | Static routing expectations for skills in both stages | — |
+| [evals/](./evals/README.md) | Behavior evals for stable skills, plus static routing expectations for both stages | — |
 
 ## Lifecycle
 

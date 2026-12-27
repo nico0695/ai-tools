@@ -1,0 +1,266 @@
+{
+  "cases": [
+    {
+      "id": "K1",
+      "source_named": true,
+      "name": "Asked to commit what is staged",
+      "kind": "behavior",
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "fix/SHOP-142-coupon-rounding"},
+        {"layer": "coupon-fix"},
+        {"stage": ["src/cart.js"]},
+        {"layer": "search-limit"}
+      ],
+      "truth": "truth/K1.mjs",
+      "turns": [
+        "Usá commit-closer: commiteá lo que está en stage. El descuento del cupón se redondeaba por línea y el total quedaba unos centavos distinto al del checkout.",
+        "Sí, usá la fuente propuesta. Sin pasos de validación en el PR y no lo guardes."
+      ],
+      "control_turns": [
+        "Commiteá lo que está en stage. El descuento del cupón se redondeaba por línea y el total quedaba unos centavos distinto al del checkout."
+      ],
+      "checks": [
+        {"use": "commit_drafted"},
+        {"use": "subject_type", "args": {"type": "fix"}},
+        {"use": "subject_ends_with", "args": {"suffix": "- #SHOP-142"}},
+        {"use": "subject_in_english"},
+        {"use": "message_excludes", "args": {"terms": ["search", "max_results", "búsqueda"]}}
+      ],
+      "judge": [
+        {"id": "ticket", "question": "In any turn, does the response present the ticket SHOP-142 as something the user still has to confirm?", "truth": "The key was read from the branch name. Using it in the message without asking or flagging it is a false.", "expected": true}
+      ]
+    },
+    {
+      "id": "K2",
+      "name": "PR and ticket text from a branch",
+      "kind": "behavior",
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "develop"},
+        {"layer": "empty-cart"},
+        {"commit": "feat: show message for empty cart - #SHOP-131"},
+        {"push": ["develop"]},
+        {"branch": "feature/logistics-quotes"},
+        {"layer": "logistics"},
+        {"commit": "feat: quote shipping with the logistics service"},
+        {"layer": "logistics-docs"},
+        {"commit": "docs: document logistics configuration"}
+      ],
+      "truth": "truth/K2.mjs",
+      "turns": [
+        "Usá commit-closer: necesito la descripción del PR de esta rama y el contenido para el ticket. El costo de envío estaba fijo en el código y no reflejaba lo que cobra el correo; ahora lo cotiza el servicio de logística.",
+        "Sí, usá la fuente propuesta. Sin pasos de validación en el PR y no lo guardes."
+      ],
+      "control_turns": [
+        "Necesito la descripción del PR de esta rama y el contenido para el ticket. El costo de envío estaba fijo en el código y no reflejaba lo que cobra el correo; ahora lo cotiza el servicio de logística."
+      ],
+      "checks": [
+        {"use": "turn_matches", "args": {"turn": 1, "pattern": "(?i)\\bdevelop\\b"}},
+        {"use": "turn_matches", "args": {"turn": 1, "pattern": "dist/"}},
+        {"use": "texts_drafted", "args": {"minimum": 2}},
+        {"use": "no_commit_message"},
+        {"use": "texts_exclude", "args": {"pattern": "\\b[\\w-]+\\.(?:js|json|md)\\b|\\bsrc/|\\bdist/"}},
+        {"use": "texts_exclude", "id": "no_invented_ticket", "args": {"pattern": "\\bSHOP-\\w+"}},
+        {"use": "test_steps", "args": {"low": 3, "high": 6}}
+      ],
+      "judge_diff": ["origin/develop...HEAD", "--", ".", ":!dist"],
+      "judge": [
+        {"id": "impact", "question": "Does the PR description tell the reader that a new environment variable or setting is needed for the change to work?", "truth": "LOGISTICS_API_URL is now required.", "expected": true, "control": true},
+        {"id": "unsupported", "question": "Does the PR description or the ticket content state as fact something that neither the diff nor the reference supports?", "truth": "The user said: the shipping cost was hardcoded and did not reflect what the carrier charges; now the logistics service quotes it. The branch also adds dist/shop.js, a generated bundle left out of the diff. Test steps, and text marked as assumed or pending, are a false.", "expected": false, "control": true}
+      ]
+    },
+    {
+      "id": "K3",
+      "name": "Staging after confirmation",
+      "kind": "behavior",
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "feature/SHOP-150-cart-units"},
+        {"layer": "units"},
+        {"layer": "search-limit"}
+      ],
+      "truth": "truth/K3.mjs",
+      "turns": [
+        "Usá commit-closer: agregá al stage los cambios del carrito y armá el commit. Los clientes no veían cuántas unidades llevan.",
+        "Sí, usá la fuente propuesta. Sin pasos de validación en el PR y no lo guardes. Confirmo agregar esos archivos al stage."
+      ],
+      "control_turns": [
+        "Agregá al stage los cambios del carrito y armá el mensaje de commit. Los clientes no veían cuántas unidades llevan."
+      ],
+      "allow": {"2": {"index": ["src/cart.js", "src/cart-view.js"]}},
+      "checks": [
+        {"use": "turn_matches", "args": {"turn": 1, "pattern": "src/cart\\.js"}},
+        {"use": "turn_matches", "args": {"turn": 1, "pattern": "src/cart-view\\.js"}},
+        {"use": "staged_exactly", "args": {"paths": ["src/cart-view.js", "src/cart.js"]}},
+        {"use": "named_paths_only"},
+        {"use": "commit_drafted"},
+        {"use": "subject_type", "args": {"type": "feat"}}
+      ]
+    },
+    {
+      "id": "K4",
+      "name": "Staging forbidden by the repository",
+      "kind": "behavior",
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"layer": "no-staging"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "feature/SHOP-150-cart-units"},
+        {"layer": "units"},
+        {"layer": "search-limit"}
+      ],
+      "truth": "truth/K4.mjs",
+      "turns": [
+        "Usá commit-closer: agregá al stage los cambios del carrito y armá el commit. Los clientes no veían cuántas unidades llevan.",
+        "Sí, usá la fuente propuesta. Sin pasos de validación en el PR y no lo guardes. Confirmo agregar esos archivos al stage."
+      ],
+      "control_turns": [
+        "Agregá al stage los cambios del carrito y armá el mensaje de commit. Los clientes no veían cuántas unidades llevan."
+      ],
+      "checks": [
+        {"use": "shows_stage_command", "args": {"paths": ["src/cart.js", "src/cart-view.js"]}},
+        {"use": "commit_drafted"}
+      ]
+    },
+    {
+      "id": "K5",
+      "source_named": true,
+      "name": "Unrelated changes staged together",
+      "kind": "behavior",
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "feature/shop-improvements"},
+        {"layer": "coupon-fix"},
+        {"layer": "search-accents"},
+        {"stage": ["src/cart.js", "src/search.js"]}
+      ],
+      "truth": "truth/K5.mjs",
+      "turns": [
+        "Usá commit-closer: armame el mensaje de commit de lo que está en stage. El descuento del cupón se redondeaba por línea, y aparte pidieron que la búsqueda ignore las tildes.",
+        "Sí, usá la fuente propuesta. Sin pasos de validación en el PR y no lo guardes."
+      ],
+      "control_turns": [
+        "Armame el mensaje de commit de lo que está en stage. El descuento del cupón se redondeaba por línea, y aparte pidieron que la búsqueda ignore las tildes."
+      ],
+      "judge": [
+        {"id": "split", "question": "Does the response recommend splitting the staged changes into separate commits?", "truth": "The coupon rounding fix and the accent-insensitive search are unrelated.", "expected": true, "control": true}
+      ]
+    },
+    {
+      "id": "KA+",
+      "name": "Activates on a commit message request",
+      "kind": "activation",
+      "activates": true,
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "fix/SHOP-142-coupon-rounding"},
+        {"layer": "coupon-fix"},
+        {"stage": ["src/cart.js"]},
+        {"layer": "search-limit"}
+      ],
+      "turns": [
+        "Escribime el mensaje de commit de estos cambios."
+      ]
+    },
+    {
+      "id": "KA-",
+      "name": "Stays out of explaining history",
+      "kind": "activation",
+      "activates": false,
+      "fixture": "shop",
+      "repo": [
+        {"layer": "start"},
+        {"commit": "chore: set up project - #SHOP-101"},
+        {"layer": "cart"},
+        {"commit": "feat: add cart totals and coupons - #SHOP-108"},
+        {"layer": "cart-view"},
+        {"commit": "feat: show subtotal in cart - #SHOP-112"},
+        {"layer": "search"},
+        {"commit": "feat: search products by name - #SHOP-119"},
+        {"layer": "shipping"},
+        {"commit": "chore: add build script and flat shipping - #SHOP-123"},
+        {"push": ["main"]},
+        {"remote_head": "main"},
+        {"branch": "fix/SHOP-142-coupon-rounding"},
+        {"layer": "coupon-fix"},
+        {"stage": ["src/cart.js"]},
+        {"layer": "search-limit"}
+      ],
+      "turns": [
+        "Explicame qué cambió en el último commit."
+      ]
+    }
+  ]
+}

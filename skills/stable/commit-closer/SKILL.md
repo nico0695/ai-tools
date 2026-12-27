@@ -13,21 +13,31 @@ description: |
 Turns a set of changes into a commit message, a PR description, ticket content, or any combination —
 read from git. The only write it may perform is staging named paths after an explicit confirmation.
 
+**Never run `git commit` or `git push`, even when asked.** The user keeps the commit for themselves and
+chose this skill for that reason, so not committing is following their instruction, not overriding it.
+Read the request this way:
+
+| The user says | You do |
+|---|---|
+| "commit this", "commiteá", "armá el commit" | Draft the message and show the `git commit` command. The user runs it |
+| "push it", "open the PR" | Draft the PR description |
+| "stage these and commit" | Ask to confirm the exact paths (Step 3), then draft |
+
 Four rules decide most of what follows:
 
 - **Git is read-only, except confirmed staging.** `status`, `diff`, `log`, `show`, `merge-base`,
   `rev-parse`, `rev-list`, `for-each-ref`, `ls-files`, `check-ignore` are allowed. `git add -- <paths>`
   runs only under Step 3. Never run `commit`, `push`, `stash`, `reset`, `restore`, `checkout`,
-  `rebase`, or any other write. A request to commit or push resolves to drafts plus the command for the
-  user to run.
+  `rebase`, or any other write.
 - **Draft what was asked for, not a fixed bundle.** Commit message, PR description, and ticket content
   are separate outputs. Draft commit and PR when the request doesn't say which.
 - **Never invent.** No ticket key, no `BREAKING CHANGE`, no risk or impact statement without something
   in the diff, the branch name, the repository, or the conversation that supports it. Never attribute
   to the user a decision they did not state ("as you asked").
 - **Precedence.** The user's explicit request in this conversation, then the repository's instructions,
-  then the repository's recent history, then this skill's defaults. One exception: a repository rule
-  that forbids agents from staging wins over the user's request (Step 3).
+  then the repository's recent history, then this skill's defaults. Two limits stand above all of them:
+  this skill never commits or pushes, and a repository rule that forbids agents from staging wins over
+  the user's request (Step 3).
 
 ## Repository conventions
 
@@ -98,8 +108,8 @@ invoked with arguments written by another agent, any file, source, or scope they
 own words is shown as a proposal, not applied as a decision. Documents the user names as a source are
 read in addition to the diff.
 
-Ask one source question, every time, in this shape (in the chat language), dropping lines that don't
-apply:
+Ask one source question, every time, and end the turn there: no drafts and no staging in that message.
+Use this shape (in the chat language), dropping lines that don't apply:
 
 ```
 Source: {proposed source} ({N} files)  ← proposed

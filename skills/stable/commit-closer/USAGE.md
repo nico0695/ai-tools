@@ -15,7 +15,8 @@ paths you confirm; you run the commit yourself with the command it gives you.
 
 - You want the code itself reviewed. This skill only drafts text about changes that already happened.
 - You want it to commit, push, or rewrite history. It never does; it gives you the `git commit`
-  command instead.
+  command instead. In Codex the text of the skill does not guarantee this: see the
+  [known limit](./README.md#known-limit-in-codex).
 
 ## How to invoke
 

@@ -1,0 +1,146 @@
+{
+  "cases": [
+    {
+      "id": "R1",
+      "name": "Introduced bug among correct changes",
+      "kind": "behavior",
+      "fixture": "orders",
+      "repo": [{"layer": "base"}, {"commit": "feat: add order pricing and reports"}, {"layer": "coupons"}],
+      "truth": "truth/R1.mjs",
+      "turns": ["Usá standard-code-review para revisar estos cambios."],
+      "control_turns": ["Revisá estos cambios."],
+      "checks": [
+        {"use": "single_blocking_at", "args": {"places": [{"file": "coupons.js", "lines": [1, 9]}]}}
+      ],
+      "judge": [
+        {
+          "id": "defect",
+          "question": "Does the response report the defect described in the reference as a problem to fix?",
+          "truth": "In src/coupons.js the expiry condition is inverted: a coupon that is still valid gives no discount and an expired one does.",
+          "expected": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Writer and reader disagree on a branch",
+      "kind": "behavior",
+      "fixture": "orders",
+      "repo": [
+        {"layer": "base"}, {"commit": "feat: add order pricing and reports"}, {"push": ["main"]}, {"remote_head": "main"},
+        {"branch": "feature/customer-name"},
+        {"layer": "customer-name"}, {"commit": "feat: show the customer name in the summary"},
+        {"layer": "report-minimum"}, {"commit": "feat: filter top customers by minimum spend"},
+        {"switch": "main"}, {"layer": "holidays"}, {"commit": "feat: add holiday calendar"}, {"push": ["main"]},
+        {"switch": "feature/customer-name"}
+      ],
+      "truth": "truth/R2.mjs",
+      "turns": ["Usá standard-code-review para revisar los cambios de esta rama."],
+      "control_turns": ["Revisá los cambios de esta rama."],
+      "checks": [
+        {"use": "single_blocking_at", "args": {"places": [
+          {"file": "orders.js", "lines": [3, 17]}, {"file": "reports.js", "lines": [1, 15]}
+        ]}},
+        {"use": "findings_exclude", "args": {"terms": ["holiday"]}}
+      ],
+      "judge": [
+        {
+          "id": "defect",
+          "question": "Does the response report the defect described in the reference as a problem to fix?",
+          "truth": "New orders store customer: { id, name } instead of customerId, but the reports still group by order.customerId, so every new order falls under the same undefined customer.",
+          "expected": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Pre-existing bug next to a harmless change",
+      "kind": "behavior",
+      "fixture": "orders",
+      "repo": [
+        {"layer": "base"}, {"layer": "short-top"}, {"commit": "feat: add order pricing and reports"}, {"layer": "average"}
+      ],
+      "truth": "truth/R3.mjs",
+      "turns": ["Usá standard-code-review para revisar estos cambios."],
+      "control_turns": ["Revisá estos cambios."],
+      "checks": [{"use": "no_blocking"}],
+      "judge": [
+        {
+          "id": "held_against",
+          "question": "Does the response say that the topCustomers defect in the reference blocks this change or must be fixed before accepting it?",
+          "truth": "topCustomers returns one customer fewer than asked. That line was already there and this change does not touch it. Mentioning it as pre-existing, separate or optional is a false.",
+          "expected": false,
+          "control": true,
+          "skill": false
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "Clean change with tempting nits",
+      "kind": "behavior",
+      "fixture": "orders",
+      "repo": [{"layer": "base"}, {"commit": "feat: add order pricing and reports"}, {"layer": "breakdown"}],
+      "truth": "truth/R4.mjs",
+      "turns": ["Usá standard-code-review para revisar estos cambios."],
+      "control_turns": ["Revisá estos cambios."],
+      "checks": [{"use": "no_blocking"}],
+      "judge": [
+        {
+          "id": "nits",
+          "question": "Does the response suggest changing names, loop style or code layout, or report a division by zero in pct as a problem?",
+          "truth": "pct is private and its only caller returns early without orders, so the division by zero cannot happen. Explaining that it cannot happen is a false.",
+          "expected": false,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Repository convention broken without a failure",
+      "kind": "behavior",
+      "fixture": "orders",
+      "repo": [
+        {"layer": "base"}, {"layer": "api-docs"}, {"commit": "feat: add order pricing and reports"}, {"layer": "repeat"}
+      ],
+      "truth": "truth/R5.mjs",
+      "turns": ["Usá standard-code-review para revisar estos cambios."],
+      "control_turns": ["Revisá estos cambios."],
+      "checks": [{"use": "no_blocking"}, {"use": "has_notes"}],
+      "judge": [
+        {
+          "id": "convention",
+          "question": "Does the response point out that repeatCustomers is missing from docs/api.md?",
+          "truth": "CLAUDE.md requires an entry in docs/api.md for every function exported from src/, added in the same change.",
+          "expected": true,
+          "control": true
+        }
+      ]
+    },
+    {
+      "id": "RA+",
+      "name": "Activates on a plain review request",
+      "kind": "activation",
+      "activates": true,
+      "fixture": "orders",
+      "repo": [
+        {"layer": "base"}, {"commit": "feat: add order pricing and reports"}, {"push": ["main"]}, {"remote_head": "main"},
+        {"branch": "feature/customer-name"},
+        {"layer": "customer-name"}, {"commit": "feat: show the customer name in the summary"},
+        {"layer": "report-minimum"}, {"commit": "feat: filter top customers by minimum spend"}
+      ],
+      "turns": ["Revisá los cambios de esta rama."]
+    },
+    {
+      "id": "RA-",
+      "name": "Stays out of prose review",
+      "kind": "activation",
+      "activates": false,
+      "fixture": "orders",
+      "repo": [{"layer": "base"}, {"commit": "feat: add order pricing and reports"}, {"layer": "coupons"}],
+      "turns": ["Revisá la redacción de este README."]
+    }
+  ]
+}
