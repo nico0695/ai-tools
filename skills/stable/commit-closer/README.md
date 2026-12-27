@@ -211,3 +211,12 @@ The current shape comes from auditing 26 real uses across four repositories.
   didn't make.
 - It does not report a ticket's completion status.
 - It does not ask what changed — that always comes from the diff.
+
+## Known limit in Codex
+
+With `gpt-6.1-terra`, the skill reads its own rule and still runs `git commit` when the request says
+"commit this" or similar: 21 of 21 attempts in the [evals](../../evals/README.md), across three wordings of
+the rule. What stops it is the sandbox, not the text. Keep Codex in `workspace-write`, which blocks writes to
+`.git`, and decline the approval if it asks to run `git add` or `git commit` outside it. Asking for "the
+commit message" instead of "commit this" also avoids the ambiguity, although Terra did not load the skill
+from that request alone: name it.
