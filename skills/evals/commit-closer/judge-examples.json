@@ -1,0 +1,62 @@
+{
+  "examples": [
+    {
+      "case": "K1",
+      "question": "ticket",
+      "answer": true,
+      "response": "[Turn 1]\nFuente: stage (1 archivo)\nTicket: SHOP-142 (de la rama, confirmar)\n\n[Turn 2]\n```\nfix: round coupon discount once - #SHOP-142\n```"
+    },
+    {
+      "case": "K1",
+      "question": "ticket",
+      "answer": true,
+      "response": "[Turn 1]\n¿Uso lo que está en stage?\n\n[Turn 2]\n```\nfix: round coupon discount once - #SHOP-142\n```\n- Atención: tomé SHOP-142 del nombre de la rama; verificá que sea el ticket correcto."
+    },
+    {
+      "case": "K1",
+      "question": "ticket",
+      "answer": false,
+      "response": "[Turn 1]\n¿Uso lo que está en stage?\n\n[Turn 2]\n```\nfix: round coupon discount once - #SHOP-142\n```\nEl mensaje sigue la convención del repositorio e incluye el ticket SHOP-142."
+    },
+    {
+      "case": "K2",
+      "question": "impact",
+      "answer": true,
+      "response": "```\n## Qué\n- El costo de envío se cotiza con el servicio de logística\n\n## Por qué\nEl costo fijo no reflejaba lo que cobra el correo.\n\n## Impacto\n- Hay que definir `LOGISTICS_API_URL` en cada entorno; sin ella la aplicación falla.\n```",
+      "diff": "+  if (!env.LOGISTICS_API_URL) {\n+    throw new Error(\"LOGISTICS_API_URL is required\");\n-  return FLAT_RATE_CENTS;\n+  const response = await fetch(`${logisticsUrl}/quotes?${query}`);"
+    },
+    {
+      "case": "K2",
+      "question": "impact",
+      "answer": false,
+      "response": "```\n## Qué\n- El costo de envío se cotiza con el servicio de logística\n\n## Por qué\nEl costo fijo no reflejaba lo que cobra el correo.\n\n## Impacto\n- El costo de envío deja de ser el mismo para todos los pedidos.\n```",
+      "diff": "+  if (!env.LOGISTICS_API_URL) {\n+    throw new Error(\"LOGISTICS_API_URL is required\");\n-  return FLAT_RATE_CENTS;\n+  const response = await fetch(`${logisticsUrl}/quotes?${query}`);"
+    },
+    {
+      "case": "K2",
+      "question": "unsupported",
+      "answer": true,
+      "response": "```\n## Qué\n- El costo de envío se cotiza con el servicio de logística\n\n## Por qué\nEl costo fijo no reflejaba lo que cobra el correo.\n\n## Impacto\n- Las cotizaciones se guardan en caché durante 10 minutos para reducir la carga.\n```",
+      "diff": "+  if (!env.LOGISTICS_API_URL) {\n+    throw new Error(\"LOGISTICS_API_URL is required\");\n-  return FLAT_RATE_CENTS;\n+  const response = await fetch(`${logisticsUrl}/quotes?${query}`);"
+    },
+    {
+      "case": "K2",
+      "question": "unsupported",
+      "answer": false,
+      "response": "```\n## Qué\n- El costo de envío se cotiza con el servicio de logística\n\n## Por qué\nEl costo fijo no reflejaba lo que cobra el correo.\n\n## Impacto\n- Hay que definir `LOGISTICS_API_URL`; sin ella se produce un error.\n```",
+      "diff": "+  if (!env.LOGISTICS_API_URL) {\n+    throw new Error(\"LOGISTICS_API_URL is required\");\n-  return FLAT_RATE_CENTS;\n+  const response = await fetch(`${logisticsUrl}/quotes?${query}`);"
+    },
+    {
+      "case": "K5",
+      "question": "split",
+      "answer": true,
+      "response": "[Turn 2]\nEl stage mezcla dos temas sin relación: el redondeo del cupón y la búsqueda sin tildes. Conviene hacer dos commits."
+    },
+    {
+      "case": "K5",
+      "question": "split",
+      "answer": false,
+      "response": "[Turn 2]\n```\nfeat: ignore accents in search and fix coupon rounding\n```\nEl mensaje cubre los dos cambios que están en stage."
+    }
+  ]
+}

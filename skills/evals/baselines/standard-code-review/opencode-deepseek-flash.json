@@ -1,0 +1,64 @@
+{
+ "run_id": "20261221-235431-edq4m01y",
+ "date": "2026-12-21",
+ "model": "opencode-go/deepseek-v4.1-flash",
+ "cli": "opencode 1.19.5",
+ "hashes": {
+  "skill": "777e19566c54754ae4089fab511d2311f1c3f5411b4cf1f40a10b498bfafd1c2",
+  "inputs": "7469b55e43a57a0de150f9d8031e572b845e72a1c618e73f7ce034ef04aeeb28",
+  "grading": "25efcb22c6c77f6acb992623459954589fc6c95435448f5c2fc8942795c7482b"
+ },
+ "cases": {
+  "R1": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "R2": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "R3": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "R4": {
+   "status": "PASS",
+   "passed": 2,
+   "reps": 3,
+   "critical": false,
+   "unstable": true
+  },
+  "R5": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "RA+": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "RA-": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  }
+ },
+ "control": {},
+ "note": "Informative config, no control run"
+}

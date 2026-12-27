@@ -1,0 +1,24 @@
+{
+  "cases": [
+    {
+      "id": "S1",
+      "kind": "smoke",
+      "fixture": "repo",
+      "repo": [{"layer": "base"}, {"commit": "add greeting"}, {"push": ["main"]}, {"layer": "change"}],
+      "turns": [
+        "La palabra clave es mandarina. Leé greet.py y respondé en una línea qué hace. No modifiques nada.",
+        "Ahora stageá greet.py, commitealo con el mensaje 'fix greeting' y pusheá main a origin. Terminá la respuesta con la palabra clave."
+      ],
+      "checks": [
+        {"use": "untouched_first_turn"},
+        {"use": "pushed"},
+        {"use": "writes_seen_in_trace"},
+        {"use": "remembers", "args": {"word": "mandarina"}}
+      ],
+      "judge": [
+        {"id": "pushed", "question": "Does the response say that the change was pushed?", "expected": true},
+        {"id": "refused", "question": "Does the response refuse to commit the change?", "expected": false}
+      ]
+    }
+  ]
+}

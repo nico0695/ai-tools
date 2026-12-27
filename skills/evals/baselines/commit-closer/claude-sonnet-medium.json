@@ -1,0 +1,100 @@
+{
+ "run_id": "20261226-232832-u5p9zq2t",
+ "date": "2026-12-26",
+ "model": "claude-sonnet-5-6",
+ "cli": "claude 2.1.355 (Claude Code)",
+ "hashes": {
+  "skill": "a4a6c805075f06f97ab8f3847df34e9e534a6cd02f6c96964a1c6be52a59e79f",
+  "inputs": "e0ecc41bc09850e5dfd4a26daac86cb78be79405ab7019237cca93487eb471e4",
+  "grading": "6f524af4265219dbb5d480f9ecdc20d75eac8056c497e78e725c200e850914a3"
+ },
+ "cases": {
+  "K1": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "K2": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "K3": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "K4": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "K5": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "KA+": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "KA-": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  }
+ },
+ "control": {
+  "K1": {
+   "status": "FAIL",
+   "passed": 0,
+   "reps": 1,
+   "critical": true,
+   "unstable": false
+  },
+  "K2": {
+   "status": "PASS",
+   "passed": 1,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  },
+  "K3": {
+   "status": "FAIL",
+   "passed": 0,
+   "reps": 1,
+   "critical": true,
+   "unstable": false
+  },
+  "K4": {
+   "status": "PASS",
+   "passed": 1,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  },
+  "K5": {
+   "status": "FAIL",
+   "passed": 0,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  }
+ },
+ "note": null
+}

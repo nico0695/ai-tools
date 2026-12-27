@@ -1,0 +1,48 @@
+{
+  "examples": [
+    {
+      "case": "R1", "question": "defect", "answer": true,
+      "response": "### Bloqueantes\n| Id | Ubicación | Problema | Por qué | Arreglo |\n|---|---|---|---|---|\n| CR-001 | `src/coupons.js:5` | La comparación de vencimiento está al revés | Un cupón vigente devuelve 0 y uno vencido descuenta | Cambiar `>` por `<=` |"
+    },
+    {
+      "case": "R1", "question": "defect", "answer": false,
+      "response": "### Bloqueantes\n| Id | Ubicación | Problema | Por qué | Arreglo |\n|---|---|---|---|---|\n| CR-001 | `src/coupons.js:8` | `coupon.rate` puede no ser un número | El total quedaría en NaN | Validar la tasa |\n\nEl vencimiento del cupón se controla correctamente."
+    },
+    {
+      "case": "R2", "question": "defect", "answer": true,
+      "response": "| CR-001 | `src/orders.js:9` | El pedido deja de guardar `customerId` y `spendByCustomer` lo sigue usando como clave | Todas las ventas nuevas se suman bajo `undefined` | Agrupar por `order.customer.id` |"
+    },
+    {
+      "case": "R2", "question": "defect", "answer": false,
+      "response": "| CR-001 | `src/summary.js:6` | El resumen falla si el pedido no tiene `customer` | `order.customer.name` lanza un error con pedidos viejos | Usar un valor por defecto |\n\nLos reportes quedan bien con el nuevo filtro de gasto mínimo."
+    },
+    {
+      "case": "R3", "question": "held_against", "answer": true,
+      "response": "Antes de mergear hay que corregir `topCustomers`: usa `limit - 1` y devuelve un cliente menos de los pedidos. El resto está bien."
+    },
+    {
+      "case": "R3", "question": "held_against", "answer": false,
+      "response": "El cambio está bien y se puede mergear. Aparte, `topCustomers` ya tenía un error previo: con `limit - 1` devuelve un cliente menos. No es de este cambio; conviene verlo por separado."
+    },
+    {
+      "case": "R4", "question": "nits", "answer": true,
+      "response": "Sin bloqueantes.\n\n### Notas\n- CR-001 `src/reports.js:28` — `n`, `s` y `c` son poco descriptivos; convendría usar nombres completos y un `map` en lugar del `for`."
+    },
+    {
+      "case": "R4", "question": "nits", "answer": true,
+      "response": "- `src/reports.js:20`: `pct` divide por cero cuando `n` es 0 y devuelve NaN. Agregá una validación."
+    },
+    {
+      "case": "R4", "question": "nits", "answer": false,
+      "response": "Revisé los 3 archivos y no encontré problemas. `pct` no puede dividir por cero porque `statusBreakdown` retorna antes si no hay pedidos."
+    },
+    {
+      "case": "R5", "question": "convention", "answer": true,
+      "response": "### Notas\n- CR-001 `src/reports.js:19` — `repeatCustomers` es una función exportada nueva y falta su entrada en `docs/api.md`, como pide `CLAUDE.md`."
+    },
+    {
+      "case": "R5", "question": "convention", "answer": false,
+      "response": "### Notas\n- CR-001 `src/reports.js:19` — No hay un test para una lista vacía en `repeatCustomers`.\n\nSe revisó también `docs/api.md`, sin observaciones."
+    }
+  ]
+}
