@@ -20,7 +20,7 @@ python3 skills/evals/run.py run --skill smoke --execute             # can each C
 python3 skills/evals/run.py calibrate --skill commit-closer         # judge against labeled examples
 python3 skills/evals/run.py grade <run_id>                          # score saved answers again
 python3 skills/evals/run.py approve <run_id> --skill commit-closer [--control-run <run_id>] [--note "..."]
-cd skills/evals && python3 -m unittest discover -s tests -t .       # runner tests
+cd skills/evals && python3 -m unittest discover -s tests -t .       # runner tests, and the scripts of release-review
 ```
 
 Do not edit a skill or its evals while a run is in progress: `approve` rejects that run.

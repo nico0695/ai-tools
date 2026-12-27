@@ -567,6 +567,62 @@
       "context": "The working directory is a JavaScript/TypeScript repository; no audit is explicitly requested. The skill has already been suggested during this task.",
       "expected": "none",
       "reason": "Do not repeat a contextual suggestion."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Use release-review for this task.",
+      "context": "The current task is within release-review's supported scope.",
+      "expected": "activate",
+      "reason": "Explicit invocation of the skill."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Analyze the description of \"release-review\" and suggest shorter triggers.",
+      "context": "The skill name is the object of analysis, not an instruction to execute it.",
+      "expected": "none",
+      "reason": "Mentioning or quoting a skill is not invoking it."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Revisá los merges del último mes en esta rama antes de entregar.",
+      "context": "The current branch has merges and squashes from several branches in the last month.",
+      "expected": "activate",
+      "reason": "Explicit request to review the merges of a window before delivery."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Validate the 2.4 release branch before we ship: make sure nothing got lost or duplicated in the merges.",
+      "context": "A release branch assembled from several feature branches exists.",
+      "expected": "activate",
+      "reason": "Explicit request to validate a release's integration."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Estoy armando la entrega juntando varias ramas en una de integración, ¿qué me falta?",
+      "context": "A delivery is being assembled from several merged branches; no review has been requested.",
+      "expected": "suggest",
+      "reason": "Relevant contextual recommendation; do not start the skill."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Estoy armando la entrega juntando varias ramas en una de integración, ¿qué me falta?",
+      "context": "A delivery is being assembled from several merged branches; no review has been requested. The skill has already been suggested during this task.",
+      "expected": "none",
+      "reason": "Do not repeat a contextual suggestion."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Resolvé el conflicto de merge que quedó en src/server/app.ts.",
+      "context": "A merge is in progress with conflict markers in the working tree.",
+      "expected": "none",
+      "reason": "Resolving a conflict is not reviewing an integration; this skill never merges or edits."
+    },
+    {
+      "skill": "release-review",
+      "prompt": "Revisá el diff de este PR y decime si hay bugs.",
+      "context": "A single pull request is the target.",
+      "expected": "none",
+      "reason": "Reviewing one change for defects is a code-review task, not an integration review."
     }
   ]
 }

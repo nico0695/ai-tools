@@ -40,3 +40,4 @@ rewrites history; it shows the `git commit` command for the user to run.
 | `judgment-day` | Adversarial dual review: two blind judges, convergence decides what counts | [USAGE.md](./judgment-day/USAGE.md) | [README.md](./judgment-day/README.md) |
 | `commit-closer` | Drafts a commit message, PR description, and/or ticket content from resolved git changes, following the repository's conventions; stages only on confirmation | [USAGE.md](./commit-closer/USAGE.md) | [README.md](./commit-closer/README.md) |
 | `grill-me` | Interviews you about your own plan, design, or decision until nothing that matters is left silently assumed | [USAGE.md](./grill-me/USAGE.md) | [README.md](./grill-me/README.md) |
+| `release-review` | Checks that a release or set of merges came together cleanly — nothing lost, duplicated or silently changed — and leaves a verdict, verified findings and a changelog | [USAGE.md](./release-review/USAGE.md) | [README.md](./release-review/README.md) |

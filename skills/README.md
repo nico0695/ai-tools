@@ -16,4 +16,7 @@ Project-agnostic skills, organized by maturity. Project-specific skills live und
 3. The experimental copy stays as the incubation version; the two may diverge. When a skill exists in
    both, `stable/` is the one to install.
 
+A skill distilled from work already done by hand, rather than incubated here, can enter `stable/`
+directly with its two docs and no experimental copy. `release-review` did.
+
 `README.md` and `USAGE.md` are for this repo: the installer does not copy them.
