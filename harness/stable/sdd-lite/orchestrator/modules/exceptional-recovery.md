@@ -10,6 +10,7 @@ Resolve package paths relative to the package root supplied by the active wrappe
 - `state.yaml` contradicts an owning artifact or repo reality materially
 - a required owning artifact is missing and more than one recovery route is plausible
 - wrong working directory, accidental mutation, unexpected worker write, confusing environment state, or another material runtime incident
+- a `state.yaml` write lost, duplicated, or corrupted part of the file
 - compaction or lost context makes the approved scope/route unverifiable from the normal evidence ladder
 
 ## Recovery Procedure
@@ -31,4 +32,5 @@ Resolve package paths relative to the package root supplied by the active wrappe
 
 - Never use recovery to bypass an approval, reopen scope silently, or erase conflicting history.
 - Never reinterpret a valid `blocked` result as an incident merely to keep progressing.
+- Rebuild a damaged `state.yaml` only from persisted evidence — its git history, the stage artifacts, the execution log — never from chat memory.
 - Preserve existing escalation recommendations until a fresh complexity decision supersedes them.

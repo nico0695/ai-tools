@@ -48,6 +48,10 @@ mas tarde, cuando cortas un release:
 
 Cada etapa necesita tu aprobacion antes de avanzar. El executor nunca avanza solo a la siguiente etapa.
 
+Despues de cada etapa el orquestador responde con un bloque corto: que se va a hacer o que se hizo, decisiones, pendientes y la ruta del artefacto. El detalle queda en el artefacto; pedilo con `mas detalle`.
+
+Si la QA final da `pass_with_warnings`, el cambio no se cierra solo: el orquestador te pregunta y, si elegis `accept and close`, lo marca `completed` y registra los warnings aceptados.
+
 **Reviews independientes** (sin cambio activo): `"review este diff/PR"` corre `sddl-code-review`; `"judgment day sobre X"` corre `sddl-judgment-day`. El resultado queda en `./sdd-lite/openspec/reviews/{target}/review-ledger.md`.
 
 ---

@@ -125,8 +125,9 @@ Recommended kind values:
 ## Mode-Specific Closeout Notes
 
 - `stage` mode never marks the change `completed`.
-- `final` mode may set the change to `completed` only when the verdict is a clean `pass`.
-- `pass_with_warnings` or `fail` in `final` mode must not silently close the change.
+- `final` mode sets the change to `completed` itself only when the verdict is a clean `pass`.
+- `pass_with_warnings` in `final` mode waits for the user at `final_review`; the orchestrator closes the change on `accept and close`.
+- `fail` in `final` mode never closes the change.
 
 ## Next Recommended Action
 
@@ -136,8 +137,3 @@ Recommended kind values:
 
 - `state.yaml` should keep only the operational QA summary, active risks, checkpoints, decisions, and next action.
 - This report owns the detailed findings, evidence, and review rationale for both `stage` and `final` mode.
-
-## Budget Notes
-
-- Keep the digest short enough for routing and resume.
-- Target roughly 300 to 500 words for stage review and 500 to 800 words for final review, plus tables, when possible.

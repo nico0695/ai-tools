@@ -268,7 +268,7 @@ Key rules:
 
 - `sddl-executor` performs no hidden git side effects (no commits, rebases, or stashes).
 - `sddl-deep-explorer` is strictly read-only.
-- `sddl-qa-review` in `stage` mode never marks the change `completed`. Only `final` mode with a `pass` verdict may close it.
+- `sddl-qa-review` in `stage` mode never marks the change `completed`. `final` mode closes it on a `pass` verdict; on `pass_with_warnings` you decide at the `final_review` gate, and `accept and close` closes it.
 - `sddl-code-review` and `sddl-judgment-day` are orchestrator-executed protocols: their lens/judge workers are read-only and only the orchestrator writes `review-ledger.md`. They never close a change and never apply fixes directly — fixes always flow through `plan.md` and `stage_approval`.
 - `sddl-judgment-day` is opt-in only and replaces the 4R review for its target (never run both on the same target).
 - `sddl-delivery` drafts text only: it never runs a git write command, never calls an issue tracker, and never changes `lifecycle_status`.
@@ -516,7 +516,7 @@ Expected flow:
 5. **`sddl-plan`** produces `plan.md` with an ordered stage table (e.g., `S1: controller + route`, `S2: tests`).
 6. **S1 approval** → `sddl-executor` implements S1 only, records in `execution-log.md`.
 7. **S2 approval** → `sddl-executor` runs the planned tests.
-8. **`sddl-qa-review` in `final` mode** → on a `pass` verdict, marks the change `completed`.
+8. **`sddl-qa-review` in `final` mode** → on a `pass` verdict, marks the change `completed`. On `pass_with_warnings` it asks you first: `accept and close` completes the change.
 9. **Closeout offer** → one prompt: draft the delivery or not. `yes` gives you the commit / PR / ticket text plus a `delivery-report.md`; `no` does not ask again. Either way the change stays in `changes/` until you archive the release that ships it.
 
 ### Example 3 — Bug with unclear root cause

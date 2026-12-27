@@ -42,13 +42,14 @@ stateDiagram-v2
     implementing --> reviewing : execution stage(s) done
     reviewing --> implementing : more stages needed
     reviewing --> completed : sddl-qa-review final, pass
+    reviewing --> completed : final pass_with_warnings, accepted at final_review
     reviewing --> blocked : sddl-qa-review final, fail
     implementing --> blocked : sddl-qa-review stage, fail / executor stop
     blocked --> planning : replanning
     blocked --> implementing : corrected, re-approved
 ```
 
-Only `sddl-qa-review` in `final` mode may set `completed`. Archiving is not a lifecycle transition: `sddl-archive` moves the change folder into a release under `archive/` and leaves `state.yaml` untouched, so an archived change keeps the status it had. `archived` remains in the schema only for changes archived before release-scoped archiving.
+`completed` is set by `sddl-qa-review` in `final` mode on a clean `pass`, or by the orchestrator when the user accepts a final `pass_with_warnings` (`accept and close` at `final_review`). Archiving is not a lifecycle transition: `sddl-archive` moves the change folder into a release under `archive/` and leaves `state.yaml` untouched, so an archived change keeps the status it had. `archived` remains in the schema only for changes archived before release-scoped archiving.
 
 ### Other top-level fields
 

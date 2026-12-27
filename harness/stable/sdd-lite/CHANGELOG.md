@@ -1,5 +1,34 @@
 # Changelog — sdd-lite
 
+## 0.6 — Closing, state writes, and chat output (same wrapper contract 0.4)
+
+Date: 2026-12-27
+
+### Why
+
+A review of real sessions on contract 0.4 showed that changes shipped and stayed open, `state.yaml` was damaged by hand edits, orchestrator messages ran long, and gates were rejected only to ask what an id meant. This release is rules, contracts, and templates only: no schema change and no new script.
+
+### What changed
+
+- **Closing by acceptance.** A final `pass_with_warnings` raises `final_review`. When the user answers `accept and close`, the orchestrator records the decision with the accepted warnings and sets `lifecycle_status: completed`. The QA worker is unchanged: it still closes only on a clean `pass`.
+- **Closing line on delivery requests.** When the user asks for `git add`, a commit message, or PR text on a change that is not `completed`, the reply ends with one line offering `accept and close`, or final QA when no verdict covers the current code.
+- **State writes.** Timestamps come from `date -u` at write time, also for workers through the standard handoff. `state.yaml` is edited with targeted replacements, re-read after each write, and a damaged write loads `exceptional-recovery.md`.
+- **Unanswered questions stay open.** The orchestrator never turns one into a decision or a default inside a handoff, and restates in one line what it understood from a short ambiguous reply.
+- **Gates.** `más detalle` is always accepted and never counts as a rejection, internal ids carry a few words of context, and dependent decisions are asked in groups of 3 to 5.
+- **Chat output.** New `Chat Output` section in `SDDL-RUNTIME.md`: a fixed stage-result block when workers return, and `TL;DR:` at the end of any other long reply. It replaces the two "3-5 line summary" rules.
+- **Executor.** New `Code Hygiene` rules, a grep of the stage diff for workflow ids and artifact names, and a `deviations` field in the result, in the execution log, and in the stage-result block.
+- **Wrapper.** Both wrapper templates end with a `Main-session defaults` section: short replies, a question does not edit files, minimal code comments.
+
+### Removed
+
+- The `Budget Notes` section from the six artifact templates that had it. Word budgets stay in `sddl-persistence-contract.md` and in each skill.
+
+### Compatibility
+
+- Reinstall the package and rerun `sddl-init` in each project. `skill-catalog.md` is kept by the installer and still carries the old closing rule until `sddl-init` regenerates it; the wrapper block is replaced on the same run.
+- The wrapper contract stays at `0.4`. Deleting a `Main-session defaults` line from `CLAUDE.md` or `AGENTS.md` lasts until the next `sddl-init`; delete it from the wrapper template to make it permanent.
+- Changes already in `reviewing` with a final `pass_with_warnings` can be closed by answering their `final_review` with `accept and close`.
+
 ## 0.5 — Release-scoped archive (same wrapper contract 0.4)
 
 Date: 2026-12-12

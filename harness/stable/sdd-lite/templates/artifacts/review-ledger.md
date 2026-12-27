@@ -89,9 +89,3 @@ Mechanism values:
 ## Next Recommended Action
 
 - 
-
-## Budget Notes
-
-- One exhaustive sweep per lens (two in full-4r). No loop-until-dry.
-- Keep the digest short enough for routing and resume.
-- Target roughly 200 to 400 words plus tables.

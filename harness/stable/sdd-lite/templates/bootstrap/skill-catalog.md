@@ -83,7 +83,7 @@ Copy only the relevant bullets from this section into delegated prompts.
 
 - Findings should be concrete and evidence-backed.
 - `stage` review never closes the change.
-- Only `final` review with a clean `pass` may mark the change completed.
+- A change closes on a clean `final` `pass`, or when the user accepts a `final` `pass_with_warnings` at `final_review` (`accept and close`).
 - 4R triage: trivial diffs get no lens, standard diffs exactly one, hot-path or >400 changed lines get all four plus one refuter pass.
 - Severity floor: only BLOCKER/CRITICAL findings enter the fix loop; WARNING/SUGGESTION are recorded once as `info` and never block.
 - Precision gate: report only real, user-impacting defects with concrete evidence; when in doubt, stay silent.

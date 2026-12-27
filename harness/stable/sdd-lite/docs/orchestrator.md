@@ -24,6 +24,8 @@ The main runtime remains the sole orchestrator. Modules add event-specific rules
 | complete stage routing table | |
 | handoff controls and general result processing | |
 | normal resume, approvals, stops, guardrails | |
+| chat output block, gate rules, state-write rules | |
+| closing by acceptance and the closing line on delivery requests | |
 
 Direct delivery, release archive, and normal resume do not need a module.
 
@@ -44,8 +46,8 @@ The wrapper checks them before activation. The worker loads its skill, uses inje
 ## Module triggers
 
 - Load `modules/review-runtime.md` before offering, starting, resuming, or merging a 4R/judgment-day review.
-- Load `modules/closeout-runtime.md` only after final QA completes a change and its closeout offer is unresolved.
-- Load `modules/exceptional-recovery.md` only when normal resume cannot reconcile evidence or a material runtime incident occurred.
+- Load `modules/closeout-runtime.md` only after a change reaches `completed` (a clean final QA `pass`, or accepted warnings) and its closeout offer is unresolved.
+- Load `modules/exceptional-recovery.md` only when normal resume cannot reconcile evidence, a `state.yaml` write damaged the file, or another material runtime incident occurred.
 
 Modules are loaded once per session. After compaction, reload a module only if its instructions are no longer available and another event of that type occurs.
 
@@ -61,6 +63,7 @@ Wrapper contracts are strict. A consuming project whose marked block is older th
 - Phase worker: named skill only; no runtime, module, mode question, or child delegation.
 - Standard/full-4R/judgment-day: review module loaded before workers; ledger remains main-owned.
 - Final QA completed: closeout module loaded and exactly one delivery offer shown, with no archive option.
+- Final QA `pass_with_warnings`: `final_review` raised; `accept and close` sets `completed` with the accepted warnings recorded, then the closeout offer.
 - Consistent resume: main runtime only.
 - Contradictory resume or material incident: exceptional recovery module loaded before any write.
 - Claude native workers and AGENTS native workers: compact handoff contains worker-bypass controls plus `execution_profile`.

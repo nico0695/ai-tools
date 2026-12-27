@@ -36,7 +36,3 @@
 ## Approval Notes
 
 - 
-
-## Budget Notes
-
-- Target roughly 300 to 500 words plus tables for the full artifact when possible.

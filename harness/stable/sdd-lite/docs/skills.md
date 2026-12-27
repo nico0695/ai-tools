@@ -123,7 +123,7 @@ flowchart LR
 | Scope drift | requested/discovered work changes the intended outcome |
 | Blast-radius expansion | safe completion requires touching files/modules outside approved scope |
 
-**Outputs.** Repo files inside approved scope, `execution-log.md`, `state.yaml`. Never writes `qa-report.md`, never commits/stashes/rebases, never stages files (`git add` belongs to the orchestrator only).
+**Outputs.** Repo files inside approved scope, `execution-log.md`, `state.yaml`. Never writes `qa-report.md`, never commits/stashes/rebases, never stages files (`git add` belongs to the orchestrator only). Returns `deviations`: every departure from `design.md` or `plan.md`, or `none`. Before finishing, greps its own diff for workflow ids and artifact names and removes them from product code and comments.
 
 **QA handoff.** Recommends (never auto-runs) `sddl-qa-review` when the stage touched code non-trivially, hit a meaningful checkpoint, surfaced warnings, or the user asks.
 
@@ -148,11 +148,11 @@ Orchestrator-executed review protocols, not linear stages — the orchestrator f
 | Mode | Use when | Closeout effect |
 |---|---|---|
 | `stage` | a stage reached a meaningful checkpoint, or the user asks for review before the next stage | never marks `completed` |
-| `final` | implementation is complete and the user wants closeout | only mode that may set `lifecycle_status: completed`, and only on a clean `pass` |
+| `final` | implementation is complete and the user wants closeout | sets `lifecycle_status: completed` on a clean `pass`; on `pass_with_warnings` the orchestrator sets it once the user accepts |
 
 **Inputs.** All change artifacts plus `review-ledger.md` when a review protocol ran — its verdict and open severe findings must be reflected in the QA verdict, never closed over.
 
-**Verdicts.** `pass` / `pass_with_warnings` / `fail`. `final` + `pass_with_warnings` keeps the change in `reviewing` pending a `final_review` checkpoint decision; `final` + `fail` sets `blocked`.
+**Verdicts.** `pass` / `pass_with_warnings` / `fail`. `final` + `pass_with_warnings` keeps the change in `reviewing` pending a `final_review` checkpoint decision, where `accept and close` completes it; `final` + `fail` sets `blocked`.
 
 **Outputs.** `qa-report.md` (300-500 words stage / 500-800 words final), `state.yaml`. Never edits code, never archives, never drafts delivery text.
 

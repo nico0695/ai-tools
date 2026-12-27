@@ -106,7 +106,7 @@ Tiering rule: decision stages (spec, design) run on the high tier, framing and e
 | `planned` | planning is complete and the flow intentionally stops before implementation |
 | `implementing` | approved execution is active |
 | `reviewing` | QA review is in progress or required |
-| `completed` | final QA closeout succeeded |
+| `completed` | final QA passed, or the user accepted its warnings at `final_review` |
 | `blocked` | safe progress cannot continue |
 | `archived` | legacy: written by `sddl-archive` before release-scoped archiving; the current archive never edits `state.yaml` |
 
@@ -179,6 +179,7 @@ Every lite stage result must be representable with:
 | `decision_options` | structured options for the pending decision |
 | `evidence` | commands, files, or observations backing the result |
 | `findings` | structured review findings rows per `sddl-review-ledger-contract.md`; used by review workers (lenses, judges, refuter) |
+| `deviations` | `sddl-executor` only: every departure from `design.md` or `plan.md` in the stage (dependencies added, structure, scope, a planned item not done), one line each, or `none` |
 | `errors` | structured blocking issues or validation failures |
 | `context_resolution` | `injected_registry`, `fallback_registry`, `fallback_path`, or `none` |
 | `standards_source` | registry path, version, or fallback note |
@@ -196,7 +197,7 @@ Every lite stage result must be representable with:
 - `sddl-executor` must not start a code-touching stage without an explicit recorded approval.
 - `sddl-deep-explorer` is read-only and on-demand.
 - `sddl-qa-review` in `stage` mode never marks the change `completed`.
-- `sddl-qa-review` in `final` mode is the only lite path that may set `lifecycle_status: completed`.
+- `lifecycle_status: completed` is set in exactly two ways: by `sddl-qa-review` in `final` mode on a clean `pass`, or by the orchestrator when the user resolves a `final_review` checkpoint with `accept and close` after a final `pass_with_warnings`. Nothing else closes a change.
 - `sddl-delivery` drafts delivery text and never changes `lifecycle_status`, never closes a change, and never archives one.
 - `sddl-delivery` never executes a git write command and never calls an issue tracker: it produces text the user applies manually.
 - `sddl-delivery` may read its source from `changes/{change-name}/` or from an archived copy, so archiving a change never blocks drafting its delivery text.
