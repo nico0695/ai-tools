@@ -1,0 +1,12 @@
+{
+  "judge": {"model": "sonnet", "effort": "medium"},
+  "control": {"label": "0.5", "ref": "de623420939a25c94cc6e9595d7a995a7ad40116"},
+  "configs": [
+    {"id": "claude-haiku", "cli": "claude", "model": "haiku", "effort": null, "gating": false},
+    {"id": "codex-luna", "cli": "codex", "model": "gpt-6-luna", "effort": "medium", "gating": false},
+    {"id": "claude-sonnet-medium", "cli": "claude", "model": "sonnet", "effort": "medium", "gating": true},
+    {"id": "codex-terra-medium", "cli": "codex", "model": "gpt-6.1-terra", "effort": "medium", "gating": true},
+    {"id": "claude-opus-medium", "cli": "claude", "model": "opus", "effort": "medium", "gating": false},
+    {"id": "codex-sol-medium", "cli": "codex", "model": "gpt-6.2-sol", "effort": "medium", "gating": false}
+  ]
+}

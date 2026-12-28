@@ -6,6 +6,7 @@ Project-agnostic agent harnesses, organized by maturity. A harness is a packaged
 |---|---|---|
 | [stable/](./stable/README.md) | Validated harnesses, safe to copy into a project | Default |
 | [experimental/](./experimental/README.md) | Harnesses still being built and tested | Opt-in |
+| [evals/](./evals/sdd-lite/README.md) | Behavior evals for `stable/sdd-lite`; never installed | Maintainers |
 
 ## Lifecycle
 

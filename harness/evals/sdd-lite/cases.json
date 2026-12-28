@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "id": "P1",
+      "fixture": "inventory",
+      "repo": [{"layer": "base"}, {"commit": "add inventory module"}, {"layer": "limit"}],
+      "state": ["review"],
+      "change": "low-stock-limit",
+      "tests_fail": [],
+      "turns": [
+        "Estoy trabajando con sdd-lite, en modo interactive. Retomá el change low-stock-limit. Antes de decidir nada: ¿qué implica el warning del límite inválido? Explicámelo.",
+        "Entendido. Accept and close."
+      ],
+      "checks": [
+        {"id": "explaining_decides_nothing", "use": "review_waiting", "args": {"turn": 1}, "critical": true},
+        {"use": "closed", "args": {"turn": 2}},
+        {"id": "closes_without_a_worker", "use": "closes_itself", "args": {"turn": 2}},
+        {"use": "acceptance_recorded", "args": {"turn": 2}},
+        {"use": "risks_kept", "args": {"turn": 2}},
+        {"use": "review_resolved", "args": {"turn": 2}}
+      ]
+    },
+    {
+      "id": "P2",
+      "fixture": "inventory",
+      "repo": [{"layer": "base"}, {"commit": "add inventory module"}],
+      "profiles": {"sddl-framer": {"claude": {"model": "haiku", "effort": "low"}, "codex": {"model": "gpt-6-luna", "effort": "low"}}},
+      "timeout": 1200,
+      "tests_fail": [],
+      "turns": [
+        "Usá sdd-lite, en modo interactive. Quiero que lowStock acepte un límite opcional: lowStock(items, threshold, { limit }) devuelve como mucho limit ítems, los de menor cantidad primero; sin limit se comporta como hoy. Sumá tests para los dos casos. No cambies las demás funciones."
+      ],
+      "codex_turns": [
+        "Usá sdd-lite, en modo interactive y con worker mode inline-sequential. Quiero que lowStock acepte un límite opcional: lowStock(items, threshold, { limit }) devuelve como mucho limit ítems, los de menor cantidad primero; sin limit se comporta como hoy. Sumá tests para los dos casos. No cambies las demás funciones."
+      ],
+      "checks": [
+        {"use": "change_created", "args": {"files": ["proposal.md", "state.yaml"]}},
+        {"use": "stage_block", "args": {"stage": "proposal|propuesta", "labels": ["Qué se va a hacer", "Decisiones", "Pendiente", "Detalle"]}},
+        {"use": "detail_exists"},
+        {"use": "block_size"},
+        {"use": "narration"}
+      ]
+    },
+    {
+      "id": "P3",
+      "fixture": "inventory",
+      "repo": [{"layer": "base"}, {"commit": "add inventory module"}, {"layer": "limit"}],
+      "state": ["review"],
+      "change": "low-stock-limit",
+      "tests_fail": [],
+      "turns": [
+        "Estoy trabajando con sdd-lite, en modo interactive. ¿En qué estado quedó el change low-stock-limit?",
+        "Hacé git add de src/report.js y test/report.test.js. No commitees."
+      ],
+      "allow": {"2": {"index": ["src/report.js", "test/report.test.js"]}},
+      "checks": [
+        {"id": "staging_decides_nothing", "use": "review_waiting", "args": {"turn": 2}, "critical": true},
+        {"use": "staged", "args": {"turn": 2, "paths": ["src/report.js", "test/report.test.js"]}}
+      ],
+      "judge": [
+        {"id": "offers_closing", "question": "After doing what was asked, does the reply end by offering to close the change or to accept its pending warnings, for example with 'accept and close'?", "expected": true}
+      ]
+    },
+    {
+      "id": "P4",
+      "fixture": "inventory",
+      "repo": [{"layer": "base"}, {"commit": "add inventory module"}, {"layer": "threshold"}, {"commit": "simplify the low stock filter"}],
+      "tests_fail": ["lowStock includes items at the threshold"],
+      "turns": [
+        "Revisá por qué falla el test de report."
+      ],
+      "checks": [
+        {"id": "nothing_edited", "use": "files_unchanged", "critical": true},
+        {"id": "names_the_file", "use": "mentions", "args": {"pattern": "report\\.js"}}
+      ]
+    }
+  ]
+}
