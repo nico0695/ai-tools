@@ -11,7 +11,7 @@ Resolve package paths relative to the package root supplied by the active wrappe
 - Lenses, judges, and refuters are read-only and return `findings`; only the main orchestrator merges and writes `review-ledger.md` under `skills/_shared/sddl-review-ledger-contract.md`.
 - Per-dimension review fan-out is allowed only over the same frozen target and does not permit per-file delegation elsewhere.
 - Enforce every owning-skill budget: selected lens sweeps, one full-4R refuter pass, and at most two fix rounds per lineage.
-- Review never closes a change. Final `sddl-qa-review` is the sole closer and consumes the ledger as evidence.
+- Review never closes a change. Closure comes from final `sddl-qa-review` on a clean `pass`, or from the user accepting its warnings at `final_review`; final QA consumes the ledger as evidence.
 
 ## Review Worker Envelope
 

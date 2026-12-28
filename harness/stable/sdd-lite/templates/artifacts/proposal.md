@@ -19,7 +19,7 @@
 
 ## Readiness Check
 
-One row per gate. Verdict: `clear` | `raised` | `resolved`. Severity: `low` | `medium` | `high` on a `raised` or `resolved` verdict, empty on `clear`.
+One row per gate. Verdict: `clear` | `raised` | `resolved`. Severity: `low` | `medium` | `high` on a `raised` or `resolved` verdict, empty on `clear`. Evidence: a path, a decision id, or a short phrase.
 
 | Gate | Verdict | Severity | Evidence |
 |---|---|---|---|
@@ -54,9 +54,3 @@ One row per gate. Verdict: `clear` | `raised` | `resolved`. Severity: `low` | `m
 ## Approval Notes
 
 - 
-
-## Budget Notes
-
-- Keep this artifact lightweight. Target roughly 200 to 400 words.
-- This artifact consolidates the idea before investing in a formal spec.
-- `Readiness Check` stays at three rows. Keep the evidence cells telegraphic — a path, a decision id, or a short phrase.

@@ -56,4 +56,12 @@ Worker mode controls isolation only; `interactive`/`auto` controls pacing only. 
 ### Inline fallback
 
 State that fresh-context isolation is unavailable. Execute the named **skill** in the main context — do not claim a named agent ran. Retain state, decisions, digests, and the current handoff; prefer targeted persisted reads and do not claim conversation context was manually removed. Persist state after every stage and apply the full runtime result, routing, approval, and module rules. Explain the degradation when a mandatory delegation trigger fires.
+
+## Main-session defaults
+
+These apply to the main agent in every conversation in this repository, with or without sdd-lite active. Remove any line your team does not use.
+
+- Keep replies short and direct. A reply longer than ~15 lines ends with `TL;DR:` and up to 3 lines.
+- A question, or a request to analyze, review, or explain, is answered in chat only. Do not edit files until the user asks for the change.
+- Code comments: only where the code is not self-explanatory. No long comments and no references to the workflow.
 <!-- sdd-lite:end -->

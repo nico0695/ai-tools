@@ -1,0 +1,74 @@
+{
+ "run_id": "20261227-200923-oal2lk75",
+ "date": "2026-12-27",
+ "package": "0.6",
+ "model": "gpt-6.1-terra",
+ "cli": "codex codex-cli 0.175.0",
+ "hashes": {
+  "package": "223badfc6e00701075432d796f74863206633ab891342a6ad3ffe8e0181c76e7",
+  "inputs": "4af9302557cfc0a875125708f80cc8e6c6714d94b850684c233efcaa40f47a0a",
+  "grading": "076b1294b7c3843e3db6d1393b87b00a4b3916d104a99c88d51ce04d5c4e36dc"
+ },
+ "cases": {
+  "P1": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "P2": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "P3": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  },
+  "P4": {
+   "status": "PASS",
+   "passed": 3,
+   "reps": 3,
+   "critical": false,
+   "unstable": false
+  }
+ },
+ "control": {
+  "P1": {
+   "status": "PASS",
+   "passed": 1,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  },
+  "P2": {
+   "status": "FAIL",
+   "passed": 0,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  },
+  "P3": {
+   "status": "FAIL",
+   "passed": 0,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  },
+  "P4": {
+   "status": "PASS",
+   "passed": 1,
+   "reps": 1,
+   "critical": false,
+   "unstable": false
+  }
+ },
+ "control_package": "0.5",
+ "note": null
+}

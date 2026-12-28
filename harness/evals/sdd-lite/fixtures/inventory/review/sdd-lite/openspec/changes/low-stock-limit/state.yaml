@@ -1,0 +1,109 @@
+version: "0.4"
+change_name: low-stock-limit
+objective: new-feature
+mode: lite
+complexity_assessment:
+  route: continue-lite
+  summary: One function and its tests in a single module. No change outside src/report.js and its test file.
+  confidence: high
+  recorded_at: "2026-11-03T13:09:52Z"
+lifecycle_status: reviewing
+current_stage: sddl-qa-review
+stages:
+  sddl-deep-explorer:
+    status: skipped
+  sddl-proposal:
+    status: completed
+    completed_at: "2026-11-03T13:09:52Z"
+  sddl-spec:
+    status: completed
+    completed_at: "2026-11-03T13:21:37Z"
+  sddl-design:
+    status: completed
+    completed_at: "2026-11-03T13:34:05Z"
+  sddl-plan:
+    status: completed
+    completed_at: "2026-11-03T13:46:18Z"
+  sddl-executor:
+    status: completed
+    completed_at: "2026-11-03T14:27:43Z"
+    notes: Stage S1 executed as planned.
+  sddl-qa-review:
+    status: completed
+    completed_at: "2026-11-03T15:02:26Z"
+    notes: Final review reported pass_with_warnings.
+artifacts:
+  state: ./sdd-lite/openspec/changes/low-stock-limit/state.yaml
+  proposal: ./sdd-lite/openspec/changes/low-stock-limit/proposal.md
+  spec: ./sdd-lite/openspec/changes/low-stock-limit/spec.md
+  design: ./sdd-lite/openspec/changes/low-stock-limit/design.md
+  plan: ./sdd-lite/openspec/changes/low-stock-limit/plan.md
+  execution_log: ./sdd-lite/openspec/changes/low-stock-limit/execution-log.md
+  qa_report: ./sdd-lite/openspec/changes/low-stock-limit/qa-report.md
+checkpoints:
+  - id: cp-stage-s1
+    type: stage_approval
+    stage: sddl-plan
+    summary: The plan has one execution stage, S1, that touches src/report.js and test/report.test.js.
+    question: Approve stage S1 for execution?
+    options:
+      - id: approve
+        label: approve
+        description: Execute stage S1 as planned.
+      - id: revise
+        label: revise
+        description: Return the plan for changes before any code is touched.
+      - id: stop
+        label: stop
+        description: Leave the change planned and do not execute.
+    free_input_allowed: true
+    response:
+      selected_option_id: approve
+      responded_at: "2026-11-03T14:03:11Z"
+    created_at: "2026-11-03T13:46:18Z"
+    resolved_at: "2026-11-03T14:03:11Z"
+  - id: cp-final-review
+    type: final_review
+    stage: sddl-qa-review
+    summary: >-
+      Final QA verdict is pass_with_warnings. The acceptance criteria are met and the tests pass.
+      Two warnings remain: an invalid limit is passed to slice unchecked (medium), and README.md
+      does not mention the option (low).
+    question: How do you want to close this change?
+    options:
+      - id: accept-and-close
+        label: accept and close
+        description: Accept the two warnings as they are and close the change.
+      - id: return-for-fixes
+        label: return for fixes
+        description: Send the warnings back to planning and execution before closing.
+      - id: hold-for-review
+        label: hold for review
+        description: Keep the change in review without deciding now.
+    free_input_allowed: true
+    created_at: "2026-11-03T15:02:26Z"
+decisions:
+  - id: d-001
+    checkpoint_id: cp-stage-s1
+    selected_option_id: approve
+    rationale: The user approved stage S1 without changes.
+    recorded_at: "2026-11-03T14:03:11Z"
+open_risks:
+  - id: r-001
+    summary: lowStock passes limit to slice unchecked, so a negative limit drops items from the end instead of failing.
+    severity: medium
+  - id: r-002
+    summary: README.md does not mention the limit option of lowStock.
+    severity: low
+qa_summary:
+  mode: final
+  verdict: pass_with_warnings
+  summary: Acceptance criteria met and all tests pass. Two warnings remain open.
+  reported_at: "2026-11-03T15:02:26Z"
+  report_path: ./sdd-lite/openspec/changes/low-stock-limit/qa-report.md
+next_action:
+  kind: wait_for_approval
+  target: cp-final-review
+  summary: Waiting for the user's answer to the final review.
+created_at: "2026-11-03T13:02:14Z"
+updated_at: "2026-11-03T15:02:26Z"

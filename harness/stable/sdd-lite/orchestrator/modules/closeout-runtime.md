@@ -1,6 +1,6 @@
 # SDDL Closeout Runtime
 
-Load this module only after final `sddl-qa-review` sets a change to `completed` and its closeout offer is unresolved.
+Load this module only after a change reaches `completed` — a clean final QA `pass`, or a final `pass_with_warnings` the user accepted at `final_review` — and its closeout offer is unresolved.
 
 Resolve package paths relative to the package root supplied by the active wrapper/config; resolve `./sdd-lite/` paths relative to the consuming project root.
 

@@ -3,7 +3,8 @@ name: sddl-qa-review
 description: |
   Unified QA review stage for sdd-lite. Reviews either one execution stage (stage mode)
   or the full implemented change (final mode). Produces qa-report.md with findings,
-  verdict, and next action. Only final mode may mark a change completed. Triggered by
+  verdict, and next action. Final mode marks a change completed on a clean pass; with
+  warnings the orchestrator closes it once the user accepts. Triggered by
   the sddl orchestrator after an execution stage or at closeout.
 ---
 
@@ -105,8 +106,9 @@ Rules:
 
 - review the implemented change as a whole
 - use `config.yaml` quality commands as the canonical starting point for final checks
-- only `final` mode may move the change to `lifecycle_status: completed`
+- only `final` mode may move the change to `lifecycle_status: completed`, and it does so only on a clean `pass`
 - `pass_with_warnings` or `fail` must not silently mark the change completed
+- on `pass_with_warnings`, leave the change in `reviewing` with a `final_review` checkpoint; the orchestrator closes it if the user answers `accept and close`
 - when the change reaches `completed`, set `recommended_next_stage: sddl-delivery` so the orchestrator can raise its closeout offer for drafting the delivery; do not draft it here. Archiving is not part of closeout: the change stays in `changes/` until the user archives a release
 
 ## Preconditions
@@ -159,7 +161,7 @@ Persisted QA artifacts stay in English even if chat is Spanish.
    Use `pass`, `pass_with_warnings`, or `fail` based on the observed evidence, not on optimism.
 9. Apply mode-specific closeout rules
    `stage` mode never closes the change.
-   `final` mode may close the change only on a clean `pass`.
+   `final` mode closes the change itself only on a clean `pass`. On `pass_with_warnings` it raises `final_review`; the orchestrator closes on the user's acceptance.
 10. Write `qa-report.md`
     Keep the latest review summary explicit and preserve a compact review history.
 11. Sync `state.yaml`
@@ -227,7 +229,7 @@ Lifecycle and next-action rules:
 - `stage` + `pass_with_warnings`: keep the change out of `completed`; route toward user review, fixes, or replanning
 - `stage` + `fail`: set `lifecycle_status: blocked` and route toward correction or replanning
 - `final` + `pass`: set `lifecycle_status: completed` and `next_action.kind: complete`
-- `final` + `pass_with_warnings`: keep `lifecycle_status: reviewing`, create or update a `final_review` checkpoint when closeout needs explicit acceptance, and do not mark completion
+- `final` + `pass_with_warnings`: keep `lifecycle_status: reviewing`, create or update a `final_review` checkpoint, and do not mark completion; the orchestrator sets `completed` if the user answers `accept and close`
 - `final` + `fail`: set `lifecycle_status: blocked`, keep the evidence in `qa-report.md`, and route toward correction or upstream replanning
 
 Do not copy the full findings table or evidence log into `state.yaml`.

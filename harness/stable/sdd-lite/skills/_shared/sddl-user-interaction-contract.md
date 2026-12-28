@@ -35,6 +35,9 @@ Each checkpoint should be representable with:
 - 2 to 4 options when options are useful
 - one recommended option when the system has a justified preference
 - free-form input allowed
+- `más detalle` (`more detail`, in the chat language) offered as an option whenever a slot is free; a free-form request for explanation counts as `más detalle`, is answered in chat, and returns to the same checkpoint without resolving it
+- every internal id (`CR-001`, `AC-2`, `S3`) accompanied by a few words saying what it is
+- dependent decisions asked in groups of 3 to 5, ordered by dependency, within the host cap on questions per call
 
 ## `phase_validation` minimum content
 
@@ -130,6 +133,8 @@ Recommended options:
 - return for fixes
 - hold for review
 
+`accept and close` is resolved by the orchestrator: it records the decision with the accepted warnings and sets `lifecycle_status: completed`. The other two answers leave the change in `reviewing`.
+
 ## `archive_review` minimum content
 
 Each `archive_review` checkpoint should include:
@@ -218,3 +223,7 @@ Rules:
 - asking the user to restate repository facts already in bootstrap
 - requiring confirmation for obvious mechanical choices
 - offering too many weak options when only one or two are defensible
+- showing an internal id with no description
+- asking related decisions one per message, or more than 5 at once
+- treating a request for explanation as a rejection of the checkpoint
+- recording an unanswered question as a decision, or passing it to a worker as a default

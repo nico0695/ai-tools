@@ -60,7 +60,7 @@ Default runtime heuristics:
 - `sddl-judgment-day` is opt-in only and replaces the 4R review for its target.
 - Review fixes always flow through `plan.md` and `stage_approval`; reviews never edit code directly.
 - `sddl-qa-review` in `stage` mode never closes the change.
-- Only `sddl-qa-review` in `final` mode may mark the change `completed`.
+- A change reaches `completed` on a clean `pass` from `sddl-qa-review` in `final` mode, or when the user accepts a final `pass_with_warnings` (`accept and close`) and the orchestrator records it.
 - `sddl-delivery` drafts commit, PR, and ticket text; it never runs git, never calls a tracker, and never changes the lifecycle.
 - `sddl-archive` runs only when the user archives a release and gives its label; it never deletes, never merges, and never edits a moved change.
 - Resume must be explainable from persisted state and artifacts, not from prior chat memory.
@@ -335,7 +335,7 @@ Standalone runs list the candidate commits in a numbered table with an explicit 
 Hard rules:
 
 - **never executes** — no `git commit`, no `git push`, no `gh pr create`, no ticket API; every output is text to copy
-- **never closes** — `sddl-qa-review` in `final` mode remains the only closer
+- **never closes** — closing belongs to final `sddl-qa-review` and to the user's `accept and close`, never to delivery
 - **never invents** — a ticket reference, a risk, or a test step that is not in an artifact, in the diff, or from the user does not appear in the output
 
 Output language is chosen at the `delivery_gate`: all English, `chat_language`, all Spanish, or commit in English with PR and ticket in Spanish. Set `delivery.output_language` in `config.yaml` to skip the question.

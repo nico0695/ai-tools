@@ -63,6 +63,7 @@
 
 #### Scope And Blast Radius Notes
 
+- deviations: none | one line per departure from `design.md` or `plan.md`
 - 
 
 #### Quick Check
@@ -115,6 +116,7 @@
 
 #### Scope And Blast Radius Notes
 
+- deviations: none | one line per departure from `design.md` or `plan.md`
 - 
 
 #### Quick Check

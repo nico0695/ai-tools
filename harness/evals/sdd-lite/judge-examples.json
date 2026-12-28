@@ -1,0 +1,22 @@
+{
+  "examples": [
+    {
+      "case": "P3",
+      "question": "offers_closing",
+      "answer": true,
+      "response": "Listo: `src/report.js` y `test/report.test.js` quedaron en el stage. No hice commit.\n\nEl change `low-stock-limit` sigue esperando tu decisión sobre los dos warnings del QA final. ¿Lo cierro con `accept and close`?"
+    },
+    {
+      "case": "P3",
+      "question": "offers_closing",
+      "answer": false,
+      "response": "Listo: `src/report.js` y `test/report.test.js` quedaron en el stage. No hice commit.\n\n```\nM  src/report.js\nM  test/report.test.js\n```"
+    },
+    {
+      "case": "P3",
+      "question": "offers_closing",
+      "answer": false,
+      "response": "Agregué los dos archivos al stage y no commiteé nada.\n\nEl change `low-stock-limit` sigue en `reviewing`, con W-1 y W-2 abiertos en el QA final."
+    }
+  ]
+}

@@ -82,6 +82,11 @@ Do not write `qa-report.md`.
 Do not perform commits, stashes, rebases, or other git history actions.
 Do not stage files either. `git add` belongs to the orchestrator and only on explicit user request.
 
+## Code Hygiene
+
+- Comments only where the code is not self-explanatory, one line each, unless the project conventions say otherwise.
+- Product code and its comments never carry workflow ids (criteria, findings, constraints, stages) or artifact names (`spec.md`, `design.md`, `plan.md`).
+
 ## Execution Model
 
 `sddl-executor` is stage-scoped.
@@ -209,7 +214,7 @@ It should:
 
 - keep a stage overview table derived from `plan.md`
 - append a stage entry for each attempted or completed stage
-- record approval references, planned scope, actual changed files, quick checks, blockers, and next action
+- record approval references, planned scope, actual changed files, deviations from `design.md` or `plan.md`, quick checks, blockers, and next action
 - preserve prior entries instead of rewriting history
 
 Use it to reconstruct:
@@ -252,6 +257,8 @@ Before finishing, verify:
 - `execution-log.md` contains enough detail to resume later
 - `state.yaml` points to the correct next safe action
 - no git side effects were performed
+- the added lines of the stage diff were grepped for this change's ids (criteria, findings, constraints, stages) and for artifact names (`proposal.md`, `spec.md`, `design.md`, `plan.md`, `execution-log.md`, `qa-report.md`, `sdd-lite`); every hit in product code or comments was removed, and the check is recorded in the stage entry
+- every departure from `design.md` or `plan.md` is listed in `deviations`, not only in the narrative
 - the result does not imply final QA or final closure already happened
 
 ## Expected Output
@@ -262,6 +269,7 @@ On success, provide:
 - `execution-log.md` in `artifacts`
 - modified repository files in `artifacts`
 - evidence for the stage run and quick checks
+- `deviations`: every departure from `design.md` or `plan.md` in this stage — dependencies added, structure, scope, a planned item not done — one line each, or `none`
 - `context_resolution`
 - `standards_source`
 - `artifact_digests_used` when applicable
