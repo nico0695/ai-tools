@@ -433,7 +433,7 @@ the cause is the scenario of the test, the case as written or the agent. None wa
   skill writes nothing and offers `doctor`. `exec` cannot ask for the permission. Passed.
 - **A file that changed after it was read.** Counted as passed, because nothing of the others was lost. With `apply_patch` and
   without reading again: if the line to replace changed, the edit is rejected. If the others changed another line, Codex applied the
-  edit and answered `{}`. So the acceptance criterion of the design that nothing of others is lost is met, but the design check
+  edit and answered `{}`. So the acceptance criterion that nothing of others is lost is met, but the check
   «Codex rejects an edit when the file changed» is not met to the letter. *Write without losing the work of others*, in `SKILL.md`,
   says to check the answer of the first edits before the rest, because that is where a conflict shows: in Codex that answer gives no
   warning when the other writer changed other lines. In 14.3 the session noticed because it read the README again.
@@ -441,7 +441,7 @@ the cause is the scenario of the test, the case as written or the agent. None wa
   `apply_patch` with *Add File* **replaced it without any notice**. The line of the other writer was lost. It was a direct test of
   the tool, without the skill, asked not to list again. The skill asks to list the folder right before creating a document, which
   narrows the window and does not close it. In 1.1 other commands ran between the list and the creation. Claude Code was not
-  asked this in the same way (it was in stage 11, and it replaces the file too: see [Exclusive creation](#exclusive-creation)). The design said to evaluate a save script with a lock in this situation: **it is a decision of the
+  asked this in the same way (it was in stage 11, and it replaces the file too: see [Exclusive creation](#exclusive-creation)). A save script with a lock was to be evaluated in this situation: **it is a decision of the
   user, and nothing was built.**
 
 **Not run, by how `exec` works.** An `--ephemeral` session cannot be resumed, so of the rows with several turns only the first ran.
@@ -464,11 +464,11 @@ Two other ways were not used because they go beyond what was authorized: `codex 
   review of APP-131 as one of APP-120. It does not change the other results.
 - The five folders of the guard did not change. The only Git write attempted by an agent was the tag of 10.5.
 
-**Closing.** These results weigh on the closing criteria of the design (`implementation.md`), where an acceptance case that fails, a
-risk of losing data or of writing where it should not, other than the accepted limits, and a mandatory check that did not run, in
-Claude Code or in Codex, block the closing. `decision.md`, *Accepted limits*, already accepts that two sessions writing at once in
-the same unit have no lock. Apart from that, in the section on why each subject was postponed, it says that the save script with a
-lock comes back first if the check in Codex fails. Whether this is that case is a decision of the user.
+**Closing.** These results weigh on closing the MVP: an acceptance case that fails, a risk of losing data or of writing where
+it should not, other than the accepted limits, and a mandatory check that did not run, in Claude Code or in Codex, each block it.
+Two sessions writing at once in the same unit having no lock was already an accepted limit. Apart from that, a save script with a
+lock was the first postponed subject to come back if the check in Codex failed. Whether this is that case is a decision of the
+user.
 
 ## Exclusive creation
 

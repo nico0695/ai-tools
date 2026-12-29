@@ -103,4 +103,4 @@ that can also be installed for your user; use one scope, not both. Then ask the 
 in each clone. The installer does not create or change its data. Every way to choose the scope:
 [installer.md](./scripts/installer/docs/installer.md#harness-scope).
 
-Guide: [harness/stable/dossier/README.md](./harness/stable/dossier/README.md).
+Guide: [harness/stable/dossier/USER-GUIDE.md](./harness/stable/dossier/USER-GUIDE.md).
