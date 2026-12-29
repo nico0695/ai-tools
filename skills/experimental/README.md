@@ -66,6 +66,20 @@ Activate when explicitly invoked, requested as "juicio final", or asked for two 
 Suggest when the user wants corroboration of a review before a critical decision.
 "Judge this" or a generic second opinion does not by itself request two independent reviewers.
 
+## [orca-pr-review](./orca-pr-review/SKILL.md)
+
+Orchestrates the review of a pull request in a separate Orca worktree, without touching the checkout you are working in. Measures the PR and its conflicts with the base, recommends a review protocol, model and effort, and launches the review skill in its own Claude session. It then monitors that session, checks each finding against the code, and drafts the message for the PR. Asks for confirmation before creating anything, before sending the prompt, and before deleting the worktree. Needs Orca and at least one review skill; publishes nothing.
+
+Git is read-only, with these exceptions: it creates and deletes a worktree and its local branch through
+Orca, prepares submodules inside that worktree (which can record their URL in the shared `.git/config`),
+and may `fetch` the branches of the PR after a separate approval. If Orca keeps the branch, the skill
+deletes it only when it has no new commits. It never commits, pushes, merges, or rebases.
+
+Activate only when explicitly invoked or asked to review a PR in a separate worktree or with Orca,
+including "revisá este PR en un worktree aparte". A generic review request, a protocol requested by name,
+or creating a worktree without a review does not activate it.
+There is no contextual suggestion trigger for this skill, because it opens sessions that have a cost.
+
 ## [prototype](./prototype/SKILL.md)
 
 Builds throwaway code that answers one design question by running it. Three shapes: a terminal app to drive a state model by hand, several structurally different UI variants on one route, or a one-shot probe against code or an API that already runs. It also tells you when a prototype is not the right instrument.
