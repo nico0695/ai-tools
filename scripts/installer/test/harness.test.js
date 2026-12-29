@@ -6,7 +6,7 @@ import { createContext, REPO } from '../core/context.js';
 import { runInstall } from '../core/flow.js';
 import harness from '../installers/harness.js';
 import { main } from '../main.js';
-import { tempDir, writeTree } from './helpers.js';
+import { isolate, tempDir, writeTree } from './helpers.js';
 
 const item = (id) => harness.items().find((i) => i.id === id);
 const rel = (base, units) => units.map((u) => path.relative(base, u.dest));
@@ -14,12 +14,7 @@ const rel = (base, units) => units.map((u) => path.relative(base, u.dest));
 function quiet(t) {
   t.mock.method(process.stdout, 'write', () => true);
   const stderr = t.mock.method(process.stderr, 'write', () => true);
-  const home = process.env.AI_TOOLS_HOME;
-  process.env.AI_TOOLS_HOME = tempDir();
-  t.after(() => {
-    if (home === undefined) delete process.env.AI_TOOLS_HOME;
-    else process.env.AI_TOOLS_HOME = home;
-  });
+  isolate(t);
   return () => stderr.mock.calls.map((c) => c.arguments[0]).join('');
 }
 
@@ -30,11 +25,12 @@ function project() {
 }
 
 const installed = (base) => ['sdd-lite', '.claude/skills/sddl-init', '.claude/skills/tl-task', '.claude/skills/tl-impact',
-  '.agents/skills/sddl-init', '.agents/skills/tl-task', '.agents/skills/tl-impact', 'task-ledger']
+  '.agents/skills/sddl-init', '.agents/skills/tl-task', '.agents/skills/tl-impact', 'task-ledger',
+  '.claude/skills/dossier', '.claude/skills/dossier-search', '.agents/skills/dossier', '.agents/skills/dossier-search', 'dossier']
   .filter((p) => existsSync(path.join(base, p)));
 
-test('harness offers sdd-lite (default) and task-ledger', () => {
-  assert.deepEqual(harness.items().map((i) => [i.id, Boolean(i.default)]), [['sdd-lite', true], ['task-ledger', false]]);
+test('harness offers sdd-lite (default), task-ledger and dossier', () => {
+  assert.deepEqual(harness.items().map((i) => [i.id, Boolean(i.default)]), [['sdd-lite', true], ['task-ledger', false], ['dossier', false]]);
 });
 
 test('task-ledger units copy only its two skills per provider', () => {
@@ -74,11 +70,12 @@ test('harness --items task-ledger installs only its skills', async (t) => {
   assert.ok(existsSync(path.join(base, '.local/task-ledger/config.yaml')));
 });
 
-test('harness --all installs both', async (t) => {
+test('harness --all installs the three', async (t) => {
   quiet(t);
   const base = project();
   assert.equal(await main(['harness', '--project', base, '--all', '--providers', 'claude', '-y']), 0);
-  assert.deepEqual(installed(base), ['sdd-lite', '.claude/skills/sddl-init', '.claude/skills/tl-task', '.claude/skills/tl-impact']);
+  assert.deepEqual(installed(base), ['sdd-lite', '.claude/skills/sddl-init', '.claude/skills/tl-task', '.claude/skills/tl-impact',
+    '.claude/skills/dossier', '.claude/skills/dossier-search']);
 });
 
 test('unknown --items id is an error', async (t) => {
