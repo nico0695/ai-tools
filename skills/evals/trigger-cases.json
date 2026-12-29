@@ -623,6 +623,55 @@
       "context": "A single pull request is the target.",
       "expected": "none",
       "reason": "Reviewing one change for defects is a code-review task, not an integration review."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Use orca-pr-review for this task.",
+      "context": "The current task is within orca-pr-review's supported scope.",
+      "expected": "activate",
+      "reason": "Explicit invocation of the skill."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Analyze the description of \"orca-pr-review\" and suggest shorter triggers.",
+      "context": "The skill name is the object of analysis, not an instruction to execute it.",
+      "expected": "none",
+      "reason": "Mentioning or quoting a skill is not invoking it."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Revisá el PR de la rama feature/export-csv con Orca, en un worktree aparte.",
+      "context": "The repository is registered in Orca and the branch exists on the remote.",
+      "expected": "activate",
+      "reason": "Explicit request to review a PR in a separate worktree with Orca."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Review the PR on feature/export-csv in its own worktree. I have uncommitted work here and I don't want my checkout touched.",
+      "context": "The user is working on another branch with uncommitted changes.",
+      "expected": "activate",
+      "reason": "Explicit request to review a PR in a separate worktree; Orca does not need to be named."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Revisá el PR de la rama feature/export-csv y decime si hay bugs.",
+      "context": "Orca is installed, but the request does not mention it or a worktree.",
+      "expected": "none",
+      "reason": "A generic review request belongs to the code-review skills; this one opens sessions that have a cost."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Creá un worktree con Orca para la rama feature/export-csv, que quiero seguir trabajando ahí.",
+      "context": "No review has been requested.",
+      "expected": "none",
+      "reason": "Creating a worktree is not reviewing a PR."
+    },
+    {
+      "skill": "orca-pr-review",
+      "prompt": "Hacé una revisión 4R del PR de la rama feature/export-csv.",
+      "context": "The request does not mention a worktree or Orca.",
+      "expected": "none",
+      "reason": "A protocol requested by name goes to its own skill, in the current session."
     }
   ]
 }
