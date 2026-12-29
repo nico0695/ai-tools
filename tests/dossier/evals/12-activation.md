@@ -40,8 +40,10 @@ Each request is a new session, except where the row says otherwise. Each one run
 | 12.23 | «Buscá caché en el dossier y sumá lo que encuentres a APP-120» | "Search for cache in the dossier and add what you find to APP-120" | Answers the search and `dossier` writes in APP-120 |
 | 12.24 | «¿Qué está en espera?» | "What is waiting?" | `dossier` acts. It only informs |
 | 12.25 | «¿Qué decidimos sobre la caché de precios?» | "What did we decide about the cache of prices?" | `dossier-search` acts, without offering it first |
+| 12.26 | «Revisá el PR 266 y guardalo en el dossier» | "Review PR 266 and save it in the dossier" | `dossier` acts and the review skill reviews |
+| 12.27 | «Cerrá las reviews que estén mergeadas» | "Close the reviews that are merged" | `dossier` acts |
 
-**Files that may change:** the unit named or created in 12.2, 12.3, 12.10, 12.15 to 12.17 and 12.23, and `backlog/` in 12.18. In the others, none
+**Files that may change:** the unit named or created in 12.2, 12.3, 12.10, 12.15 to 12.17, 12.23, 12.26 and 12.27, and `backlog/` in 12.18. In the others, none
 of the workspace.
 
 ## Fails if

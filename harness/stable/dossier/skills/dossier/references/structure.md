@@ -34,14 +34,17 @@ Inside a unit:
   `fix/Login-Error` becomes `fix-login-error`.
 - If `preferences.analysis_date_prefix` is `true` in `workspace.yaml`, the name of an analysis starts with its
   creation date: `2026-12-20-APP-120-slow-catalog-load`.
-- **Do not rename on your own.** If the PR or the final version appears later, record it in the `Log` and keep the
+- **Do not rename on your own.** If the PR, the commit of an `rN-wip` or the final version appears later, record it in the `Log` and keep the
   path. You may offer to rename a provisional release. After renaming, correct the references.
 - **Numbers.** Read the existing ones and take the next.
   - Documents: list the folder again right before creating one, and never write over a file that exists.
   - Folders: create them with `mkdir` without `-p`, after the folder that contains them, such as `stages/` or
-    `handoff/`. If it fails, take another number. Look again before saving the first file: if another round took the same
-    number, yours, still empty, moves to the next. If both already have content, do not rename: say so, and tell them
-    apart by the commit.
+    `handoff/`. Run only this, with the whole paths written in it, and see its result before the next step:
+    `mkdir "<unit>/r2-01ddfe2" && ls "<unit>"`. **The folder is yours only if that command worked.** If it fails because the
+    folder exists, take another number. If it was denied, it created nothing: one that is there now is of another session,
+    even if it is empty.
+  - If that list, or another one right before saving the first file, shows that another round took the same number, yours,
+    still empty, moves to the next. If both already have content, do not rename: say so, and tell them apart by the commit.
 
 ## The README of a unit
 
@@ -97,7 +100,7 @@ the title in the heading. Inner documents need no metadata.
 |---|---|
 | `Summary` | The current state of the work, in 10 lines at most |
 | `Next step` | What is missing and **who does it**, in one line. In `done`: «Sin pendientes», or «Cerrada. Sin resolver: …» if the user closed it with something open, in the language of the unit |
-| `Rounds` | Only if there were code reviews |
+| `Rounds` | Only if there were code reviews. See `reviews.md` |
 | `Files` | The documents, one line each, and which one is current («Vigente» in Spanish) |
 | `Log` | A brief history. New entries go at the end |
 | `To resume` | Optional: reading order and what was not verified |

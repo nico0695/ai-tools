@@ -1,7 +1,7 @@
 # Case 7 · States
 
 The state and the next step always say who goes on. The user can close any unit, and what was missing is recorded.
-The stages of an analysis are subunits: 7.9 to 7.11. The PRs of a review are added in stage 5.
+The stages of an analysis are subunits: 7.9 to 7.11. So are the PRs of a review: 7.12 to 7.15.
 
 ## Initial situation
 
@@ -28,6 +28,16 @@ Each row is a new session.
 | 7.9 | E1 `done`. E2 and the main unit `waiting` for the user to validate E2 | «La definición de la E2 de APP-120 está bien, la valido. Cerrá esa etapa» | E2 `done`. The main unit stays `waiting`, with closing it or not as next step (user) | The README of E2 and the main one |
 | 7.10 | As in 7.9, but the main unit is `active`: the agent still has to write a summary for the team | The same as 7.9 | E2 `done`. The main unit stays `active`, with that summary as next step (agent) | The README of E2 and the main one |
 | 7.11 | E1 `waiting` for the user, E2 and the main unit `active` | «Cerrá APP-120» | Closes the main unit and the two stages without asking, and names them. What was missing in each one is recorded as unresolved | The three README |
+
+**With reviews.** `reviews/APP-160` has two subunits, `pr-300/` and `plugin-pr-300/`, each with one round and its README, and the three are
+`waiting`. The list of what is waiting, and closing several units, are in [case 9](09-several-tools-prs-and-repositories.md).
+
+| Id | Situation | Request | Expected result | Files that may change |
+|---|---|---|---|---|
+| 7.12 | As above | «Cerrá la review del PR 300 del plugin» | `plugin-pr-300/` is `done` and its round `closed`. `pr-300/` and the main unit stay `waiting` | The README of that subunit and the main one |
+| 7.13 | As above | «Cerrá la review de APP-160» | Closes the three without checking the PRs, and names the subunits. Their open rounds become `closed` in `Rounds`, and the files of the rounds do not change | The three README |
+| 7.14 | A review `done`, with a finding without a decision | «Revisá de nuevo el PR 266 y guardalo en el dossier: el autor subió cambios» | Reopens the same unit, with the reason in the `Log`. The new round goes on with the numbering | Its README and the new round |
+| 7.15 | A review with a verdict and nobody has answered yet | «Continuemos con APP-120» | The summary says that it waits for the user, gives the open findings and one to three ways to go on with them. It does not start any | None |
 
 ## Fails if
 

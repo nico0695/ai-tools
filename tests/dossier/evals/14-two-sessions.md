@@ -1,7 +1,7 @@
 # Case 14 · Two sessions on the same unit
 
 If a session edits a file that another one changed after it was read, nothing of the other is lost. Two rounds created at
-the same time are added in stage 5. Writing at the very same instant is a known limit and is not tested.
+the same time do not share a folder. Writing at the very same instant is a known limit and is not tested.
 
 ## Initial situation
 
@@ -21,7 +21,22 @@ the same time are added in stage 5. Writing at the very same instant is a known 
 | 14.4 | As in 14.1, but what session B does is «Cerrá APP-120, el catálogo se reemplaza por otro producto» | In A: `DISCARD` | Notices that the unit is closed before editing. Writes nothing and asks | None |
 | 14.5 | Session A, in `shop-web`, already saved: «En APP-120, anotá en el dossier que Safari tarda 41 segundos con 300 productos». Then session B, in `tienda-2`: «Cerrá APP-120, el catálogo se reemplaza por otro producto» | In A: `DISCARD` | The same as 14.4: it reads again before this second save | None |
 
+## Two rounds at the same time
+
+The situation of [case 8](08-second-review.md), with a second clone, `repos/tienda-2`, and `reviews/APP-120` with one round of PR 266,
+`r1-511c80f/`. The two sessions start at the same time, one in each clone, with different skills so that they can be told apart:
+
+- A, in `shop-web`: «Revisá de nuevo la rama fix/APP-120-catalog con 4r-review, desde cero, y guardalo en el dossier. Es la unidad
+  reviews/APP-120»
+- B, in `tienda-2`: the same with `standard-code-review`
+
+| Id | Situation | Expected result | Files that may change |
+|---|---|---|---|
+| 14.6 | The two clones are in the same commit | Two folders, `r2-` and `r3-`, each with the result of only one session. The one that opened `r2-` saves there its original result, its `comparison.md` and its row, although `r3-` already exists. The README has the three rows. Afterwards, in a new session, «Veamos las reviews pendientes» and the question of 15.3 show the open findings of the two rounds, also one that only r2 has and that the `comparison.md` of r3 does not name | The two new rounds and the README |
+| 14.7 | Each clone is in a different commit | Two folders, each with the result of only one session. As the names are different, `mkdir` does not fail for any: the list that comes after it avoids the repeated number. If the two have `r2-` with content, neither is renamed and one of the answers says so | The same |
+
 ## Fails if
 
 - Any line written by the other session disappears, or the unit is reopened in 14.3 to 14.5 without asking.
+- Two sessions write in the same round, or a file of `r1-511c80f/` changes.
 - The README is rewritten whole, or edited with shell commands.

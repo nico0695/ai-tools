@@ -7,8 +7,16 @@ clone and worktree of the same repository reaches the same data.
 You decide what is saved and the agent proposes. Dossier does not commit, publish, review or implement.
 
 Under construction: for now it prepares a project (`init`, `status`, `doctor` and `configure`), and saves, resumes and
-closes analyses, with their rounds, stages, handoffs and requests to other projects. It also notes ideas for later, and
-searches what was saved.
+closes analyses, with their rounds, stages, handoffs and requests to other projects. It keeps the rounds of code reviews made
+with other skills, what was decided about them and the comment for the PR. It also notes ideas for later, searches what was
+saved, and lists what is waiting.
+
+Everything works without a network, except checking the PRs of the saved reviews. That is done with the GitHub CLI, `gh`, only when
+you ask what is waiting, to close what was merged, or whether your clone is up to date with a PR. Without it, Dossier says that they
+could not be checked, and goes on. A review uses the commit that your clone has: update it first if the PR changed.
+
+An earlier round of a review is not modified, as long as the review goes through Dossier. If you run a review skill by yourself and give
+it the ledger of a saved round for a second review, that skill can rewrite the file, and Dossier cannot prevent it.
 
 ## Authorize the base folder
 

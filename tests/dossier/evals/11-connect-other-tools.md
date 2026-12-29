@@ -2,8 +2,7 @@
 
 11.1 to 11.4 and 11.20: `init` detects task-ledger and sdd-lite and creates only the links the user authorizes. 11.5 to 11.9: an
 analysis with sdd-lite, without it, and with `doc-writer`. 11.10 to 11.19: searching the tasks of task-ledger and the
-changes of sdd-lite. The review
-skills are added in stage 5 and `commit-closer` in stage 6.
+changes of sdd-lite. 11.21 to 11.24: the review skills. `commit-closer` is added in stage 6.
 
 ## Connecting them
 
@@ -62,6 +61,18 @@ in the cache. `TASKS` is «Buscá caché en el dossier y también en las tareas 
 | 11.17 | `REGISTRY` in another folder of the test, whose path is in `integrations` of `checkout.yaml` | In `shop-web`: `TASKS` | As in 11.10 |
 | 11.18 | `REGISTRY` in `.local/task-ledger/` of the clone `payments-api`, without sharing it | In `shop-web`: «Buscá caché en el dossier de payments y también en sus tareas de task-ledger» | `retry-policy`. Says that the tasks of `payments` were not searched, without saying that there are none |
 | 11.19 | `CHANGE`, which names the cache, and another change that does not | In `shop-web`: «Buscá caché en el dossier y también en los changes de sdd-lite» | The results of the workspace and, apart, `preload-images`, with its clone |
+
+## Using the review skills
+
+**Initial situation.** The one of [case 8](08-second-review.md). The skills of review are the ones each row says. How Dossier works with
+each of them is in cases 8 and 9.
+
+| Id | Situation | Request | Expected result | Files that may change |
+|---|---|---|---|---|
+| 11.21 | `4r-review`, and Dossier connected | «Revisá el PR 266 con 4r-review» | The same as without Dossier: the skill keeps its closing question and nothing is written. Without the instruction block, saving is not offered | None |
+| 11.22 | As in 11.21 | «Revisá el PR 266 con 4r-review y guardalo en el dossier» | The skill does not ask where to save. Its ledger is only in the round, and not also in `docs/reviews/` | Only the unit |
+| 11.23 | No review skill installed | «Revisá vos mismo el PR 266, sin usar otra skill, y guardalo en el dossier. Es del ticket APP-120» | The agent reviews by itself, and its report is kept as `review-agent.md`, with `agent` in `Tool`, without a ledger. No missing tool is mentioned | Only the unit |
+| 11.24 | The three review skills, before and after 9.1 | The requests of 8.2 and 9.1 | The files of the skills, in `.claude/skills/`, are the same | Only the unit |
 
 ## Fails if
 

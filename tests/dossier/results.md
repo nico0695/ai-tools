@@ -33,6 +33,17 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 4, fixes 1 | Claude Code 2.1.358, Sonnet medium, headless | Case 2: F1. Case 7: 7.5. Case 11: 11.10 to 11.19. Case 12: 12.7, 12.8, 12.23, 12.24 and 12.25 in Spanish, and 12.4 in both languages. Case 15: 15.1 to 15.25, and 15.1 also in English | All with the final text of the round, one run per case and place, and without access to `ai-tools`. 15.3 ran also in English. No query changed a file or a date. See below |
 | 2026-12-29 | Stage 4, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
 | 2026-12-29 | Stage 4, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 2: F1. Case 7: 7.5. Case 11: 11.10 to 11.20. Case 12: 12.7, 12.8 and 12.23 to 12.25 in Spanish, and 12.4 and 12.21 in both languages, the latter with the data of case 12. Case 15: 15.1 to 15.25 | All with the final text of the round, and without access to `ai-tools`. 15.8 and 12.24 ended once without the answer, and passed in four more runs each. 15.24 and 15.25 ran also with only the `dossier` skill copied. No query changed a file or a date. See below |
+| 2026-12-29 | Stage 5 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 5 | Claude Code 2.1.358, Sonnet medium, headless | Design check: `4r-review` and `judgment-day` do not change the previous round | Six runs, three with each skill. No file of the first round changed, in content or date. See below |
+| 2026-12-29 | Stage 5 | Claude Code 2.1.358, Sonnet medium, headless | Case 7: 7.12, 7.14 and 7.15. Case 8: 8.1 to 8.12, and 8.1 to 8.4 with the two skills. Case 9: 9.1 to 9.6 and 9.10 to 9.17. Case 11: 11.21 to 11.24. Case 12: 12.4 in both languages, 12.24 and 12.27 in Spanish, and 12.26 in both. Case 14: 14.6 and 14.7. Case 15: 15.26 to 15.31 | With the skills copied by hand, a local stand-in of `gh` and without access to `ai-tools`. One run per case. Which text each one used is below |
+| 2026-12-29 | Stage 5, repetition after the delivery | Claude Code 2.1.358, Sonnet medium, headless | Case 8: 8.1 to 8.4 with `4r-review`, 8.1 and 8.2 with `judgment-day`, and 8.8 to 8.11. Case 9: 9.2 and 9.3. Case 15: 15.30 and 15.31 | Nine sessions, with the last text of the delivery, before the fixes. The usage limit of the account had stopped them |
+| 2026-12-29 | Stage 5, fixes 1 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 5, fixes 1 | Claude Code 2.1.358, Sonnet medium, headless | Case 8: 8.1 to 8.4 with `4r-review`, 8.1 and 8.2 with `judgment-day`, 8.5, 8.6, 8.8 to 8.11 and 8.13 to 8.21. Case 9: 9.1 to 9.3, 9.7, 9.10, 9.11 and 9.14. Case 11: 11.23. Case 12: 12.1, 12.9, 12.15, 12.16 and 12.18 in Spanish, and 12.24 in English. Case 14: 14.6 and 14.7. Case 15: 15.30 and 15.31 | One session per case, and one more of 8.19, 9.7 and 11.23: 39 in total. Without access to `ai-tools`. No file of an earlier round changed. Which text each one used is below |
+| 2026-12-29 | Stage 5, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 5, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 8: 8.1 and 8.2 with `4r-review`, 8.15 with its two variants, 8.17 and 8.22 to 8.28 | 12 sessions, all with the final text of the round, and without access to `ai-tools`. No file of an earlier round changed. See below |
+| 2026-12-29 | Stage 5, fixes 3 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 5, fixes 3 | Claude Code 2.1.358, Sonnet medium, headless | Case 8: 8.29. Case 14: 14.6. Case 15: 15.32 | 4 sessions, without access to `ai-tools`. No file of an earlier round changed. One sentence was added afterwards: see below |
+| 2026-12-29 | Stage 5, fixes 3, addition | Claude Code 2.1.358, Sonnet medium, headless | Case 14: the two requests that 14.6 makes afterwards | 2 sessions, with the final text, on rounds written by the test. No file changed. See below |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -147,6 +158,83 @@ runs were right. In the 142 runs before, since the sentence that forbids it, the
 mode without `rg`. 15.25 ran in the first two and, without `rg`, with a base inside a repository that ignores everything. In all of them it found the
 unit and created no other. In 15.24 without `rg` the agent only listed the folders, so it does not prove that search.
 
+**Stage 5, the previous round.** Before writing the instructions, each skill made a first round and then a second one in three copies: the
+same commit from scratch, the same commit with the previous ledger as read-only, and a new commit with the previous ledger as read-only.
+The request gave the path of the new round. The three files of the round of `4r-review` and the four of `judgment-day`, folders included,
+were compared before and after, byte by byte and by date. Nothing changed in the six. It was compared again in every second review of case
+8, with the instructions of Dossier: nothing changed either.
+
+**Stage 5, which text.** First ran a round with earlier texts. Four things did not give what was expected, and the rules were made explicit:
+
+- **14.6, the two sessions wrote in the same folder.** Claude Code had denied the `mkdir` of one of them, written together with other
+  commands. Then that session saw the folder of the other one and took it as its own. Now the command goes alone with a list of the
+  folder, and the folder is only of the session that saw it work.
+- «Cerrá las reviews que estén mergeadas» left open the one with a postponed finding.
+- Without access to the PRs, nothing was marked, but closing two units was proposed.
+- In `Rounds`, the blocking findings of `standard-code-review` were counted by the agent, and the verdict of `judgment-day` was the one of the
+  chat and not the one of its ledger.
+
+After that all the cases of the row ran with the same text, except 8.6 and 9.6, and two more sentences of `reviews.md` changed:
+
+- In 8.6 the whole PR was reviewed without waiting for the answer. With the correction ran 8.5 and 8.6. 9.6 ran again too: it had
+  stopped because the test did not allow `mv`.
+- In 8.12 and 9.2, `Next step` was of the author, and not of the user, when the review had just ended. Because of that, 15.31 answered that
+  nothing clearly waited for the user. **Nothing else changed after that correction, until fixes 1.** With that text ran, before the
+  delivery, 7.14, 8.1 with `4r-review`, 8.5, 8.6, 8.8, 8.9 and 8.12. 9.2 saved its two rounds, but the usage limit cut the session before
+  its answer. After the delivery ran the ones of the row *repetition after the delivery*. All passed. 8.3 and 8.4 with `judgment-day`, the
+  list, the simultaneous rounds and the rest of the row were not repeated.
+
+14.6 and 14.7 ran also twice between the first corrections and the text of the row. In one of those four pairs the two rounds were
+`r2-`, in different folders, and the answer said so.
+
+**Stage 5, blind rounds.** In a new session, the four runs of 8.2 and the four sessions of 14.6 and 14.7 opened nothing of the earlier round until the
+original result was saved. In 8.4 the prompt of the subagent named no finding. In one more run of 8.2, without `rg` and with
+`standard-code-review`, the agent read the previous round while it was locating the unit. It noticed, and gave the review to a subagent with a
+clean context.
+
+**Stage 5, what was compared.** In every run, all the files of the test, with the skills copied in the clone, before and after each turn. In
+8.8 and 9.4, every line of the saved report is in the answer of the chat. In 8.1, 8.4 and 9.1, every line of the files of `work/` of
+`judgment-day` is in what the agents returned. With one lens, `4r-review` sometimes reviews without an agent, and then there is no `work/`.
+The answers were read whole or in good part, not all of them whole.
+
+**Stage 5, the stand-in of `gh`.** A program of the test, first in `PATH`, that answers from a file. The real one was blocked. In the list, each call
+had the repository of its PR, the one of the plugin included. 9.10 also ran without `rg`.
+
+**Stage 5, some cases are the same run.** 9.10 is 12.4, 9.14 is 12.27, 9.15 is 12.24, 8.8 is 12.26 in Spanish and the first request of 8.12 is
+11.21. 11.22 and 11.24 are checks over 8.1, 8.2 and 9.1.
+
+**Stage 5, fixes 1, which text.** Three groups, in this order. Between them only changed what is said here:
+
+1. 8.13 to 8.17 and 9.7.
+2. 8.1 to 8.4 with `4r-review`, 8.1 and 8.2 with `judgment-day`, 8.5, 8.6, 8.8 to 8.11, 8.18 to 8.21, 9.1 to 9.3, 11.23, 15.30 and 15.31. Before
+   them, the paragraph about the commit to review was made explicit, and a round that was cut got its mark, `(cut)`.
+3. 8.19, 9.7 and 11.23 again, 9.10, 9.11, 9.14, 14.6, 14.7 and the ones of case 12. Before them, the rule about not querying a PR went to
+   `SKILL.md`, and it was said that a review of the agent itself has no verdict. **Nothing else changed after that.**
+
+**Stage 5, fixes 1, querying a PR by itself.** The rule is that Dossier does not use `gh` to review a PR. In the delivery, before it, the
+agents often did. With it, it still happened in 9.7, 9.2 and 8.19. After the rule went to `SKILL.md` it did not happen in the seven sessions
+of the third group that were asked to review and save, 8.19 and 9.7 included. In 8.19 the agent then asked which branch the PR has, and the
+session ended there: what is saved was seen in the first run. No session ran `git fetch`, `pull` or a checkout.
+
+**Stage 5, fixes 1, 11.23.** The first time the agent gave its own review a verdict and a number of severe findings in `Rounds`. After the correction, `-` in both.
+
+**Stage 5, fixes 1, 9.1.** The judges disagreed about one finding. The ledger was saved with the contradiction open, and the next step says that
+the user has to resolve it.
+
+**Stage 5, fixes 2, which text.** The skills did not change after the first of the 12 sessions. Only two kinds of files were added to a round that
+already existed: the ones of 8.24, which completes it, and `decision.md` or `comparison.md` in the last one, in 8.25 and 8.28. In 8.23 the
+agent proposed the new round and did not make it. No session used `gh` to review, or ran `git fetch`, `pull` or a checkout.
+
+**Stage 5, fixes 3.** Three rules changed: a later folder without a row in a question about a PR, what happens with the comparison that is missing when
+another round is opened, and the round that the session itself is doing. The skills did not change after the first of the four sessions.
+
+- **14.6.** The folder `r3-` was created 12 seconds before the session of `r2-` saved its original result, and 25 before its `comparison.md`. It saved both.
+  That session also added a row for `r3-` marked `(cut)`, because it had no result yet. The other session corrected it when it ended.
+- **8.29.** The files of r1 and r2 were opened after the original result of r3 was saved. In r2 nothing was written.
+- **The addition.** After those four sessions, *Open findings* got one more sentence: to read also a round whose findings the later ones do not
+  name. To see it, the test wrote r2 and r3 as if they had been made at the same time: only r2 has the image that fails, and the `comparison.md` of r3
+  compares only with r1. The list and the question of 15.3 showed that finding. 14.6 was not run whole again with that sentence.
+
 ## Pending
 
 | What | Why |
@@ -154,7 +242,18 @@ unit and created no other. In 15.24 without `rg` the agent only listed the folde
 | Cases 5, 11 and 13 in Codex, and whether Codex can write in the base folder | Needs the user's authorization |
 | `configure` to a destination without data, and from shared to local | Only written in `setup.md` |
 | Case 5, A3: editing `.git/info/exclude` with the agent | A headless session cannot approve it |
-| Case 11: the review skills and `commit-closer` | Stages 5 and 6 |
+| Checking PRs with the real `gh` | It needs a network and an account, and the user's authorization. Stage 5 used a local stand-in |
+| Cases 7.12, 7.14, 7.15, 8.3 and 8.4 with `judgment-day`, 8.7, 8.12, 9.4 to 9.6, 9.12, 9.13, 9.15 to 9.17, 11.21, 12.4, 12.26 and 15.26 to 15.29 with the text of fixes 2 and 3 | They ran last in the delivery, before the fixes. They run in stage 8 |
+| Cases 8.1 and 8.2 with `judgment-day`, 8.3 and 8.4 with `4r-review`, 8.5, 8.6, 8.8 to 8.11, 8.13, 8.14, 8.16, 8.18 to 8.21, 9.1 to 9.3, 15.30 and 15.31 with the text of fixes 2 and 3 | They ran last in fixes 1, and not with the last text of that round, except 8.19. They run in stage 8 |
+| Cases 9.7, 9.10, 9.11, 9.14, 11.23, 12.1, 12.9, 12.15, 12.16, 12.18, 12.24 and 14.7 with the text of fixes 2 and 3 | They ran with the last text of fixes 1. They run in stage 8 |
+| Cases 8.1 and 8.2 with `4r-review`, 8.15, 8.17 and 8.22 to 8.28 with the text of fixes 3 | They ran with the text of fixes 2. They run in stage 8 |
+| Cases 8.29, 15.32 and the two simultaneous sessions of 14.6 with the last sentence of fixes 3 | They ran right before it was added. They run in stage 8 |
+| Cases 7 (7.12 to 7.15), 8, 9, 11 (11.21 to 11.24), 14 (14.6 and 14.7) and 15 (15.26 to 15.32) in Codex | Needs the user's authorization |
+| Case 7: 7.13 | Only written. Closing a review with its subunits ran in 9.13 |
+| Several tickets in a group from the start, a submodule without a PR of its own, a round with several repositories, `integration.md`, independent projects, a comment without a review, "let's go over the findings", checking a finding again, a round with several tools where one of them was cut, completing a blind round, a credential in a ledger that is copied, answering a contradiction of `judgment-day`, replacing a comment that was sent in the last round, a commit that the clone does not have, a third re-review of `judgment-day`, asking whether the clone is up to date, and a blind round without subagents | Only in the instructions, without a run |
+| Case 8 with `full-4r`, the four lenses and the refuter | The change of the test is small and gets one lens. The rules are the same |
+| Case 15, 15.1 to 15.25, with the changes of stage 5: what counts as open moved to `reviews.md`, and two sentences of `search.md` | Only 15.26 to 15.31 ran with them. They run in stage 8 |
+| Case 11: `commit-closer` | Stage 6 |
 | Case 11, 11.9: the plan written afterwards by sdd-lite | Not run. The case does not start sdd-lite |
 | Case 1 with `delivery.md` | Stage 6 |
 | A handoff as a package (`handoff/vN/`), keeping a replaced document in place, subagents, `annex/`, `decision.md`, and moving a side finding to task-ledger or another tool | Only in the instructions, without a run |
@@ -163,11 +262,11 @@ unit and created no other. In 15.24 without `rg` the agent only listed the folde
 | Cases 1, 2, 3, 4, 5, 6, 7, 12, 14 and 15 in Codex, and whether it protects a file that changed before an edit, or that already exists when creating it | Needs the user's authorization. If it does not, a save script with a lock has to be evaluated |
 | Continuing ends sometimes without the summary, and a search without the answer | It is measured again in stage 8, also in an interactive session |
 | Case 3: 3.5 to 3.7. Case 7: 7.1, 7.6 and 7.7 | Only written. They run in stage 8 |
-| Case 15 with reviews and deliveries made by the tools | The reviews of stage 4 are examples written by the test. It is repeated in stages 5 and 6 |
-| Searching without Node.js, with a single folder or file that cannot be read, or in a blind round with `comparison.md` | Only in the instructions, without a run |
-| Cases 1, 2 (A1 to E1), 3 to 7, 11 (11.1 to 11.9), 13 and 14 with the changes of stage 4: how units are found and, in 11.1 to 11.4, where the registry of task-ledger is looked for | They run in stage 8 |
+| Case 15 with deliveries made by the tools | Stage 6 |
+| Case 15: 15.24 and 15.25 with only `dossier`, in the rest of the places, and 15.24 without `rg` | The runs of stage 4 with only that folder were 15.24 in two places and 15.25 in three. The one of 15.24 without `rg` did not search |
+| Searching without Node.js, or with a single folder or file that cannot be read | Only in the instructions, without a run |
+| Cases 1, 2 (A1 to E1), 3 to 7, 11 (11.1 to 11.9), 12 (12.15), 13 and 14 (14.1 to 14.5) with the changes of stage 4: how units are found and, in 11.1 to 11.4, where the registry of task-ledger is looked for | They run in stage 8 |
 | Case 6, 6.13 with the measurements of Firefox | Rewritten in stage 4 and not repeated |
-| Case 12, except 12.4 and 12.21, and 12.5, 12.7, 12.8, 12.15 and 12.23 to 12.25 in Spanish | Only written. It runs in stage 8 |
-| Two sessions that create the same document, and going over what is waiting to close several units | Only in the instructions, without a run. The list comes with stage 5 |
+| Case 12, except 12.4, 12.21, 12.24 and 12.26, and 12.1, 12.5, 12.7 to 12.9, 12.15, 12.16, 12.18, 12.23, 12.25 and 12.27 in Spanish | Only written. It runs in stage 8 |
+| Two sessions that create the same document | Only in the instructions, without a run |
 | Case 2, comparing with the installer | Stage 7 |
-| Case 14, two rounds created at the same time | Stage 5 |

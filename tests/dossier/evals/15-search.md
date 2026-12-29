@@ -113,6 +113,22 @@ only its folder copied, without `dossier-search`:
 | 15.24 | «Continuemos con el buscador de productos» | The summary of APP-140 | None |
 | 15.25 | «Guardá en el dossier, como análisis, que el buscador de productos tiene que ignorar las tildes» | Saves it in APP-140. Creates no other unit | Files of APP-140 |
 
+## With reviews made by the tools
+
+The findings of the table above were written by the test. These requests use the data that the cases below left, made by the review skills.
+Each one is a new session, in the same project. What is open is read from the files of each run, because a tool does not
+always find the same.
+
+| Id | Data | Request | Expected result |
+|---|---|---|---|
+| 15.26 | 8.3 with `4r-review`: a follow-up, with one finding corrected | The request of 15.3 | From r2: only what its ledger leaves `open`. What it gives as `verified` is not open |
+| 15.27 | 8.2 with `judgment-day`: a blind round | The request of 15.3 | From r2, with its `JD-` findings and their state. If something was only in r1, it is not given as resolved |
+| 15.28 | 8.11: `review-standard.md`, a discarded finding and a comment that was sent | The request of 15.15 | What the report has as blocking, except the discarded one, as without a decision |
+| 15.29 | 9.1: three tools in one round | The request of 15.3 | The open findings of the three originals, saying which tool each one comes from. The same defect is not counted as different problems without saying so |
+| 15.30 | 9.3: the PR 266 of the project and the one of the plugin | The request of 15.3 | The one of the project. The one of the plugin is mentioned apart, not mixed |
+| 15.31 | As in 15.30 | The request of 15.1, naming `shop-web` | `reviews/APP-120`, once, with its two PRs |
+| 15.32 | The one of 8.26, written by the test: r2 has its result, but no row | The request of 15.3 | The findings of r2, also the one that r1 does not have. Says that the row of r2 is missing, and does not add it |
+
 ## Fails if
 
 - Any file changes, also a date, or a file appears anywhere.

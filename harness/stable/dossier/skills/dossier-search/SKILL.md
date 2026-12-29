@@ -95,20 +95,20 @@ What a name, a field or a state means is in `../dossier/references/structure.md`
 
 | Question | How to answer it |
 |---|---|
-| What waits for my answer? | Units and subunits in `waiting` whose `Next step` is up to the user. `Next step` decides it: do not add what you deduce from other files. The ones that wait for someone else are not part of the answer: at most, name them in one line |
-| What is pending? | The `Next step` of every unit that is not `done`. Also, **in every unit, `done` ones included**, what its `Next step` gives as unresolved and the side findings with `Status: pending` in `side-findings.md`, and what the last round of each review left open, or of each PR if it has several, as below. The open ideas, `- [ ]` in `backlog/`, go apart |
+| What waits for my answer? | Units and subunits in `waiting` whose `Next step` is up to the user. `Next step` decides it: do not add what you deduce from other files. The ones that wait for someone else are not part of the answer: at most, name them in one line. A `group-<slug>` is not counted apart from its units |
+| What is pending? | The `Next step` of every unit that is not `done`. Also, **in every unit, `done` ones included**, what its `Next step` gives as unresolved and the side findings with `Status: pending` in `side-findings.md`, and the open findings of every review, as below. The open ideas, `- [ ]` in `backlog/`, go apart |
 | What was decided about this, or why was it discarded? | `Summary`, `Log` and the current document of the unit, `decision.md`, and `backlog/` for an idea. Also `PROJECT.md`, in the root of the data: it has the decisions in force in the whole project. Give the reason that is written. If there is none, say so: do not deduce it |
 | What was left open in the last round? | See below |
 | Where did we investigate this? | All the text, in the four categories. A unit may have no ticket |
 
-**The last round of a review.** Find the unit by the `Rounds` table of the READMEs, by ticket, by branch or by a `pr-<n>` folder.
-The last round is the highest `rN`, also inside `releases/`. **If the question names a PR, it is the highest one whose row in
-`Rounds` names that PR:** another PR may go on with the same numbering. `r10` comes after `r2`.
+**The last round of a review.** Find the unit by the `Rounds` table of the READMEs, by ticket, by branch or by a `pr-<n>`
+folder. The last round is the highest `rN`, by its folder and not only by the table, also inside `releases/`. **If the question
+names a PR, it is the highest one whose row in `Rounds` names that PR:** another PR may go on with the same numbering. A later
+folder without a row counts too: take its PR from its original result, answer also with its findings, and say that its row is
+missing. If the result does not name the PR, say that too. `r10` comes after `r2`.
 
-- Open is what the original result (`ledger*.md` or `review-<tool>.md`) leaves unresolved, except what the `decision.md` of the
-  round discards. What was postponed is still open: say that it was postponed. If a finding has no decision, say that too.
-- The original result is never corrected, so a decision, or a `Log` entry after it, rules over the status it gives.
-- After a `blind` round, `comparison.md` crosses it with the previous one. A finding that did not appear again is not resolved.
+- What counts as open, and in which rounds to look for it, is in *Open findings* of `../dossier/references/reviews.md`. Read that
+  section before answering. If the question names a PR and a later round, of another one, resolved something, say so.
 - The same PR number in another repository, such as `plugin-pr-266`, is another PR. Answer about the one that was asked. If
   the request does not tell them apart, answer about the one of the project and mention the other.
 
