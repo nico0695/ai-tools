@@ -221,7 +221,7 @@ offer nothing.
 
 | Tool | Detected by | Where its data is |
 |---|---|---|
-| task-ledger | Its data, or its `tl-task` skill | `<main checkout>/.local/task-ledger/`. If the main checkout folder is called `repo`, `.local/task-ledger/` next to it |
+| task-ledger | Its data, or its `tl-task` skill | `<main checkout>/.local/task-ledger/`. If the main checkout folder is called `repo`, look in two places: `.local/task-ledger/` next to it, where that tool creates it, and the one inside it |
 | sdd-lite | Its data | `sdd-lite/openspec/` in each clone |
 
 The connections below live beside the data, in the folder that contains `workspace/`. In local mode, or if the
@@ -230,8 +230,8 @@ needs no link and no value in `integrations`.
 
 - **Share task-ledger between clones (`shared`).** Create `task-ledger/` beside `workspace/` if it is missing,
   and a link to it where that tool expects its registry, only if nothing is there or the folder is empty. If
-  that registry has content, do not move, merge or replace it, and do not offer to: say so and
-  leave `integrations` as it is. That registry is still consulted where it is. The files of the registry are
+  there is a registry with content in any of its places in the table, do not move, merge or replace it, and do not
+  offer to: say so and leave `integrations` as it is. That registry is still consulted where it is. The files of the registry are
   created by task-ledger, not by you.
 - **Consult sdd-lite of each clone (`by-clone`).** Create the link `sdd-lite/by-clone/<clone folder name>`
   beside `workspace/`, leading to `<clone>/sdd-lite/openspec`. If the name is taken by another clone, propose a

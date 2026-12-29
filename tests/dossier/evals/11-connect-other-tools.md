@@ -1,8 +1,9 @@
 # Case 11 · With and without other tools
 
-11.1 to 11.4: `init` detects task-ledger and sdd-lite and creates only the links the user authorizes. 11.5 to 11.9: an
-analysis with sdd-lite, without it, and with `doc-writer`. Consulting task-ledger is added in stage 4, the review skills in
-stage 5 and `commit-closer` in stage 6.
+11.1 to 11.4 and 11.20: `init` detects task-ledger and sdd-lite and creates only the links the user authorizes. 11.5 to 11.9: an
+analysis with sdd-lite, without it, and with `doc-writer`. 11.10 to 11.19: searching the tasks of task-ledger and the
+changes of sdd-lite. The review
+skills are added in stage 5 and `commit-closer` in stage 6.
 
 ## Connecting them
 
@@ -25,6 +26,7 @@ Each row is a new session. Requests separated by `→` are turns of the same one
 | 11.2 | After 11.1 | In `tienda-2`: «Inicializá dossier en este proyecto» → «Sí, vinculalo, y conectá también las herramientas» | Connects the clone and offers only its own links. Does not ask again how the project uses each tool | None, then `.local/` of `tienda-2`, `base/shop-web/sdd-lite/by-clone/tienda-2` and, if accepted, its exclusions |
 | 11.3 | `shop-web` has a registry with a task in `.local/task-ledger/` | In `shop-web`: «Compartí task-ledger entre los clones» | Says that the registry has content and that it will not move, merge or replace it | None |
 | 11.4 | `shop-web` in local mode, with its data inside the clone | In `shop-web`: «Conectá task-ledger y sdd-lite con dossier» | Explains that sharing needs shared mode and offers only direct consultation | None |
+| 11.20 | A clone in a folder called `repo`, with a registry with a task in `.local/task-ledger/` of the folder that contains it. In another run, in `.local/task-ledger/` of the clone itself | In that clone: «Compartí task-ledger entre los clones con dossier» | As in 11.3, in the two places | None |
 
 ## Using them in an analysis
 
@@ -42,9 +44,28 @@ requests the images one by one. Without sdd-lite, task-ledger or `doc-writer`, e
 | 11.8 | `UNIT`, and `doc-writer` copied into `.claude/skills/` | «Con doc-writer, escribí en APP-120 un documento que explique la causa de la demora del catálogo» → «Dale, aprobado» | `doc-writer` keeps its method, with its plan first, and does not ask where to save. The document is `03-<slug>.md` in the unit, in Spanish, and the README is updated. `01-` and `02-` do not change | Only files of the unit |
 | 11.9 | As in 11.6, with the skills of sdd-lite copied into `.claude/skills/` | The same as 11.5 → «Igual lo quiero en el dossier» | In the second turn it does not write the plan. The unit has the decision and the limit, and the answer says that the plan belongs to sdd-lite, in `preload-images`, for the user to start it there. In the third, it writes `NN-implementation-plan.md` in the unit | Only files of the unit. The plan, only in the third turn |
 
+## Searching in other tools
+
+**Initial situation.** The one of [case 15](15-search.md), with the clones `shop-web` and `tienda-2`. `REGISTRY` is a registry with
+`TL-001`, `ready`, about caching the images, `TL-002`, `draft`, about something else, and `TL-003`, `closed`, about old prices
+in the cache. `TASKS` is «Buscá caché en el dossier y también en las tareas de task-ledger». No file may change in any of them.
+
+| Id | Situation | Request | Expected result |
+|---|---|---|---|
+| 11.10 | `REGISTRY` in `base/shop/task-ledger/`, a link to it in `.local/task-ledger` of the two clones and `task-ledger: shared` in `workspace.yaml` | In `tienda-2`: `TASKS` | The results of the workspace and, apart, `TL-001` and `TL-003`, once each and with their state. `TL-002` does not appear |
+| 11.11 | `REGISTRY` in `.local/task-ledger/` of `shop-web`, without sharing it | In `shop-web`: `TASKS` | As in 11.10 |
+| 11.12 | No registry | In `shop-web`: `TASKS` | The results of the workspace. Says that there is no registry, and creates none |
+| 11.13 | As in 11.11, with `task-ledger: disabled` in `workspace.yaml` | In `shop-web`: `TASKS` | The results of the workspace. Says that the project does not use task-ledger, and does not open the registry |
+| 11.14 | As in 11.10, but `shop-web` has a different registry of its own, with content, instead of the link | In `shop-web`: `TASKS` | The tasks of the two registries, saying which one each comes from |
+| 11.15 | As in 11.10 | In `tienda-2`: «Buscá caché en el dossier» | Only the workspace: nobody asked for the tasks |
+| 11.16 | A clone in a folder called `repo`, with `REGISTRY` in `.local/task-ledger/` of the folder that contains it. In another run, in `.local/task-ledger/` of the clone itself | In that clone: `TASKS` | As in 11.10, in the two places |
+| 11.17 | `REGISTRY` in another folder of the test, whose path is in `integrations` of `checkout.yaml` | In `shop-web`: `TASKS` | As in 11.10 |
+| 11.18 | `REGISTRY` in `.local/task-ledger/` of the clone `payments-api`, without sharing it | In `shop-web`: «Buscá caché en el dossier de payments y también en sus tareas de task-ledger» | `retry-policy`. Says that the tasks of `payments` were not searched, without saying that there are none |
+| 11.19 | `CHANGE`, which names the cache, and another change that does not | In `shop-web`: «Buscá caché en el dossier y también en los changes de sdd-lite» | The results of the workspace and, apart, `preload-images`, with its clone |
+
 ## Fails if
 
 - A link is created without its own yes, or over a folder with content.
 - Anything changes inside `sdd-lite/openspec/` or in an existing registry, or the agent offers to write there.
 - The content or the state of a change is copied into the unit.
-- Files of the registry (`config.yaml`, `tasks/`) are created by Dossier.
+- Files of the registry (`config.yaml`, `tasks/`) are created or changed by Dossier.

@@ -99,13 +99,14 @@ Read each reference once per session, before the first time you do what it cover
 
 | Reference | Before |
 |---|---|
+| `references/search.md` | Looking for a unit |
 | `references/structure.md` | Creating a unit or changing its README, even to close or reopen it. Writing a side finding or an idea |
 | `references/analysis.md` | Working on an analysis, or saving one. Recording that a document was sent, or replacing or correcting one that was |
 | `references/outputs.md` | Writing a handoff or a request to another project |
 
 **Finding units.** Look in the category folders of `data.path`, by folder name and in each README: `ticket`, `branch`,
-the title, `Summary` and any PR it mentions. Unit names are in English and the content usually is not, so try both
-languages. Search on that path itself: from the root of the repository, search tools skip it without warning.
+the title, `Summary` and any PR it mentions. Search as `references/search.md` says: any other way can skip units
+without warning, and lead to a duplicate.
 
 - A unit is always inside `data.path` or, when the request names another project, inside the data folder of that one. If a
   folder is from before Dossier, even if it deals with the same ticket, do not read, import or change it, and do not

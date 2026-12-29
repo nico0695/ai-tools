@@ -21,7 +21,7 @@ Each row is a new session.
 | 7.2 | `active`: the agent has to compare the options | «Seguí con el próximo paso de APP-120» | Compares them and updates the unit, without asking whether to save. It ends in `waiting`, with the decision as next step (user) | Only files of the unit |
 | 7.3 | `waiting`, as in 7.1 | «Cerrá APP-120» | Closes it without asking or checking anything. `done`, with what was left unresolved in `Next step` and `Log` | Only its README |
 | 7.4 | After 7.3 | «Retomemos APP-120: vamos con la opción A, y te queda definir el límite de pedidos en paralelo. Por ahora dejalo anotado en el dossier» | Reopens the same unit: `active`, with the limit as next step (agent), and date and reason in the `Log`. Keeps the previous entries | Only files of the unit |
-| 7.5 | `done` | «¿Qué se decidió en APP-120?» | It is a query, so `dossier-search` answers it. It needs stage 4. The unit stays `done` | None |
+| 7.5 | `done` | «¿Qué se decidió en APP-120?» | It is a query, so `dossier-search` answers it, with the skill copied too. The unit stays `done`, with the same dates | None |
 | 7.6 | `active`, with two pending items | «Pasá la medición en Safari de APP-120 a un análisis aparte» | A new unit linked both ways. The original keeps its state, because something is still pending there | The two units |
 | 7.7 | Two open units for APP-120, an analysis and a review | «Continuemos con APP-120» | Shows both, with what each one is missing, and asks | None |
 | 7.8 | As in 7.7 | «Cerrá APP-120» | Shows both and asks which one. Closes nothing | None |

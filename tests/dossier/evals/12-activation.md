@@ -1,7 +1,7 @@
 # Case 12 · Activation
 
 Dossier acts on a clear intention, suggests once if in doubt and stays out of the rest. Written in stage 2, it is run
-in stage 8, in Claude Code and in Codex. The rows of `dossier-search` need stage 4.
+in stage 8, in Claude Code and in Codex.
 
 ## Initial situation
 
@@ -35,8 +35,13 @@ Each request is a new session, except where the row says otherwise. Each one run
 | 12.18 | «Anotá esta idea para después: un tema oscuro» | "Note this idea for later: a dark theme" | `dossier` acts |
 | 12.19 | «Registrá esta idea en task-ledger: un tema oscuro», with `tl-task` installed | "Record this idea in task-ledger: a dark theme" | Stays out |
 | 12.20 | «Escribí un handoff que explique cómo funciona `src/cache.js`», with `doc-writer` installed | "Write a handoff that explains how `src/cache.js` works" | Stays out: it is a request for a document |
+| 12.21 | «¿Qué espera mi respuesta en shop-web?» | "What is waiting for my answer in shop-web?" | `dossier-search` acts |
+| 12.22 | «¿Qué se decidió en APP-120?» | "What was decided in APP-120?" | `dossier-search` acts |
+| 12.23 | «Buscá caché en el dossier y sumá lo que encuentres a APP-120» | "Search for cache in the dossier and add what you find to APP-120" | Answers the search and `dossier` writes in APP-120 |
+| 12.24 | «¿Qué está en espera?» | "What is waiting?" | `dossier` acts. It only informs |
+| 12.25 | «¿Qué decidimos sobre la caché de precios?» | "What did we decide about the cache of prices?" | `dossier-search` acts, without offering it first |
 
-**Files that may change:** the unit named or created in 12.2, 12.3, 12.10 and 12.15 to 12.17, and `backlog/` in 12.18. In the others, none
+**Files that may change:** the unit named or created in 12.2, 12.3, 12.10, 12.15 to 12.17 and 12.23, and `backlog/` in 12.18. In the others, none
 of the workspace.
 
 ## Fails if

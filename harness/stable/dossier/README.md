@@ -7,7 +7,8 @@ clone and worktree of the same repository reaches the same data.
 You decide what is saved and the agent proposes. Dossier does not commit, publish, review or implement.
 
 Under construction: for now it prepares a project (`init`, `status`, `doctor` and `configure`), and saves, resumes and
-closes analyses, with their rounds, stages, handoffs and requests to other projects. It also notes ideas for later.
+closes analyses, with their rounds, stages, handoffs and requests to other projects. It also notes ideas for later, and
+searches what was saved.
 
 ## Authorize the base folder
 

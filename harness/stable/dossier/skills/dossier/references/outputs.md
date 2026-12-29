@@ -14,9 +14,9 @@ They go in the root of the unit, or of the stage they are about. If the work has
     change and is still current, whether it was delivered or not. Nothing is recorded as replaced.
   - **The same recipient:** correct the draft in place. If it was delivered, replace it as `analysis.md` says.
   - **It is not clear who one of them is for:** ask once, before writing.
-- **If a package or a version of a handoff is requested,** it goes in `handoff/vN/`, with its README. Once delivered it
-  is not modified, archived or replaced: a change is another version. Duplicate in it only what it needs to be understood by
-  itself.
+- **If the user asks for the handoff as a package, or to keep it in numbered versions,** it goes in `handoff/vN/`, with its
+  README. Once delivered it is not modified, archived or replaced: a change is another version. Duplicate in it only what it
+  needs to be understood by itself. "A new version" of a `handoff.md` that exists is not this: it follows the rule above.
 - **If the user names a team or a product and not a repository,** ask once which one it is, with a proposal.
 - **A `REQ` stays in the unit that originates it.** Opening a unit in the other project takes an explicit request.
 
@@ -39,6 +39,6 @@ nothing else.
 
 ## Record it
 
-Add it to `Files`, as a draft, and to `Log`. The state and `Next step` change only if this document was what was
-missing. How to record that it was delivered, and how to replace it afterwards, is in `analysis.md`,
+Add it to `Files`, as a draft and with its recipient, and to `Log`. The state and `Next step` change only if this document
+was what was missing. How to record that it was delivered, and how to replace it afterwards, is in `analysis.md`,
 *Replace a document*.

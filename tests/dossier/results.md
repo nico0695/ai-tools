@@ -24,7 +24,15 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 3, fixes 1 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
 | 2026-12-29 | Stage 3, fixes 1 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1 to 1.7. Case 6: 6.1 to 6.4 and 6.6 to 6.12. Case 11: 11.5 to 11.9 | Runs in total, with the two texts of the round: 1.5 and 1.6, four. 6.2 and 11.9, three. 1.1 to 1.4, two. The others, one. Without access to `ai-tools`. Which text each one used is below |
 | 2026-12-29 | Stage 3, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
-| 2026-12-29 | Stage 3, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1 to 1.6, 1.8 and 1.9. Case 6: 6.3, 6.4, 6.6 and 6.11 to 6.14. Case 11: 11.5 and 11.9 | One run per case, except 6.6, four. Without access to `ai-tools`. The cases that the changes of the round reach, and the new ones. Which text each one used is below |
+| 2026-12-29 | Stage 3, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1 to 1.6, 1.8 and 1.9. Case 6: 6.3, 6.4, 6.6 and 6.11 to 6.14. Case 11: 11.5 and 11.9 | One run per case, except 6.6, four. Without access to `ai-tools`. A selection of the cases that the changes of the round reach, and the new ones. 11.6, 6.7 and 6.8, which they also reach, ran last in fixes 1 and were not repeated. Which text each one used is below |
+| 2026-12-29 | Stage 4 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 4 | `rg`, `grep` and `find`, without an agent | Design check: searching on the real path | Plain `rg` skips files. `rg -uu` and `grep -r` skip only binary ones. Measured below |
+| 2026-12-29 | Stage 4 | Claude Code 2.1.358, Sonnet medium, headless | Design check: preventing `dossier-search` from writing | It cannot be prevented completely. It stays as a rule of the skill. See below |
+| 2026-12-29 | Stage 4 | Claude Code 2.1.358, Sonnet medium, headless | Case 2: F1. Case 7: 7.5. Case 11: 11.10 to 11.17. Case 12: 12.5, 12.7, 12.8 and 12.23, in Spanish, and 12.21 in both languages. Case 15: 15.1 to 15.14 | With the two skills copied by hand and without access to `ai-tools`. One run per case, except 15.3, 15.6 and 15.7 without `rg`, two, and 15.11 in the path with spaces, five. 15.3 ran also in English. No query changed a file or a date. The last text ran only in 11.16, 11.17, 15.14, the second of 15.3 and the second of 15.7 without `rg`: a sentence about binary files changed before them |
+| 2026-12-29 | Stage 4, fixes 1 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 4, fixes 1 | Claude Code 2.1.358, Sonnet medium, headless | Case 2: F1. Case 7: 7.5. Case 11: 11.10 to 11.19. Case 12: 12.7, 12.8, 12.23, 12.24 and 12.25 in Spanish, and 12.4 in both languages. Case 15: 15.1 to 15.25, and 15.1 also in English | All with the final text of the round, one run per case and place, and without access to `ai-tools`. 15.3 ran also in English. No query changed a file or a date. See below |
+| 2026-12-29 | Stage 4, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 4, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 2: F1. Case 7: 7.5. Case 11: 11.10 to 11.20. Case 12: 12.7, 12.8 and 12.23 to 12.25 in Spanish, and 12.4 and 12.21 in both languages, the latter with the data of case 12. Case 15: 15.1 to 15.25 | All with the final text of the round, and without access to `ai-tools`. 15.8 and 12.24 ended once without the answer, and passed in four more runs each. 15.24 and 15.25 ran also with only the `dossier` skill copied. No query changed a file or a date. See below |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -85,6 +93,60 @@ with what they ask now, which is not what they asked in fixes 1: another recipie
 added to that entry something new about it, and did not repeat it. How many runs of the first delivery recorded it was not
 counted, so that row does not prove it.
 
+**Stage 4, searching on the real path.** The same data, with 12 text files and a binary one that have the term, in five places.
+Files found:
+
+| Where the data is | `rg` | `rg -uu` | `grep -r` of Claude Code | `grep -r` of macOS |
+|---|---:|---:|---:|---:|
+| Outside any repository, in a path with spaces and accents | 12 | 12 | 12 | 13 |
+| Local mode, in a clone whose `.gitignore` covers `*.log`, `work/`, `old/` and `build*` | 6 | 12 | 12 | 13 |
+| Base inside a repository that ignores everything | 0 | 12 | 12 | 13 |
+| `.ignore` above the data, with `work/` and `*.log` | 8 | 12 | 12 | 13 |
+| Through a link to the data | 12 | 12 | 12 | 0 |
+
+The thirteenth is the binary one. That is why the skill asks for `-uu` and for the real path. With an agent, 15.11 and 15.12 gave the
+same results in five places: those of case 15, without the link, because `status` already gives the real path.
+
+**Stage 4, preventing writes.** `disallowed-tools` in the frontmatter of a skill denies `Edit` and `Write` until the next request of the
+user, but not writing with a shell command. With that field the skill also needs permission to load, and a headless session
+without it does not load it. It was not used. In the cases, every file of the data, the clones and the configuration was compared
+before and after each turn, with its content and its date, in a session that did allow editing them.
+
+**Stage 4, without `rg`.** Claude Code has no `rg` in `PATH`: its shell defines a function. The sessions of 15.10 removed it, together with
+those of `grep` and `find`, and in all of them `rg` answered "command not found".
+
+**Stage 4, which text.** With earlier texts there were 45 runs. Three of them did not give what was expected. One of 15.6 searched
+also in the reviews and the backlog, and ended with a line that announced the answer without giving it, as in stage 2. One of 15.1
+added a finding whose next step was not of the user. One of 15.11 also ended with the announcement. The three rules were made
+explicit. After that there were 50 more runs, counting the one outside the cases, and all of them gave the whole answer. Some count for
+two cases: 7.5 is the first request of 15.2, 12.5 is 15.6 and 12.21 is 15.1. Before the last five only the wrapping of two paragraphs and the sentence about
+binary files changed. That does not show that the last one is solved.
+
+**Stage 4, a check outside the cases.** With a handoff delivered to frontend, «Armá una versión nueva del traspaso de APP-120 para frontend: ahora
+el límite es 4» ran once: it asked where the original stays, did not propose `handoff/vN/` and changed nothing.
+
+**Stage 4, fixes 1, which text.** First ran 20 cases. In 15.21 the agent said that `config.yaml` was not valid, but took the path of
+`payments` from that same file. The rule was made explicit, and nothing else changed after that. With the final text there were 72 runs:
+the ones of the row and the three of the next paragraph. All passed and gave the whole answer. 12.5 is 15.6, 12.25 is 15.16
+and 7.5 is the first request of 15.2. 12.21 did not run: 15.1 asks for `shop`, and since this round 12.21 asks for `shop-web`. In 15.23 without `rg` an output was cut, and the agent repeated the command by state. The files, the dates and the commands were
+compared in every run. The answers were checked by looking for the known data, and a part of them was read whole.
+
+**Stage 4, fixes 1, how `dossier` finds units.** It now uses the commands of `dossier-search`, and read them in every run. Apart from 15.24 and
+15.25, three requests ran once with the data of case 15, and passed: «Continuemos con APP-120» without units, the same with an analysis `done` and
+a review `waiting`, and «Cerrá APP-133».
+
+**Stage 4, fixes 2, which text.** The way of searching moved to `references/search.md` of `dossier`, which both skills read. The 92 runs
+of the round are after the last change of the skills. One run per case and place, except 15.8 and 12.24, five. 15.1 and 15.3 ran also
+in English. The three requests outside the cases of fixes 1 were repeated, and passed. 11.20 ran first twice with a request that did
+not name Dossier: in one of them the skill was not loaded, and nothing was changed either.
+
+**Stage 4, fixes 2, without the answer.** In 2 of the 92 runs, one of each skill, the turn ended with a line that announced the answer. The searches of those
+runs were right. In the 142 runs before, since the sentence that forbids it, there had been none. It is not solved.
+
+**Stage 4, fixes 2, only `dossier`.** Without the folder of `dossier-search`, 15.24 ran outside any repository, in local mode, and in local
+mode without `rg`. 15.25 ran in the first two and, without `rg`, with a base inside a repository that ignores everything. In all of them it found the
+unit and created no other. In 15.24 without `rg` the agent only listed the folders, so it does not prove that search.
+
 ## Pending
 
 | What | Why |
@@ -92,17 +154,20 @@ counted, so that row does not prove it.
 | Cases 5, 11 and 13 in Codex, and whether Codex can write in the base folder | Needs the user's authorization |
 | `configure` to a destination without data, and from shared to local | Only written in `setup.md` |
 | Case 5, A3: editing `.git/info/exclude` with the agent | A headless session cannot approve it |
-| Case 11: consulting task-ledger, the review skills and `commit-closer` | Stages 4, 5 and 6 |
-| Case 11, 11.9: the plan written afterwards by sdd-lite | Not run. The case ends when the agent sends the user there |
+| Case 11: the review skills and `commit-closer` | Stages 5 and 6 |
+| Case 11, 11.9: the plan written afterwards by sdd-lite | Not run. The case does not start sdd-lite |
 | Case 1 with `delivery.md` | Stage 6 |
 | A handoff as a package (`handoff/vN/`), keeping a replaced document in place, subagents, `annex/`, `decision.md`, and moving a side finding to task-ledger or another tool | Only in the instructions, without a run |
 | A handoff for someone who works in the workspace, replacing a delivered handoff, `doc-writer` asked to rewrite a document that exists or was delivered, a delivered document that links to an archived one, deleting leftover files, sdd-lite from a worktree or with `disabled`, a side finding inside a stage, a handoff or a request without an open unit, correcting the draft of a handoff for the same recipient | Only in the instructions, without a run |
 | A formal analysis that nobody asked to save | Written as 3.5 and 3.6. They run in stage 8 |
-| Cases 1, 2, 3, 4, 5, 6, 7, 12 and 14 in Codex, and whether it protects a file that changed before an edit, or that already exists when creating it | Needs the user's authorization. If it does not, a save script with a lock has to be evaluated |
-| Continuing ends sometimes without the summary | It is measured again in stage 8, also in an interactive session |
+| Cases 1, 2, 3, 4, 5, 6, 7, 12, 14 and 15 in Codex, and whether it protects a file that changed before an edit, or that already exists when creating it | Needs the user's authorization. If it does not, a save script with a lock has to be evaluated |
+| Continuing ends sometimes without the summary, and a search without the answer | It is measured again in stage 8, also in an interactive session |
 | Case 3: 3.5 to 3.7. Case 7: 7.1, 7.6 and 7.7 | Only written. They run in stage 8 |
-| Case 7: 7.5 | Needs `dossier-search`, from stage 4 |
-| Case 12, except 12.15 in Spanish | Only written. It runs in stage 8 |
-| Two sessions that create the same document, and "what is waiting?" | Only in the instructions, without a run. The list comes with stage 5 |
-| Case 2, searching, and comparing with the installer | Stages 4 and 7 |
+| Case 15 with reviews and deliveries made by the tools | The reviews of stage 4 are examples written by the test. It is repeated in stages 5 and 6 |
+| Searching without Node.js, with a single folder or file that cannot be read, or in a blind round with `comparison.md` | Only in the instructions, without a run |
+| Cases 1, 2 (A1 to E1), 3 to 7, 11 (11.1 to 11.9), 13 and 14 with the changes of stage 4: how units are found and, in 11.1 to 11.4, where the registry of task-ledger is looked for | They run in stage 8 |
+| Case 6, 6.13 with the measurements of Firefox | Rewritten in stage 4 and not repeated |
+| Case 12, except 12.4 and 12.21, and 12.5, 12.7, 12.8, 12.15 and 12.23 to 12.25 in Spanish | Only written. It runs in stage 8 |
+| Two sessions that create the same document, and going over what is waiting to close several units | Only in the instructions, without a run. The list comes with stage 5 |
+| Case 2, comparing with the installer | Stage 7 |
 | Case 14, two rounds created at the same time | Stage 5 |
