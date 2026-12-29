@@ -3,11 +3,12 @@ name: dossier
 description: |
   Keep a project's analyses, code reviews, releases and pending ideas in a private workspace outside the
   repository, shared by every clone. Use when the user asks to save work there, leave it ready for another
-  session, continue or close a saved unit, see what is waiting, or set up, check, repair or reconfigure the
-  workspace. Triggers include "dossier init", "dossier status", "dossier doctor", "save it in the dossier",
-  "leave it ready to resume", "let's continue with APP-120", "close APP-131", "guardalo en el dossier",
-  "dejalo listo para retomar", "continuemos con APP-120", "cerrá APP-131", "veamos las reviews pendientes",
-  "inicializá dossier".
+  session, continue or close a saved unit, prepare its handoff or a request to another project, note an idea for
+  later, see what is waiting, or set up, check, repair or reconfigure the workspace. Triggers include
+  "dossier init", "dossier status", "dossier doctor", "save it in the dossier", "leave it ready to resume",
+  "let's continue with APP-120", "write the handoff of APP-120", "close APP-131", "guardalo en el dossier",
+  "dejalo listo para retomar", "continuemos con APP-120", "armá el traspaso de APP-120",
+  "anotá esta idea para después", "cerrá APP-131", "veamos las reviews pendientes", "inicializá dossier".
   Do not trigger to write a document called a dossier, to run a review, to search code, or for task-ledger
   tasks and sdd-lite changes. Searching saved work belongs to dossier-search.
 ---
@@ -36,6 +37,10 @@ read it there before working, if it exists: it has the project context.
 | `blocked` | Do not write. Explain the blocking problem and offer `doctor`. Reading is fine only if `data.readable` is true and the identity is not in question |
 | `not-initialized` | Offer `init`. Do not create loose folders. Once the clone is connected, do what the user had asked for, without asking again |
 
+**The unit goes before the code.** If the user asks to save work that is still to be done, such as an analysis, do not
+read or search the code of the project until the README of its unit exists, not even to prepare a plan or in the same
+step as this script. The request is enough to write it. See [Open a unit](#open-a-unit).
+
 If Node.js is missing, say so and offer to read from a path the user gives. Do not write, because the
 destination cannot be verified.
 
@@ -49,6 +54,7 @@ the tool it belongs to.
 |---|---|
 | Continue, save, close or list saved work, also "what is waiting?", or leave it ready for another session | Act |
 | "Save it", right after a review or an analysis | Act |
+| Hand off the work of a unit, ask another project for a change that comes from it, or note an idea for later | Act |
 | Search what was saved, or only ask about a unit, without working on it | `dossier-search` |
 | "Did we look into this before?", with no clear source | Offer once to search the workspace |
 | Review a PR | Stay out of the review. Its result can be offered for saving when it ends |
@@ -93,17 +99,19 @@ Read each reference once per session, before the first time you do what it cover
 
 | Reference | Before |
 |---|---|
-| `references/structure.md` | Creating a unit or changing its README, even to close or reopen it |
-| `references/analysis.md` | Working on an analysis, or saving one |
+| `references/structure.md` | Creating a unit or changing its README, even to close or reopen it. Writing a side finding or an idea |
+| `references/analysis.md` | Working on an analysis, or saving one. Recording that a document was sent, or replacing or correcting one that was |
+| `references/outputs.md` | Writing a handoff or a request to another project |
 
 **Finding units.** Look in the category folders of `data.path`, by folder name and in each README: `ticket`, `branch`,
 the title, `Summary` and any PR it mentions. Unit names are in English and the content usually is not, so try both
 languages. Search on that path itself: from the root of the repository, search tools skip it without warning.
 
-- A folder outside `data.path` is not a unit. If it is from before Dossier, even if it deals with the same ticket, do not
-  read, import or change it, and do not present it as saved work.
-- If a unit folder has no README, another session was cut or is creating it. Whatever the request, show what it has and
-  ask before going on.
+- A unit is always inside `data.path` or, when the request names another project, inside the data folder of that one. If a
+  folder is from before Dossier, even if it deals with the same ticket, do not read, import or change it, and do not
+  present it as saved work.
+- If the unit folder the request leads to has no README, another session was cut or is creating it. Show what it has and
+  ask before going on, also to continue it or close it. Another folder in that state does not stop the request.
 
 ## Write without losing the work of others
 
@@ -126,7 +134,8 @@ Another session may be working on the same unit, and nothing locks the files.
 
 - The code rules. If a document contradicts it, check the version it talks about and say so if it matters. Do not
   correct the document without authorization.
-- Link logs and other heavy material where they are, instead of copying them.
+- Link logs and other heavy material where they are, instead of copying them. If they are outside the data folder, give
+  the name and say in words where it is, such as "`safari-log.txt`, in the root of the clone `shop-web`".
 - Keep the original results of other skills as they came, in their language and format.
 - Your own memory does not duplicate the state of a unit: at most, one line that points to its README.
 
@@ -137,8 +146,8 @@ When the user asks to save some work:
 1. Look for a unit with the same objective. If there is one, continue it. If there is a similar one, show it and ask
    whether to go on with it or to open a related one.
 2. If there is none, choose the category and the name, create the unit and say its path. Do not ask for
-   confirmation. If the work is still to be done, **create the folder and write its README first**, before you look at
-   the code: it starts with the objective and the next step, and nothing is lost if the session is cut.
+   confirmation. If the work is still to be done, its README starts with the objective and the next step, so that
+   nothing is lost if the session is cut.
 3. If you cannot choose with what you know, ask one question, with a proposal.
 
 Create the category folder if it is missing, and then the unit folder with `mkdir` without `-p`. If the unit folder
@@ -152,6 +161,35 @@ ticket. Apart from credentials, do not edit that text. Other files appear when t
 - What is doubtful is saved as pending, not as a decision.
 - Once the unit exists, keep it up to date while you work on it, without waiting for another request to save. Reading
   it, resuming it or answering a question about it changes no file.
+
+## Side findings and ideas
+
+- **Side finding.** What comes out of the work on a unit and is outside its scope, a problem or an idea, goes in the
+  `side-findings.md` of that unit, with its origin and evidence. Mention it, do not work on it, and go on.
+  If the user asks to move it to another destination, it stays here as `promoted`.
+- **Independent idea.** One that does not come out of a unit goes to `backlog/`, if the user asks to note it. If they name
+  another destination, such as task-ledger, it is recorded there and not here.
+- If one of them is already noted, do not repeat it: say so, and add to that entry only what is new.
+
+## Other tools
+
+None of them is required. If one is missing or cannot be read, go on without it, and do not mention it unless the user
+asked for it.
+
+- **`doc-writer`.** When it writes a document of a unit, give it as already decided the full path of the file, the
+  language of the unit and, if the user approved them, the sections, so that it does not ask again. The path is the one of
+  a new document, unless the user asks to rewrite one that exists. Never give it the path of a delivered document: that
+  one is replaced as `references/analysis.md` says. It writes that document. The README is yours.
+- **sdd-lite.** Right after opening a unit, before reading the code, and before working on one that exists, list the names
+  of its changes and read the one about the same ticket or objective. Mention it in the README by its name and clone,
+  without copying what it says or its state.
+  - They are in `sdd-lite/openspec/changes/<name>/` of the clone. From a worktree, look there and also in the main
+    checkout, which is `checkout.main` in the answer of `status.mjs`.
+  - `integrations`, in `workspace.yaml` of the data folder, can change that. With `disabled`, do not look. With
+    `by-clone`, list also `sdd-lite/by-clone/*/changes/`, beside the data folder, for the other clones. List that exact
+    path: each clone there is a link, and a recursive listing or search from above does not enter it. This clone can be
+    there too: paths that lead to the same folder are one change.
+  - Never write there or offer to: if the change needs something, say so, and the user takes it to sdd-lite.
 
 ## Continue a unit
 

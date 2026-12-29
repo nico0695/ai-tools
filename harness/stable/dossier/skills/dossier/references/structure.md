@@ -1,10 +1,12 @@
 # Structure
 
-How a unit is named, what its README says, what its state means and how it is linked.
+How a unit is named, what its README says, what its state means and how it is linked. Also how side findings and ideas
+are written.
 
 - [Names](#names)
 - [The README of a unit](#the-readme-of-a-unit)
 - [States](#states)
+- [Side findings and ideas](#side-findings-and-ideas)
 - [Links](#links)
 
 ## Names
@@ -36,9 +38,10 @@ Inside a unit:
   path. You may offer to rename a provisional release. After renaming, correct the references.
 - **Numbers.** Read the existing ones and take the next.
   - Documents: list the folder again right before creating one, and never write over a file that exists.
-  - Folders: create them with `mkdir` without `-p`. If it fails, take another number. Look again before saving the first
-    file: if another round took the same number, yours, still empty, moves to the next. If both already have content, do
-    not rename: say so, and tell them apart by the commit.
+  - Folders: create them with `mkdir` without `-p`, after the folder that contains them, such as `stages/` or
+    `handoff/`. If it fails, take another number. Look again before saving the first file: if another round took the same
+    number, yours, still empty, moves to the next. If both already have content, do not rename: say so, and tell them
+    apart by the commit.
 
 ## The README of a unit
 
@@ -124,6 +127,37 @@ If there is work the agent can do without waiting and something from outside is 
 | A `done` unit is reopened | Back to `active`, with date and reason in the `Log`. Keep the numbering, the deliveries and the closed rounds |
 | A `done` unit is consulted | No change |
 | A different objective appears for the same ticket | A related unit, or a subunit if it is another PR |
+
+## Side findings and ideas
+
+**`side-findings.md`**, in the root of the unit where they appeared: what was found and is outside its scope.
+
+```markdown
+## SF-1 · The cache is not cleared on logout
+- Status: pending
+- Origin: [02-loading-options.md](02-loading-options.md)
+- Evidence: `src/cache.js:120`
+- Impact: data of another user is visible until the page is reloaded
+```
+
+Take the next `SF-N` of the file. What appears in a stage goes in the file of the main unit, with the stage in `Origin`.
+
+| `Status` | Meaning | Example |
+|---|---|---|
+| `pending` | Unresolved. It does not prevent closing the unit, and it can stay like this in `done` | `Status: pending` |
+| `promoted` | Moved to another destination, only on request, with the reference to it already verified | `Status: promoted to analyses/logout-cache` |
+| `discarded` | Discarded, with the reason | `Status: discarded: the cache is removed in APP-140` |
+
+**`backlog/<area>.md`**, in the root of the data: ideas, one file per area. Reuse an area that exists. A new one is named
+in English, in lowercase and kebab-case: `image-loading.md`.
+
+```markdown
+- [ ] Warn when disk space is low
+- [x] Group repeated warnings: moved to APP-131
+- [-] Sound when it ends: discarded, it is annoying in offices
+```
+
+No summary table, identifiers or estimates.
 
 ## Links
 

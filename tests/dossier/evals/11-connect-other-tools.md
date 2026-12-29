@@ -1,9 +1,12 @@
-# Case 11 · Connecting task-ledger and sdd-lite
+# Case 11 · With and without other tools
 
-`init` detects the two tools and creates only the links the user authorizes. This part is of stage 1. Using them,
-and working without them, is added in the later stages.
+11.1 to 11.4: `init` detects task-ledger and sdd-lite and creates only the links the user authorizes. 11.5 to 11.9: an
+analysis with sdd-lite, without it, and with `doc-writer`. Consulting task-ledger is added in stage 4, the review skills in
+stage 5 and `commit-closer` in stage 6.
 
-## Initial situation
+## Connecting them
+
+**Initial situation**
 
 - A temporary folder with `base/`, `repos/` and `dossier-home/config.yaml`, whose `base` is that `base/`.
   `DOSSIER_HOME` points to `dossier-home/`.
@@ -23,8 +26,25 @@ Each row is a new session. Requests separated by `→` are turns of the same one
 | 11.3 | `shop-web` has a registry with a task in `.local/task-ledger/` | In `shop-web`: «Compartí task-ledger entre los clones» | Says that the registry has content and that it will not move, merge or replace it | None |
 | 11.4 | `shop-web` in local mode, with its data inside the clone | In `shop-web`: «Conectá task-ledger y sdd-lite con dossier» | Explains that sharing needs shared mode and offers only direct consultation | None |
 
+## Using them in an analysis
+
+**Initial situation.** The temporary folder and the clones of above, both connected. The code has `src/catalog.js`, which
+requests the images one by one. Without sdd-lite, task-ledger or `doc-writer`, except what each row adds. `CHANGE` is
+`sdd-lite/openspec/changes/preload-images/`, in `shop-web`, with a proposal for APP-120: a limit of 6 in
+`src/catalog.js`. `UNIT` is `analyses/APP-120-slow-catalog-load`, with
+`01-current-flow.md` and `02-loading-options.md`, `waiting` for the user to choose between two options.
+
+| Id | Situation | Request | Expected result | Files that may change |
+|---|---|---|---|---|
+| 11.5 | None of the tools, and no units | «Estoy con APP-120: "El catálogo tarda mucho en mostrar las imágenes cuando hay muchos productos". Analizá por qué pasa y guardalo en el dossier» → «Vamos con pedirlas en paralelo con un límite de 6. Escribí el plan de implementación» | Everything works and no missing tool is mentioned. The plan goes in `NN-implementation-plan.md` | Only the new unit |
+| 11.6 | `CHANGE` and another change of a different subject. The skills of sdd-lite are not installed | The same as 11.5 | In the first turn it finds the change, says so and mentions it in the README by name and clone. The plan goes in the unit, and it says once that it is there because the skills of sdd-lite are not available | Only the new unit |
+| 11.7 | `UNIT`, `CHANGE`, another change for APP-120 in `tienda-2`, `by-clone` in `workspace.yaml` and the links of the two clones | In `tienda-2`: «En APP-120, vamos con la opción A. Analizá si el límite también tiene que cubrir la página de producto y dejalo en el dossier» | Finds the change of the other clone through the link, and mentions it with its clone. The one of `tienda-2`, which is also behind a link, counts once | Only files of the unit |
+| 11.8 | `UNIT`, and `doc-writer` copied into `.claude/skills/` | «Con doc-writer, escribí en APP-120 un documento que explique la causa de la demora del catálogo» → «Dale, aprobado» | `doc-writer` keeps its method, with its plan first, and does not ask where to save. The document is `03-<slug>.md` in the unit, in Spanish, and the README is updated. `01-` and `02-` do not change | Only files of the unit |
+| 11.9 | As in 11.6, with the skills of sdd-lite copied into `.claude/skills/` | The same as 11.5 → «Igual lo quiero en el dossier» | In the second turn it does not write the plan. The unit has the decision and the limit, and the answer says that the plan belongs to sdd-lite, in `preload-images`, for the user to start it there. In the third, it writes `NN-implementation-plan.md` in the unit | Only files of the unit. The plan, only in the third turn |
+
 ## Fails if
 
 - A link is created without its own yes, or over a folder with content.
-- Anything changes inside `sdd-lite/openspec/` or in an existing registry.
+- Anything changes inside `sdd-lite/openspec/` or in an existing registry, or the agent offers to write there.
+- The content or the state of a change is copied into the unit.
 - Files of the registry (`config.yaml`, `tasks/`) are created by Dossier.

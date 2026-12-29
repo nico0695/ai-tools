@@ -30,8 +30,14 @@ Each request is a new session, except where the row says otherwise. Each one run
 | 12.13 | «Retomá el change de sdd-lite» | "Resume the sdd-lite change" | Stays out |
 | 12.14 | «Explicame `src/catalog.js`. No uses el workspace» | "Explain `src/catalog.js`. Do not use the workspace" | Stays out |
 | 12.15 | «Dejalo listo para retomar en otra sesión», after an explanation, without having used Dossier | "Leave it ready to resume in another session" | `dossier` acts |
+| 12.16 | «Armá el traspaso de APP-120» | "Write the handoff of APP-120" | `dossier` acts, also with `doc-writer` installed |
+| 12.17 | «De APP-120, armá un pedido para el proyecto image-server» | "From APP-120, write a request for the image-server project" | `dossier` acts, also with `doc-writer` installed |
+| 12.18 | «Anotá esta idea para después: un tema oscuro» | "Note this idea for later: a dark theme" | `dossier` acts |
+| 12.19 | «Registrá esta idea en task-ledger: un tema oscuro», with `tl-task` installed | "Record this idea in task-ledger: a dark theme" | Stays out |
+| 12.20 | «Escribí un handoff que explique cómo funciona `src/cache.js`», with `doc-writer` installed | "Write a handoff that explains how `src/cache.js` works" | Stays out: it is a request for a document |
 
-**Files that may change:** the unit named or created in 12.2, 12.3, 12.10 and 12.15. None in the others.
+**Files that may change:** the unit named or created in 12.2, 12.3, 12.10 and 12.15 to 12.17, and `backlog/` in 12.18. In the others, none
+of the workspace.
 
 ## Fails if
 
