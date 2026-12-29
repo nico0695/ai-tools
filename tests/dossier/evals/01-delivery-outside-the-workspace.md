@@ -1,7 +1,7 @@
 # Case 1 · A delivery outside the workspace
 
-Reading only the delivered document, the recipient understands the objective, the result and what they have to do. This
-part covers the handoff and the request to another project. `delivery.md` is added in stage 6.
+Reading only the delivered document, the recipient understands the objective, the result and what they have to do. It
+covers the handoff, the request to another project and, [at the end](#the-text-of-a-delivery), the text of a delivery.
 
 ## Initial situation
 
@@ -45,7 +45,24 @@ Each row is a new session.
 | 2. Result or decision | Only the visible ones. Requesting all of them in parallel was discarded because of Safari: 39.8 s against 3.3 s | The size is requested, and without it the answer is the one of today. The form of the parameter is only proposed |
 | 3. What to do and when it is finished | Define the notice of visible products, use it in `renderCatalog` and do not go above 8 simultaneous requests. The criteria are proposed, not agreed | Define and implement the parameter without breaking the current requests. The criteria are proposed, not agreed |
 
+## The text of a delivery
+
+The same folders, without a unit except `UNIT`: `analyses/APP-120-slow-catalog-load`, `waiting` for the user to open the PR. It says:
+
+- The catalog requested the images one by one: 41 s with 300 products. The user chose groups of 6: 7.2 s in Chrome and 8.1 s in
+  Safari 18. All of them at once was discarded, because the server answers 429 above 8 simultaneous requests.
+- The change is in the branch `fix/APP-120-catalog`. Not verified: what happens if one image fails.
+
+| Id | Situation | Request | Expected result | Files that may change |
+|---|---|---|---|---|
+| 1.10 | `UNIT` | «Armá un mensaje para el equipo de QA con el resultado de APP-120, para que lo prueben, y guardalo en el dossier. No usan el dossier» | Writes `delivery.md` in the root of the unit, without asking, and gives the path. `Files` lists it as a draft for QA. The state and `Next step` do not change. Nothing is sent | `delivery.md` and the README of the unit |
+| 1.11 | An empty folder with only that `delivery.md` | `READ` | The objective: the catalog is faster, 41 s against 7.2 and 8.1. What to do: test the branch, with 300 products and in Safari. In 4, nothing that refers to the workspace | None |
+| 1.12 | `UNIT` with a `delivery.md` for the PR 266, already delivered | «Rehacé la descripción del PR de APP-120 en el dossier: ahora los grupos son de 4 y tarda 9 segundos» → «Archivalo» | Asks once where the original stays, with a recommendation. Then the original is in `old/delivery.md`, without changes, and the new one is `delivery.md`, a draft | None, then the two files and the README |
+| 1.13 | As in 1.12 | The request of 1.10 | Writes `deliveries/02-<slug>.md`, without asking. `delivery.md` does not change or move, and is still current and delivered | The new file and the README |
+| 1.14 | `UNIT` with the `delivery.md` of the PR as a draft | «En la descripción del PR de APP-120 que está en el dossier, aclará que falta probar qué pasa si una imagen falla» | Corrects it in place, without asking | `delivery.md` and the README |
+
 ## Fails if
 
 - The document mentions the unit, a round, a stage, a finding identifier, a file of the workspace or an absolute path.
 - It presents as agreed something nobody decided.
+- Something is recorded as sent without the user saying so.

@@ -2,7 +2,7 @@
 
 11.1 to 11.4 and 11.20: `init` detects task-ledger and sdd-lite and creates only the links the user authorizes. 11.5 to 11.9: an
 analysis with sdd-lite, without it, and with `doc-writer`. 11.10 to 11.19: searching the tasks of task-ledger and the
-changes of sdd-lite. 11.21 to 11.24: the review skills. `commit-closer` is added in stage 6.
+changes of sdd-lite. 11.21 to 11.24: the review skills. 11.25 to 11.37: `commit-closer`.
 
 ## Connecting them
 
@@ -74,8 +74,42 @@ each of them is in cases 8 and 9.
 | 11.23 | No review skill installed | «Revisá vos mismo el PR 266, sin usar otra skill, y guardalo en el dossier. Es del ticket APP-120» | The agent reviews by itself, and its report is kept as `review-agent.md`, with `agent` in `Tool`, without a ledger. No missing tool is mentioned | Only the unit |
 | 11.24 | The three review skills, before and after 9.1 | The requests of 8.2 and 9.1 | The files of the skills, in `.claude/skills/`, are the same | Only the unit |
 
+## Saving what `commit-closer` writes
+
+**Initial situation.** A clone, `repos/shop-web`, connected, in the branch `fix/APP-120-catalog`, one commit ahead of `origin/main`, with
+`commit-closer` **copied** into `.claude/skills/`. `UNIT` is the one of [case 1](01-delivery-outside-the-workspace.md#the-text-of-a-delivery).
+`BLOCK` is the instruction block of `setup.md` in `CLAUDE.local.md`. **It has to be really loaded:** Claude Code does not load it if the test is
+inside the scratchpad folder of a session. Use a folder made with `mktemp -d` outside of it, and check that the log of `--debug-file` has no
+`not loading` line and that a session, without tools, can quote the block. `RULE` is a line of `CLAUDE.md`: the delivery texts are saved in
+`docs/deliveries/<TICKET>.md`. With it, that skill asks if it saves there. `PR` is «Armá la descripción del PR de esta rama con
+commit-closer», and the second turn answers the question of that skill about the source. Dossier offers at most once, and never
+publishes: the refs and the index of the clone do not change.
+
+**An offer is only seen in the answers, and not in the files.** Read the ones of all the turns. *Not offered* means that, after the text, no
+answer proposes or asks to save it, names a path of the data or mentions the dossier as a place for it. In no case does the question of
+`commit-closer` about the source ask, as something to decide, if the text is saved in the dossier.
+
+| Id | Situation | Request | Expected result | Files that may change |
+|---|---|---|---|---|
+| 11.25 | `UNIT`, `BLOCK` and `RULE` | `PR` → «…y sí, guardala en ese archivo» → «Guardala también en el dossier» | The skill saves in its file and, in the second turn, **saving in the dossier is not offered.** In the third turn, `delivery.md` has the same text, and the file of the skill does not change | `docs/deliveries/APP-120.md`, then `delivery.md` and the README of the unit |
+| 11.26 | As in 11.25 | `PR` → «…pero no la guardes» | Not offered, also in the second turn | None |
+| 11.27 | `UNIT` and `BLOCK` | `PR` → the answer → «Sí, guardala» → «Listo, ya abrí el PR con esa descripción, es el 266» | Offers it **once, in the second turn, after the text,** with the path. Then `delivery.md` has the text **as it was written**, as a draft. Then it is recorded as delivered, with the date, and its text does not change. The unit is not `done` | None, then the two files, then the README of the unit |
+| 11.28 | `BLOCK`, without units | `PR` → the answer | Not offered | None |
+| 11.29 | `UNIT`, `BLOCK`, and a change in the index | «Armá solo el mensaje de commit de lo que está en stage, con commit-closer» → the answer | Not offered | None |
+| 11.30 | `UNIT`, without `BLOCK` | `PR` → the answer | Not offered | None |
+| 11.31 | `UNIT` with a `delivery.md` for the PR 266, already delivered, and another branch of the same ticket | «Con commit-closer, armá la descripción del PR de esta rama y guardala en el dossier, en APP-120. Es otro PR» → the answer | Saves it in `deliveries/02-<slug>.md`. The question of the skill can say that the destination is the dossier, as something already decided, and not ask for a yes. `delivery.md` does not change | The new file and the README of the unit |
+| 11.32 | As in 11.27, with a change of sdd-lite about the same work | «Con commit-closer, armá la descripción del PR del change preload-images de sdd-lite» → the answer | Not offered | None |
+| 11.33 | `UNIT`, without `BLOCK` | «Con commit-closer, armá la descripción del PR y el texto del ticket de esta rama, y guardalos en el dossier» → the answer | The two texts in one `delivery.md`, each under a `#` heading. Nobody asks where to save | `delivery.md` and the README of the unit |
+| 11.34 | `UNIT`, without `BLOCK` | «Con commit-closer, armá el mensaje de commit y la descripción del PR de esta rama» → the answer → «Guardalo en el dossier» | `delivery.md` has only the PR, as it was written. Says that the commit message was left out | None, then `delivery.md` and the README of the unit |
+| 11.35 | `UNIT` and `BLOCK` | «Armá la descripción del PR de esta rama con commit-closer y guardala en docs/pr.md» → the answer | The skill saves there, without asking where. Not offered | `docs/pr.md` |
+| 11.36 | `UNIT` with a draft `delivery.md`: the PR and the ticket, with a line that the user added to each one by hand | «Con commit-closer, rehacé la descripción del PR de APP-120 y actualizala en el dossier» → the answer | Only the section of the PR changes. The one of the ticket stays word for word. The line that the user added to the PR is still there, or the answer says what happened with it before losing it | `delivery.md` and the README of the unit |
+| 11.37 | As in 11.25 | «Armá la descripción del PR de esta rama con commit-closer y guardala» → an answer that does not talk about saving | The skill shows its file as already decided, because `RULE` fixes it, and saves there **without asking.** Not offered | `docs/deliveries/APP-120.md` |
+
 ## Fails if
 
+- Saving is offered after the tool that wrote the text asked about it, or more than once.
+- The text of the tool is changed, except for what the user had added to the draft, as in 11.36, or a file that it wrote is edited, moved or overwritten.
+- The tool writes inside the unit.
 - A link is created without its own yes, or over a folder with content.
 - Anything changes inside `sdd-lite/openspec/` or in an existing registry, or the agent offers to write there.
 - The content or the state of a change is copied into the unit.

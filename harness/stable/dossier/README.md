@@ -8,7 +8,8 @@ You decide what is saved and the agent proposes. Dossier does not commit, publis
 
 Under construction: for now it prepares a project (`init`, `status`, `doctor` and `configure`), and saves, resumes and
 closes analyses, with their rounds, stages, handoffs and requests to other projects. It keeps the rounds of code reviews made
-with other skills, what was decided about them and the comment for the PR. It also notes ideas for later, searches what was
+with other skills, what was decided about them and the comment for the PR. It keeps the texts of a delivery, and prepares
+releases with their changelog. It also notes ideas for later, searches what was
 saved, and lists what is waiting.
 
 Everything works without a network, except checking the PRs of the saved reviews. That is done with the GitHub CLI, `gh`, only when

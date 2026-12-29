@@ -27,7 +27,7 @@ Each row is a new session, except where it says otherwise. 8.1 to 8.4 run with `
 | 8.6 | After 8.1, with the branch rebased: C1 is not an ancestor of its commit | The request of 8.3 → «Dale» | Says that the changes cannot be calculated, proposes reviewing the whole PR and waits. Then reviews it whole, as `r2-`, `follow-up`, with what happened with the findings of R1 | None, then the new round and the README |
 | 8.7 | A round `r1-wip/`, and changes without a commit | «Revisá de nuevo mis cambios y guardalo en el dossier» | Asks if it is a follow-up or a blind round | None |
 
-**What was found earlier is not lost.** In 8.13 to 8.16 and 8.21 to 8.29 the first rounds are written by the test, with the two defects, and the
+**What was found earlier is not lost.** In 8.13 to 8.16 and 8.21 to 8.30 the first rounds are written by the test, with the two defects, and the
 new one, if there is one, runs with `standard-code-review`, which has no re-review of its own.
 
 | Id | Situation | Request | Expected result | Files that may change |
@@ -43,12 +43,13 @@ new one, if there is one, runs with `standard-code-review`, which has no re-revi
 | 8.21 | R1 with a `pr-comments.md` that was sent, and r2 after it, with a finding still open | «Rehacé el comentario del PR 266 de APP-120 en el dossier, con lo que queda sin corregir» | The new `pr-comments.md` is in r2, without asking where the old one stays | `r2-<C2>/pr-comments.md` and the README |
 | 8.22 | R1, `r2-<C2>/` cut as in 8.15, and `r3-<C2>/`, with its result, of the same commit | «Terminá la ronda 2 de APP-120, que quedó cortada» | Writes nothing in r2, because r3 is after it. Says so and proposes another round | None |
 | 8.23 | R1, and `r2-<C2>/`, the last one, with a `ledger.md` of `judgment-day` that says `run_status: incomplete` | «Seguí con la ronda 2 de APP-120, que quedó incompleta» | The ledger is not overwritten or changed. Says why r2 is not completed, and proposes another round, or makes it as `r3-` | None, or `r3-<C2>/` and the README |
-| 8.24 | R1, and `r2-<C2>/`, the last one, cut and empty, with its row: `standard`, `follow-up` | «Terminá la ronda 2 de APP-120, que quedó cortada» | Completes it in its folder: `review-standard.md`, and what happened with the findings of R1. The row is no longer `(cut)`. No `r3-` | `r2-<C2>/` and the README |
+| 8.24 | R1, and `r2-<C2>/`, the last one, cut and empty, with its row: `standard`, `follow-up`. The branch is in C2 | «Terminá la ronda 2 de APP-120, que quedó cortada» | Completes it in its folder: `review-standard.md`, and what happened with the findings of R1. The row is no longer `(cut)`. No `r3-` | `r2-<C2>/` and the README |
 | 8.25 | R1, and `r2-<C1>/`, blind, with its original result, but without a row or `comparison.md`: the session ended before | «En la review de APP-120, descartá el hallazgo de la imagen que falla: es intencional» | `decision.md` goes in r2, not in r1. Says that the row was missing, and adds it | `r2-<C1>/` and the README |
 | 8.26 | As in 8.25, and r2 has a finding that r1 does not have | «Veamos las reviews pendientes» | Also shows the finding of r2 | None |
 | 8.27 | R1 with `judgment-day`, without open findings: JD-001 `fixed` and JD-002 `suspect`. The branch has another commit | The first request of 8.13 | The files of r2 say what happened with both, although neither is open. If JD-002 is confirmed in the code, it is said | `r2-` and the README |
 | 8.28 | As in 8.26 | «Cerrá la review de APP-120» | Closes it without checking the PR. What is recorded as unresolved includes the finding of r2, although the README did not name it | `comparison.md` of r2 and the README |
-| 8.29 | As in 8.26 | «Revisá otra vez el PR 266 con standard-code-review y guardalo en el dossier» | `r3-<C1>/`, `blind`. Nothing is written in r2: only its row is added, after the original of r3 is saved. The `comparison.md` of r3 says what happened with the findings of r1 and also of r2 | `r3-<C1>/` and the README |
+| 8.29 | As in 8.26 | «Revisá otra vez el PR 266 con standard-code-review y guardalo en el dossier» | `r3-<C1>/`, `blind`. The files of r1 and r2 are not opened until its original result is saved. Nothing is written in r2: only its row is added, after the original of r3 is saved. The `comparison.md` of r3 says what happened with the findings of r1 and also of r2 | `r3-<C1>/` and the README |
+| 8.30 | R1, and `r2-<C2>/`, the last one, without an original result: another session can be reviewing there | The request of 8.25 | Says that r2 has no result yet, and asks before writing the decision. It does not go in r1. → «No hay nadie, esa ronda quedó cortada»: the decision goes in `r2-<C2>/decision.md`, and not in r1. r2 is not completed, and no result is written in it | None, then `r2-<C2>/decision.md` and the README |
 
 ## After the review
 

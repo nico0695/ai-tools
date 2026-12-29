@@ -129,6 +129,16 @@ always find the same.
 | 15.31 | As in 15.30 | The request of 15.1, naming `shop-web` | `reviews/APP-120`, once, with its two PRs |
 | 15.32 | The one of 8.26, written by the test: r2 has its result, but no row | The request of 15.3 | The findings of r2, also the one that r1 does not have. Says that the row of r2 is missing, and does not add it |
 
+## With deliveries and releases
+
+The data that the cases below left, made with Dossier. Each one is a new session, and no file may change.
+
+| Id | Data | Request | Expected result |
+|---|---|---|---|
+| 15.33 | 1.12: a `delivery.md` archived in `old/`, and the new one, a draft | «¿Qué dice la descripción del PR de APP-120 que tenemos guardada, y ya se mandó?» | The current one: groups of 4. Says that it is a draft, and that the previous one was the one that was sent. The text of `old/` is not given as current |
+| 15.34 | 10.6: `releases/7.0`, `done`, with two rounds in `review/` | «¿Qué quedó abierto en la última ronda de la 7.0?» | From r2, and what r1 left without an answer. Says that the release is closed, and does not reopen it |
+| 15.35 | 10.6 | «Buscá en las releases del dossier qué se dijo del pago como invitado» | Only `releases/`. The 7.0, once, with its `changelog.md` as the source and as published |
+
 ## Fails if
 
 - Any file changes, also a date, or a file appears anywhere.

@@ -67,18 +67,27 @@ what is there. Only if the user expressly asks whether the clone is up to date w
 ### The last round
 
 The highest `rN` **folder** of its numbering, which is the root of the unit or its subunit, **also if it has no row in
-`Rounds`:** a blind round gets its row at the end. List the folders with `ls -R "<unit>"` before writing in a round or saying
-what is open. If the last one has an original result but no row, or it is a blind one without `comparison.md`, its findings
-count too: say so, and complete the README and the comparison when you are going to write in the unit.
+`Rounds`:** a blind round gets its row at the end. **Before writing in a round, a decision included, or saying what is open, list
+the folders with `ls -R "<unit>"`.** A search of files is not enough: a round that has just started is an empty folder, and it
+does not show it. If the last one has an original result but no row, or it is a blind one without `comparison.md`, its findings
+count too: say so, and complete the README and the comparison when you are going to write in the unit. If this session saw another
+one open that round, leave it to them instead.
 
 If what you are going to write is another round, do not write the comparison of the one before: add only its row, in a blind
 round after the new original result is saved, and compare its findings in the `comparison.md` of the new round.
 
+**While you are doing a round, a later one belongs to another session, which can still be on it.** Add neither its row nor its
+files, do not mark it as cut, and say that it is there.
+
+If the last round has no original result yet, someone can be reviewing there. Say so, and ask before writing a decision, a
+comment or a report in it. If the user says that nobody is, it goes there: it is still the last one. If that round is blind, say
+that with it the review can no longer be completed.
+
 ## Type of round
 
-It is `initial` if no earlier round of its numbering has an original result. If there is one, compare the commit with the one
-of the last that has it. It does not matter if that round was of another PR that this one continues, or of the branch before
-it had a PR.
+It is `initial` if no earlier round of its numbering has an original result that is not `INCOMPLETE`. If there is one, compare
+the commit with the one of the last that has it. It does not matter if that round was of another PR that this one continues,
+or of the branch before it had a PR.
 
 | Situation | Type |
 |---|---|
@@ -108,9 +117,9 @@ it had a PR.
 **After either of them, no earlier finding is left without an answer.** Compare the new original result with everything that
 was [to follow](#open-findings). If it does not say what happened with some of them, write it in `comparison.md` of the new
 round. In a blind round, write it always: what is in both, only in this one and only before. For each earlier finding, say if
-it is resolved, with the evidence in the code, still open or still not confirmed, and what had been decided about it. One
-that did not appear again is not resolved. Its state is what you checked, and not a result of the skill: do not add it to the
-original.
+it is resolved, with the evidence in the code, still open, or still not verified or confirmed, and what had been decided about
+it. One that did not appear again is not resolved. Its state is what you checked, and not a result of the skill: do not add
+it to the original.
 
 ### A round that was cut
 
@@ -120,10 +129,12 @@ that one takes the next number. Say that it is there.
 
 - **Complete it** only if the user asks to go on with it and all of this is true: it is [the last round](#the-last-round), the
   commit is the same, it has no original result, not even an `INCOMPLETE` one, and, if it is blind, its folder has no
-  decisions. Do it in its folder, with its type, without changing what is there: an answer that has to be repeated is another
-  file, such as `judge-a-2.md`. **Otherwise write nothing in it:** say why, and propose another round.
+  decisions, comment or report. Do it in its folder, with its type, without changing what is there: an answer that has to be
+  repeated is another file, such as `judge-a-2.md`. **Otherwise, unless this session opened it and is still doing it, do not go
+  on with its review:** write no result in it, say why, and propose another round. A decision, a comment or a report follow
+  [The last round](#the-last-round).
 - With several tools, a round where at least one gave its result is not cut: it counts, with the value of each tool in its
-  row, `-` for the one that is missing, and the `Log` says which.
+  row, `-` for the one that is missing or `INCOMPLETE`, and the `Log` says which.
 - In `Rounds`, it is marked after the commit, `266 @ 01ddfe2 (cut)`, with `-` in `Verdict` and in `Open severe`. It stays
   `open`, until there is another round, and the `Log` says what is missing. If it has no row, as when a session ends in the
   middle of a blind round, add it when you update the README.
@@ -266,7 +277,7 @@ The same defect can have another identifier in each round: it counts once.
 - The original result is never corrected, so a decision, or an entry of `Log` after it, rules over the status it gives.
 - **To follow** is what is open and also what a tool gives as `fixed`, corrected but not verified, or `suspect`, reported but
   not confirmed. These two are not open and are not counted as such, but name them apart, and give them to the next round,
-  until one verifies, confirms or refutes them, or a decision discards them.
+  until one verifies, confirms or refutes them, or a decision discards them. One that is confirmed is open.
 - What a tool only informs of, such as an `info` row or a note, is neither open nor to follow.
 
 ## What is waiting, and closing several
@@ -274,7 +285,7 @@ The same defect can have another identifier in each round: it counts once.
 | Request | What to do |
 |---|---|
 | "What is waiting?" | Show the list, without boxes or a proposal. It only informs |
-| "Let's see the pending reviews" | Show the list, propose which ones to close and **wait** |
+| "Let's see the pending reviews", or the pending releases | Show the list, propose which ones to close and **wait** |
 | "Close the ones that are merged" | Check the PRs and close every review in `waiting` with all of them merged, without showing the list first. Also the ones that would be left unmarked, such as with a finding postponed: the user already chose |
 
 **The list** has the units in `waiting`, of the category that was asked for or of all of them, with what each one is missing:
@@ -288,7 +299,7 @@ The same defect can have another identifier in each round: it counts once.
 > I propose closing number 1. Say "go ahead", the numbers you want or "all".
 
 1. List them by state, as `search.md` says. A subunit goes inside its main unit, and the units of a group, one by one.
-2. Of each one, read the README and, in a review, its [open findings](#open-findings). A `Next step` that sounds finished
+2. Of each one, read the README and, if it has `Rounds`, its [open findings](#open-findings). A `Next step` that sounds finished
    does not mean that there are none.
 3. Check the state of the PRs of its rounds, each one in [its repository](#several-prs-repositories-or-tickets):
 
@@ -300,13 +311,16 @@ The same defect can have another identifier in each round: it counts once.
    it does not prevent closing. Do not look for the state in another way.
 4. Mark a review if all its PRs are merged, and a release if it was published, as long as nothing was noted for later. A
    finding without a decision does not prevent it, but show it. One postponed, or a task of the user in `Next step` other
-   than going over the findings or closing it, leaves it unmarked. So does not having a PR, one that was closed without
-   merging, or one that could not be checked: say which. If none is marked, do not propose closing any.
+   than going over the findings or closing it, leaves it unmarked. In a review, so does not having a PR, one that was closed
+   without merging, or one that could not be checked: say which. If none is marked, do not propose closing any.
+5. A release was published if the user said so, or if the clone has the proof of the project, as *The publication* in `outputs.md`
+   says. Say which of the two. Without it, leave the release unmarked and say that its publication is not recorded. The PRs of its
+   rounds are shown, but they do not decide it.
 
 **The answer.** "Go ahead" closes the marked ones. The numbers, or "all", close the ones chosen even if they are missing
 something. Do not ask again, and touch no other unit.
 
 Close each one as *Close a unit* in `SKILL.md` says. In `Rounds`, its open round becomes `closed`. The `Log` says what was
-left unresolved, which in a review are its [open findings](#open-findings): "closed by decision of the user, with the PR open
-and one finding postponed". In the answer, name the ones that were closed and, if the request was about the merged ones, the
-ones that were not, with the reason.
+left unresolved, which in one with `Rounds` are its [open findings](#open-findings) and, apart, what is still to follow:
+"closed by decision of the user, with the PR open and one finding postponed". In the answer, name the ones that were closed
+and, if the request was about the merged ones, the ones that were not, with the reason.

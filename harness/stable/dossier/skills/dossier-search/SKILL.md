@@ -104,8 +104,9 @@ What a name, a field or a state means is in `../dossier/references/structure.md`
 **The last round of a review.** Find the unit by the `Rounds` table of the READMEs, by ticket, by branch or by a `pr-<n>`
 folder. The last round is the highest `rN`, by its folder and not only by the table, also inside `releases/`. **If the question
 names a PR, it is the highest one whose row in `Rounds` names that PR:** another PR may go on with the same numbering. A later
-folder without a row counts too: take its PR from its original result, answer also with its findings, and say that its row is
-missing. If the result does not name the PR, say that too. `r10` comes after `r2`.
+folder without a row counts too: take its PR from its original result, and say that its row is missing. Answer also with its
+findings, unless it is of another PR: then only name it. If the result does not name the PR, say that too. `r10` comes after
+`r2`.
 
 - What counts as open, and in which rounds to look for it, is in *Open findings* of `../dossier/references/reviews.md`. Read that
   section before answering. If the question names a PR and a later round, of another one, resolved something, say so.

@@ -15,7 +15,7 @@ are written.
 |---|---|---|---|
 | `analyses/` | Understand or decide something. Reviewing a proposal or a document is also an analysis | `<TICKET>-<slug>`, or `<slug>` without a ticket | `APP-120-slow-catalog-load` |
 | `reviews/` | Review code, own or of someone else | `<TICKET>`, `pr-<n>`, the normalized branch, or a descriptive name agreed with the user | `APP-120` |
-| `releases/` | Prepare a version | The final version, the normalized release branch if it is unequivocal, the version line, or an agreed name | `7.0.2` |
+| `releases/` | Prepare a version | The final version, which is the number the user gives, as they say it and without a `v`: `7.0`. Without a number, the normalized release branch if it is unequivocal, the version line, or an agreed name | `7.0.2` |
 
 Inside a unit:
 

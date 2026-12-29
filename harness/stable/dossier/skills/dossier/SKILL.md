@@ -4,12 +4,12 @@ description: |
   Keep a project's analyses, code reviews, releases and pending ideas in a private workspace outside the
   repository, shared by every clone. Use when the user asks to save work there, leave it ready for another
   session, continue or close a saved unit, review code and save the review, prepare its PR comment, its handoff
-  or a request to another project, note an idea for later, see what is waiting, or set up, check, repair or
-  reconfigure the workspace. Triggers include "dossier init", "save it in the dossier", "leave it ready to resume",
-  "continue with APP-120", "close APP-131", "guardalo en el dossier", "dejalo listo para retomar",
+  or a request to another project, save a PR text or a changelog, record a publication, note an idea, see what
+  is waiting, or set up, check, repair or reconfigure the workspace. Triggers: "dossier init", "save it in the
+  dossier", "leave it ready to resume", "continue with APP-120", "close APP-131", "guardalo en el dossier", "dejalo listo para retomar",
   "continuemos con APP-120", "armá el traspaso", "revisá el PR 266 y guardalo", "anotá esta idea",
   "cerrá APP-131", "veamos las reviews pendientes".
-  Do not trigger to write a document called a dossier, to run a review that nobody asked to save, to search code,
+  Do not trigger to write a document called a dossier, to run a review nobody asked to save, to search code,
   or for task-ledger tasks and sdd-lite changes. Searching saved work belongs to dossier-search.
 ---
 
@@ -55,6 +55,9 @@ the tool it belongs to.
 | Continue, save, close or list saved work, also "what is waiting?", or leave it ready for another session | Act |
 | "Save it", right after a review or an analysis | Act |
 | Hand off the work of a unit, ask another project for a change that comes from it, or note an idea for later | Act |
+| Save the text of a delivery or a changelog, or say that a text of a unit was sent or that a version was published | Act |
+| Write a PR description, a ticket or a message, without asking to save it | Stay out of the writing. When it ends, `references/outputs.md` says if it is offered for saving |
+| Prepare a version in the dossier, or write a changelog | *Releases* in `references/outputs.md` says what to do and if saving is offered |
 | Search what was saved, or only ask about a unit, without working on it | `dossier-search` |
 | "Did we look into this before?", with no clear source | Offer once to search the workspace |
 | Review code and save it, or review it again in a conversation that is already working on its unit | Act: prepare the round and let the review skill review |
@@ -80,8 +83,8 @@ An existing workspace, context already read or a loose word are not enough to ac
   the path. Without an answer, write nothing.
 - In searches, explanations and tasks that have nothing to do with the workspace, say nothing about saving.
 - After saving, give the path. If a requested save failed or was not done, explain why.
-- Never stage, commit, push or open PRs, and never bring changes, as with `git fetch` or `pull`. The only Git-related change
-  is the ignore rules, with confirmation.
+- Never stage, commit, push, open PRs, create tags or releases, or send or publish anything, even if asked: it is up to the user.
+  Never bring changes, as with `git fetch` or `pull`. The only Git-related change is the ignore rules, with confirmation.
 - Do not query a PR with `gh`, also to review it, except where `references/reviews.md` says so.
 - Never change the skills or the data of another tool, or folders that existed before Dossier.
 - Never store credentials. If existing material has some, warn without repeating them. In material you are about to
@@ -106,7 +109,7 @@ Read each reference once per session, before the first time you do what it cover
 | `references/structure.md` | Creating a unit or changing its README, even to close or reopen it. Writing a side finding or an idea |
 | `references/analysis.md` | Working on an analysis, or saving one. Recording that a document was sent, or replacing or correcting one that was |
 | `references/reviews.md` | Reviewing code to save it, even **before looking for its unit**. Saving a review, deciding about its findings, or writing its comment or its report. Listing what is waiting, or closing a review or several units |
-| `references/outputs.md` | Writing a handoff or a request to another project |
+| `references/outputs.md` | Writing a handoff or a request to another project. Saving a delivery text or a changelog, or offering to. Working on a release, reviewing its integration or recording its publication |
 
 **Finding units.** Look in the category folders of `data.path`, by folder name and in each README: `ticket`, `branch`,
 the title, `Summary` and any PR it mentions. Search as `references/search.md` says: any other way can skip units
@@ -249,7 +252,7 @@ If the next step contradicts another document, ask.
   say which, ask. If it is already `done`, say so and change nothing.
 - "Close APP-131" closes it. Do not check the PR and do not ask to go over what is pending first.
 - Seeing what is waiting, and closing several at once, is in `references/reviews.md`, for every category.
-- Do not invent a decision for each pending item: they are recorded as unresolved. In a review, they are its *Open findings*,
+- Do not invent a decision for each pending item: they are recorded as unresolved. In a unit with `Rounds`, they are its *Open findings*,
   as `references/reviews.md` says, and not only what the README tells.
 - Closing a unit also closes its open round and subunits: name them in the answer. Closing a subunit does not
   close the main unit.
