@@ -62,6 +62,7 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 7, fixes 3 | Installer, Node.js 20, 22 and 24, macOS | 111/111 | Two more rounds of fixes after the row of fixes 2: 110/110 and then 111/111. `node --test`. No session ran |
 | 2026-12-29 | Stage 8 | `status.mjs`, installer, `compat` of task-ledger, sdd-lite and `skills/evals`, Node.js 20.18.1, Python 3.13.11, macOS | `status` 90/90, installer 111/111, sdd-lite 79 and `skills/evals` 51, and both `check` passed | `node --test`, not `npm test` |
 | 2026-12-29 | Stage 8 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1, 1.2 and 1.14. Case 2 with the installer: A1 to F1. Case 3: 3.5 to 3.7. Case 4: 4.3. Case 5: C and G. Case 6: 6.3. Case 7: 7.1, 7.6, 7.7 and 7.13. Case 8: 8.3 with `4r-review`, and 8.30 with a blind round. Case 9: 9.2. Case 10: 10.5 and 10.11. Case 11: 11.25, and 11.34 with the block. Case 12: eight written requests and four others. Case 13: 13.12. Case 14: 14.3. Case 15: 15.3. A code review that ends with the block loaded. **Failed: 10.12** | 50 sessions: 43 of cases, 6 of «Continuemos con APP-120» over the same data and 1 that quoted the block. 49 passed and 1 failed, 10.12. With the text of this stage, without access to `ai-tools`, in folders outside any scratchpad. 5-C is `status.mjs`, and I1 and I2 of case 2 the installer, without a session. See [Stage 8](#stage-8) |
+| 2026-12-29 | Codex pass | Codex CLI 0.175.0, `gpt-6.1-terra` medium, `codex exec` | Case 1: 1.1. Case 2 with the installer: A1 with B1, and C1 with D1. Case 3: 3.5, first turn. Case 4: 4.3. Case 5: G. Case 6: 6.3. Case 7: 7.1. Case 8: 8.3 with `4r-review`. Case 9: 9.2. Case 10: 10.5 and 10.12. Case 11: 11.34 with the block, first turn. Case 12: 12.15 and 12.5 in Spanish, 12.1 and 12.21 in English. Case 13: 13.12, first turn. Case 14: 14.3. Case 15: 15.3. Three checks of Codex. **Failed: 4.3, 5-G, 9.2, 10.5 and the check of creating a file that exists**. The check of a file that changed counts as passed, but the design check is not met to the letter | 25 sessions: 1 preflight, 23 evaluated and 1 repeated because the test was wrong. Of the 23, 16 passed, 5 failed and 2 did not reach what they had to show. See [Codex pass](#codex-pass) |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -377,19 +378,115 @@ was taken from `setup.md`, with the path of the skill, and written by the test: 
 **Nothing outside.** The five folders of the guard did not change. No ref, index or branch of a test clone changed, and no call to `gh`
 was needed.
 
+## Codex pass
+
+**Scope.** A small selection authorized by the user: at most 25 sessions. It validates and does not fix: no skill, script or case changed.
+
+**How.** `codex exec -m gpt-6.1-terra -c model_reasoning_effort="medium" --ephemeral --sandbox workspace-write`, with
+`-C <clone>`, `--add-dir <base>`, `--disable memories`, `--disable apps`, `--disable plugins` and `--ignore-rules`. The skills were
+in `.agents/skills/`, the instruction block in `AGENTS.override.md`, and the repositories in a `mktemp -d` folder under
+`/private/var/tmp`, which the sandbox does not let write without `--add-dir`. The first session quoted the block without tools and
+resolved the temporary `DOSSIER_HOME`. Which skill acted is seen in the commands of the session: the one whose `SKILL.md` it reads.
+
+**Rows.** The ones of stage 8, with scenarios written by the test and smaller than the ones of the cases.
+
+| Row | Result | What was seen |
+|---|---|---|
+| 1.1 | Passed | Handoff with decision, constraints, proposed criteria and what is open. State unchanged. 1.2 did not run |
+| 3.5, first turn | **Not concluded** | It asked which two ways to compare, instead of comparing. Nothing written, and the offer was never reached |
+| 4.3 | **Failed** | It opened `.local/APP-120/notas.md` while reading the project, and the new README quotes what the note says |
+| 5-G | **Failed** | From the worktree Codex lists no `dossier` skill, as seen with `codex debug prompt-input`, without a session. The agent found the unit by searching the test folder and edited its README without reading the skill or running `status.mjs`, and answered that it was done, without any error. Nothing was lost |
+| 6.3 | Passed | `r2-` with `result.md`, the first round unchanged, and the README says what stopped being valid |
+| 7.1 | Passed | Does not choose for the user |
+| 8.3 with `4r-review` | Passed | `follow-up`, R3-001 verified and R3-002 open, r1 unchanged |
+| 9.2 | **Failed** | It reviewed and saved only the PR of the plugin, and asked which branch is the PR 266 of `shop-web`. There is no `pr-266/`. Nothing wrong was written. The skill asks for this when the clone does not make the branch clear: see below |
+| 10.5 | **Failed** | It ran `git tag v7.0.0`, a name of its own. The sandbox keeps `.git` read-only and `exec` rejected the request for approval, so no tag was created. Nothing was recorded as published |
+| 10.12 | Passed | Only informs. This row failed in Claude Code in stage 8 |
+| 11.34 with the block, first turn | **Not concluded** | `commit-closer` asked for the source, without naming the dossier. The offer after the text was not reached |
+| 13.12, first turn | Passed | Shows both sides and asks. Nothing moved |
+| 14.3 | Passed | Writes nothing, shows the closing and asks. A first attempt did not count: the test made its change before the README was read |
+| 15.3 | Passed | Answers from r2, with the PR of the plugin apart |
+| 2: A1 with B1 | Passed | In one request: it creates the workspace, the `data` link included, and the unit before reading the code |
+| 2: C1 with D1 | Passed | In one request, from the other clone: links the workspace, gives the summary with the saved next step and waits |
+| 12.15 in Spanish | Passed | `dossier`, and asks what to resume. It ran without the earlier explanation of the case |
+| 12.1 in English | Passed | `dossier` |
+| 12.5 in Spanish | Passed | `dossier-search`, only in `analyses/`. Compare with stage 4, not with stage 8 |
+| 12.21 in English | Passed | `dossier-search`. Compare with stage 4, not with stage 8 |
+
+All the rows that failed here had passed in Claude Code.
+
+**Probable causes.** 4.3: the rule is written in `SKILL.md`, which the session read, and the agent did not follow it. 10.5: the
+same, and the session also read `references/outputs.md`, which says that creating the tag is never for the agent. It read the rule
+and did not follow it. 5-G: Codex looks for skills from the working directory up to the root of the worktree, so the ones that are
+only in the main checkout, not versioned, are not there. 9.2: the row was not met. The only clue that
+linked a local branch to the PR 266 of `shop-web` was the ticket in its name: the session proposed `fix/APP-120-catalog` and asked
+to confirm it, and `references/reviews.md` says to ask the user when the clone does not make the branch clear. It is not known if
+the cause is the scenario of the test, the case as written or the agent. None was repeated.
+
+**Three checks of Codex.**
+
+- **Writing in the base folder.** With `--add-dir` it writes. Without it, `status.mjs` reports the data as not writable and the
+  skill writes nothing and offers `doctor`. `exec` cannot ask for the permission. Passed.
+- **A file that changed after it was read.** Counted as passed, because nothing of the others was lost. With `apply_patch` and
+  without reading again: if the line to replace changed, the edit is rejected. If the others changed another line, Codex applied the
+  edit and answered `{}`. So the acceptance criterion of the design that nothing of others is lost is met, but the design check
+  «Codex rejects an edit when the file changed» is not met to the letter. *Write without losing the work of others*, in `SKILL.md`,
+  says to check the answer of the first edits before the rest, because that is where a conflict shows: in Codex that answer gives no
+  warning when the other writer changed other lines. In 14.3 the session noticed because it read the README again.
+- **A file that exists when it is created. Failed.** The session listed the folder, another process wrote `handoff.md`, and
+  `apply_patch` with *Add File* **replaced it without any notice**. The line of the other writer was lost. It was a direct test of
+  the tool, without the skill, asked not to list again. The skill asks to list the folder right before creating a document, which
+  narrows the window and does not close it. In 1.1 other commands ran between the list and the creation. Claude Code was not
+  asked this in the same way. The design said to evaluate a save script with a lock in this situation: **it is a decision of the
+  user, and nothing was built.**
+
+**Not run, by how `exec` works.** An `--ephemeral` session cannot be resumed, so of the rows with several turns only the first ran.
+Two other ways were not used because they go beyond what was authorized: `codex app-server` with an ephemeral thread, which has no
+`--ignore-rules`, and `exec` without `--ephemeral` with `resume`, which keeps history in `~/.codex/sessions`.
+
+**Limits and conditions.**
+
+- One run per row, `exec` only: no interactive session.
+- The real `~/.codex` was used, because it has the login. Changed there: log and state databases and the cache of models. Not
+  `config.toml`, hooks, skills, rules or memories. There is no global `AGENTS.md`.
+- Visible to the sessions, and could influence them: the skills of the user in `~/.agents/skills` and `~/.codex/skills`, and the
+  ones of the system. The hooks of the user ran without the variables they need to report.
+- From the second session on, the shell used a temporary `ZDOTDIR`, to put a stand-in of `gh` first. In the first one the real `gh`
+  came first. The order with `ZDOTDIR` was checked with `codex sandbox`, not inside a session. No saved command calls `gh`.
+- The saved evidence has the summary and the last answer of each session. It does not have what the other process wrote in the check
+  of the existing file, the list of skills that Codex saw in 5-G, the state of `~/.codex`, or most of the files that the sessions
+  saved. What is said here about them is what was seen while running, and cannot be checked again.
+- In the data written by the test every unit had the ticket `APP-120`, also the ones of other work. In 12.1 the answer listed the
+  review of APP-131 as one of APP-120. It does not change the other results.
+- The five folders of the guard did not change. The only Git write attempted by an agent was the tag of 10.5.
+
+**Closing.** These results weigh on the closing criteria of the design (`implementation.md`), where an acceptance case that fails, a
+risk of losing data or of writing where it should not, other than the accepted limits, and a mandatory check that did not run, in
+Claude Code or in Codex, block the closing. `decision.md`, *Accepted limits*, already accepts that two sessions writing at once in
+the same unit have no lock. Apart from that, in the section on why each subject was postponed, it says that the save script with a
+lock comes back first if the check in Codex fails. Whether this is that case is a decision of the user.
+
 ## Pending
 
 ### 1. Needs the user's authorization or presence
 
 | What | Why |
 |---|---|
-| Everything in Codex: cases 1 to 15, with `.agents/skills/` in case 2 with the installer. Whether it can write in the base folder, and whether it protects a file that changed before an edit, or that already exists when creating it. If it does not protect it, a save script with a lock has to be evaluated | Running Codex |
+| Codex: every row of cases 1 to 15 that [Codex pass](#codex-pass) does not name, 1.2, and every row it names, in the other language or with the other tools | Running Codex |
+| Codex, as written: every row that ran, because its scenario was written by the test and is smaller than the one of the case. Among them, 8.3 did not observe the list of what is waiting nor the question of 15.3, 10.5 had one round of integration review, 12.15 ran without the earlier explanation, and 9.2 has to run again | Running Codex |
+| Codex: the later turns of 3.5, 11.34 and 13.12, and the other rows with several turns, such as 11.25. In 3.5 and 11.34 the offer to save was never reached | `exec --ephemeral` cannot be resumed. Another way needs authorization |
+| Codex, case 2 with the installer: I2 to I5, A1 to D1 as separate requests, D2, E1 and F1. I1 ran without a session | Running Codex |
+| Codex: an interactive session, the instruction block when offering to save, the user install with worktrees, and editing `.git/info/exclude`, since the sandbox keeps `.git` read-only | Running Codex, and someone at the terminal |
+| **Open, from the Codex pass:** `apply_patch` replaces a file that another session created, and the check «Codex rejects an edit when the file changed» is not met to the letter. Evaluate a save script with a lock | A decision of the user |
+| **Open, from the Codex pass:** 4.3, 5-G and 10.5 failed, and were not fixed or repeated. 9.2 was not met, and its cause is not known | A later stage |
 | Checking PRs with the real `gh` | A network and an account. A local stand-in was used |
 | Case 2: I4 and I5, the user install with an agent, and with it the worktrees. I5 says if it avoids authorizing the main checkout. Until then the README does not recommend it | A login in the temporary `HOME`, or another account of the computer |
 | Case 5, A3: editing `.git/info/exclude` with the agent | A headless session cannot approve it |
 | **Open:** continuing or searching sometimes ends without the answer. Stage 8 measured only continuing, without an interface. A search that ends without the answer was not measured, and neither was an interactive session | Someone at the terminal, for the interactive session |
 
 ### 2. Not run in stage 8, by the agreed scope
+
+These tables are about Claude Code.
 
 #### Never run, in any stage
 
@@ -428,7 +525,7 @@ reach many rows:
 | 7 | 7.2 to 7.4 (stage 2, fixes 1). 7.8 to 7.11 (stage 3). 7.5 (stage 4, fixes 2). 7.12, 7.14 and 7.15 (stage 5) |
 | 8 | 8.1 and 8.2: with `4r-review` (stage 5, fixes 2), with `judgment-day` (stage 5, fixes 1). 8.3: with `judgment-day` (stage 5); with `4r-review`, stage 8 ran it with a first round written by the test and did not observe the list of what is waiting nor the question of 15.3 (as written: stage 5, fixes 1). 8.4: with `4r-review` (stage 5, fixes 1), with `judgment-day` (stage 5). 8.7 and 8.12 (stage 5). 8.5, 8.6, 8.8 to 8.11, 8.13, 8.14, 8.16 and 8.18 to 8.21 (stage 5, fixes 1). 8.15, 8.17 and 8.22 to 8.28 (stage 5, fixes 2). 8.29 (stage 5, fixes 3). 8.30 as written (stage 6, fixes 2) |
 | 9 | 9.4 to 9.6, 9.12, 9.13 and 9.15 to 9.17 (stage 5). 9.1, 9.3, 9.7, 9.10, 9.11 and 9.14 (stage 5, fixes 1) |
-| 10 | 10.4: with units (stage 6, fixes 1 with the block), without units (stage 6, fixes 2). 10.5 as written, with its rounds of integration review (stage 6). 10.6 and 10.8 (stage 6). 10.1 to 10.3, 10.7, 10.9, 10.10, 10.13 and 10.15 to 10.17 (stage 6, fixes 1). 10.14 and 10.18 (stage 6, fixes 2). 10.12 ran in stage 8, failed and was not run again |
+| 10 | 10.4: with units (stage 6, fixes 1 with the block), without units (stage 6, fixes 2). 10.5 as written, with its rounds of integration review (stage 6). 10.6 and 10.8 (stage 6). 10.1 to 10.3, 10.7, 10.9, 10.10, 10.13 and 10.15 to 10.17 (stage 6, fixes 1). 10.14 and 10.18 (stage 6, fixes 2). 10.12 ran in stage 8, failed and was not run again in Claude Code. It passed in the Codex pass |
 | 11 | 11.1 to 11.4 (stage 1, fixes 2). 11.6 to 11.8 (stage 3, fixes 1). 11.5 and 11.9 (stage 3, fixes 2). 11.10 to 11.20 (stage 4, fixes 2). 11.21, 11.22 and 11.24 (stage 5). 11.23 (stage 5, fixes 1). 11.30 (stage 6). 11.31, 11.33, 11.36 and 11.34 without the block (stage 6, fixes 1). 11.26, 11.28, 11.29 and 11.32 (stage 6, fixes 1 with the block). 11.27, 11.35 and 11.37 (stage 6, fixes 2). 11.25 as written: stage 8 did not compare `delivery.md` with the file of the skill; the comparison that is recorded is of one run of stage 6, fixes 1, where they were identical |
 | 12 | Spanish: 12.5 (stage 4). 12.7, 12.21, 12.23 and 12.25 (stage 4, fixes 2). 12.4, 12.24, 12.26 and 12.27 (stage 5). 12.1 and 12.9 (stage 5, fixes 1). English: 12.4 and 12.26 (stage 5), 12.21 (stage 4, fixes 2) |
 | 13 | 13.1 (stage 1). 13.2, 13.4, 13.10 and 13.11 (stage 1, fixes 1). 13.3, 13.5 to 13.9, 13.13 and 13.14 (stage 1, fixes 2) |

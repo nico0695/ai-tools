@@ -87,6 +87,10 @@ The folder is then treated like the project itself: whether each edit asks for c
 permission mode. If you chose another base folder, authorize that one, and `~/.config/dossier` too, where the
 choice is saved.
 
+**Codex.** Start it with `--add-dir ~/Workspaces`. Without it, Dossier says that the data folder is not writable and
+saves nothing. If you chose another base folder, add that one, and `~/.config/dossier` too, where the choice is saved:
+`--add-dir` can be repeated. Only `codex exec`, with `--add-dir` for the base folder, was tried.
+
 If you prefer not to authorize a folder outside the project, ask for local mode in `init`. The data stays in
 the clone, and other clones do not find it by themselves.
 
@@ -121,6 +125,10 @@ for permission to read its reference files, and a session without an interface c
 in the same way as the base folder, or copy the skills into the worktree. Whether installing for your user avoids
 this permission was not tested.
 
+Codex does **not** find from a worktree the skills that are only in the main checkout, not versioned. You may see no
+error: in our test the agent edited the unit without reading the skill or checking the data, and answered that it was
+done. Copy the skills into the worktree. Neither that nor installing them for your user was tried with Codex.
+
 ## Uninstall
 
 The installer does not uninstall harnesses. Delete the two folders, `dossier` and `dossier-search`, from the
@@ -139,11 +147,12 @@ stays too:
 |---|---|
 | Platform | macOS |
 | Agent | Claude Code 2.1.358 with Sonnet, medium effort, in sessions without an interface |
+| Second agent | Codex CLI 0.175.0 with `gpt-6.1-terra`, medium effort, `codex exec`. A small selection, 25 sessions, with failures |
 | Scripts | `status.mjs` with Node.js 20.18.1. The installer with Node.js 20, 22 and 24 |
 
-**Not tested:** Codex, Linux, Windows, interactive sessions, checking PRs with the real `gh`, and an agent with the
+**Not tested:** most cases in Codex and any conversation of several turns there, Linux, Windows, interactive sessions, checking PRs with the real `gh`, and an agent with the
 skills installed for the user. What ran case by case, and what is still pending, is in
 [tests/dossier/results.md](../../../tests/dossier/results.md).
 
-**Known limits:** there are two, in
+**Known limits**, some of them only seen in Codex, are in
 [Tested and known limits](./USER-GUIDE.md#tested-and-known-limits).

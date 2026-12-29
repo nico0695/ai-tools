@@ -200,7 +200,8 @@ your request already said everything it needs. Moving data from local to shared 
   skill, the agent reviews.
 - Synchronize, back up or share your data between computers or people.
 - Import folders that existed before Dossier.
-- Lock files. Two sessions can work on one unit: the agent reads again before it edits, and stops if in doubt.
+- Lock files. Two sessions can work on one unit: in Claude Code the agent reads again before it edits, and stops if
+  in doubt. With Codex that is not enough: see [Tested and known limits](#tested-and-known-limits).
 - Uninstall itself. See [Uninstall](./README.md#uninstall) before you delete `.local/workspace/`: in local mode
   your data is inside it.
 
@@ -210,7 +211,9 @@ The versions that were tried are in [Tested](./README.md#tested).
 
 **Not tried:**
 
-- Codex, Linux and Windows.
+- Most cases in Codex: only a selection ran, with Codex CLI 0.175.0 and `gpt-6.1-terra`, with `codex exec`, and no
+  conversation of several turns.
+- Linux and Windows.
 - Interactive sessions.
 - Checking PRs with the real `gh`.
 - An agent with the skills installed for your user, and worktrees with that install.
@@ -222,6 +225,16 @@ Only a selection of the written cases ran in the last validation, and some instr
 
 **Known limits:**
 
+- In Codex, creating a file can silently replace one that someone else wrote a moment before. While a Codex session
+  works on a unit, do not let anything else write in it: another Codex session, a Claude Code session or any other.
+  This is narrower than what [What it does not do](#what-it-does-not-do) says for Claude Code.
+- In Codex, editing a file that changed keeps the change of the other session if it is in other lines, without
+  saying that it happened.
+- In Codex, the agent once tried to create a tag when asked to publish a version. The sandbox stopped it: do not
+  approve that request.
+- In Codex, the agent once read notes in a folder from before Dossier and quoted them in the new unit.
+- In Codex, from a worktree the skills of the main checkout are not found, and you may see no error: the agent once
+  edited a unit without the rules of Dossier and answered that it was done. See [Worktrees](./README.md#worktrees).
 - Sometimes a request to continue, or a search, ends with a line that announces the answer and does not give it.
   Ask again: nothing is changed.
 - Asked "what is waiting?", the agent once added a proposal to record a published release and close it, although

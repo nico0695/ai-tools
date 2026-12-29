@@ -182,8 +182,9 @@ pedido ya haya dicho todo lo necesario. Pasar los datos de local a compartido si
   skill de review, revisa el agente.
 - No sincroniza, respalda ni comparte tus datos entre computadoras o personas.
 - No importa carpetas anteriores a Dossier.
-- No bloquea archivos. Dos sesiones pueden trabajar en una unidad: el agente vuelve a leer antes de editar y
-  frena ante la duda.
+- No bloquea archivos. Dos sesiones pueden trabajar en una unidad: en Claude Code el agente vuelve a leer antes de
+  editar y frena ante la duda. Con Codex eso no alcanza: ver
+  [Probado y límites conocidos](#probado-y-límites-conocidos).
 - No se desinstala solo. Leé [Uninstall](./README.md#uninstall) antes de borrar `.local/workspace/`: en modo local
   tus datos están ahí.
 
@@ -193,7 +194,9 @@ Las versiones probadas están en [Tested](./README.md#tested).
 
 **No probado:**
 
-- Codex, Linux y Windows.
+- La mayoría de los casos en Codex: corrió solo una selección, con Codex CLI 0.175.0 y `gpt-6.1-terra`, con
+  `codex exec`, y ninguna conversación de varios turnos.
+- Linux y Windows.
 - Sesiones interactivas.
 - La consulta de PRs con el `gh` real.
 - Un agente con las skills instaladas para tu usuario, y los worktrees con esa instalación.
@@ -205,6 +208,17 @@ Ver [Pending](../../../tests/dossier/results.md#pending).
 
 **Límites conocidos:**
 
+- En Codex, al crear un archivo puede reemplazar sin avisar uno que otro escribió un momento antes. Mientras una
+  sesión de Codex trabaja en una unidad, no dejes que nada más escriba en ella: otra sesión de Codex, una de
+  Claude Code ni ningún otro. Es más estricto que lo que [Qué no hace](#qué-no-hace) dice para Claude Code.
+- En Codex, al editar un archivo que cambió se conserva lo de la otra sesión si está en otras líneas, sin avisar
+  que pasó.
+- En Codex, el agente una vez intentó crear un tag cuando se le pidió publicar una versión. El sandbox lo frenó:
+  no apruebes ese pedido.
+- En Codex, el agente una vez leyó notas de una carpeta anterior a Dossier y las citó en la unidad nueva.
+- En Codex, desde un worktree no se encuentran las skills del checkout principal, y puede que no veas ningún
+  error: el agente una vez editó una unidad sin las reglas de Dossier y contestó que estaba listo. Ver
+  [Worktrees](./README.md#worktrees).
 - A veces un pedido de continuar, o una búsqueda, termina con una línea que anuncia la respuesta y no la da.
   Volvé a pedirlo: no se cambia nada.
 - Ante "¿qué está en espera?", el agente una vez sumó la propuesta de registrar como publicada una release y
