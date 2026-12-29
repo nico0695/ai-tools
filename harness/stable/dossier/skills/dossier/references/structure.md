@@ -1,9 +1,10 @@
 # Structure
 
-How a unit is named, what its README says, what its state means and how it is linked. Also how side findings and ideas
-are written.
+How a unit is named, how its files are created, what its README says, what its state means and how it is linked. Also
+how side findings and ideas are written.
 
 - [Names](#names)
+- [New documents](#new-documents)
 - [The README of a unit](#the-readme-of-a-unit)
 - [States](#states)
 - [Side findings and ideas](#side-findings-and-ideas)
@@ -37,7 +38,8 @@ Inside a unit:
 - **Do not rename on your own.** If the PR, the commit of an `rN-wip` or the final version appears later, record it in the `Log` and keep the
   path. You may offer to rename a provisional release. After renaming, correct the references.
 - **Numbers.** Read the existing ones and take the next.
-  - Documents: list the folder again right before creating one, and never write over a file that exists.
+  - Documents: list the folder right before creating one, to take the number, and create it as
+    [New documents](#new-documents) says.
   - Folders: create them with `mkdir` without `-p`, after the folder that contains them, such as `stages/` or
     `handoff/`. Run only this, with the whole paths written in it, and see its result before the next step:
     `mkdir "<unit>/r2-01ddfe2" && ls "<unit>"`. **The folder is yours only if that command worked.** If it fails because the
@@ -45,6 +47,31 @@ Inside a unit:
     even if it is empty.
   - If that list, or another one right before saving the first file, shows that another round took the same number, yours,
     still empty, moves to the next. If both already have content, do not rename: say so, and tell them apart by the commit.
+
+## New documents
+
+A new file in a unit or in `backlog/` is created **only** with the script of this skill, with the content on standard input:
+
+```sh
+node <this skill's folder>/scripts/new-file.mjs "<absolute path>" <<'DOSSIER_EOF'
+<content>
+DOSSIER_EOF
+```
+
+**Never with the tool of your agent that creates or edits files, or with a shell redirection:** they can replace, without
+saying so, a file that another session has just created. The script creates only what does not exist. It creates no
+folders: make the one that is missing first. Once created, the file is edited as any saved file.
+
+| `result` | What to do |
+|---|---|
+| `created` | Go on |
+| `exists` | The file is of someone else. Read it and follow the rule for that kind of file, such as taking the next number, or reading `side-findings.md` or an area of `backlog/` and adding to it. If there is no rule for that kind, write nothing and ask. Never replace it |
+| `error` | Say why (`reason`). Without `partial`, nothing was created. With `partial`, the file was created and is incomplete: do not run the command again, which would answer `exists`. Say which file it is and ask |
+
+If the command cannot be run or is denied, do not create the file in another way: say so.
+
+This does not cover folders, what `init` and `configure` write, what another tool writes, such as `doc-writer` or a review
+skill, a copy or a move with `cp -n` or `mv -n`, or any edit.
 
 ## The README of a unit
 

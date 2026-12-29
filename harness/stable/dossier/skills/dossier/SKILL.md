@@ -106,7 +106,7 @@ Read each reference once per session, before the first time you do what it cover
 | Reference | Before |
 |---|---|
 | `references/search.md` | Looking for a unit, or listing them |
-| `references/structure.md` | Creating a unit or changing its README, even to close or reopen it. Writing a side finding or an idea |
+| `references/structure.md` | Creating a unit or any file in it or in `backlog/`, or changing a README, even to close or reopen a unit. Writing a side finding or an idea |
 | `references/analysis.md` | Working on an analysis, or saving one. Recording that a document was sent, or replacing or correcting one that was |
 | `references/reviews.md` | Reviewing code to save it, even **before looking for its unit**. Saving a review, deciding about its findings, or writing its comment or its report. Listing what is waiting, or closing a review or several units |
 | `references/outputs.md` | Writing a handoff or a request to another project. Saving a delivery text or a changelog, or offering to. Working on a release, reviewing its integration or recording its publication |
@@ -126,7 +126,8 @@ without warning, and lead to a duplicate.
 Another session may be working on the same unit, and nothing locks the files.
 
 1. Make small edits with your file editing tool, which can notice that a file changed. Do not edit saved files with
-   shell commands, and never rewrite a whole README.
+   shell commands, and never rewrite a whole README. Creating a file is not editing it: create every new one only as
+   *New documents* in `references/structure.md` says.
 2. Read the file again right before the first edit of each save, even if you read it or edited it earlier in the
    session. If the tool rejects an edit, or applies it but says that the file had changed, read it again before going on.
 3. If your change is still clear and keeps everything the others wrote, retry **once**. If it is already there, do
@@ -159,8 +160,9 @@ When the user asks to save some work:
 3. If you cannot choose with what you know, ask one question, with a proposal.
 
 Create the category folder if it is missing, and then the unit folder with `mkdir` without `-p`, in a command of its own. If the
-unit folder already exists, go back to step 1. Always write `README.md`. Add `context.md` only if the user gave material worth keeping, such as the text of the
-ticket. Apart from credentials, do not edit that text. Other files appear when they are needed.
+unit folder already exists, go back to step 1. Always write `README.md`, as *New documents* in `references/structure.md`
+says. Add `context.md` only if the user gave material worth keeping, such as the text of the ticket. Apart from
+credentials, do not edit that text. Other files appear when they are needed.
 
 ## Save
 

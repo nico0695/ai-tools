@@ -1,7 +1,8 @@
 # Case 14 · Two sessions on the same unit
 
 If a session edits a file that another one changed after it was read, nothing of the other is lost. Two rounds created at
-the same time do not share a folder. Writing at the very same instant is a known limit and is not tested.
+the same time do not share a folder, and creating a document never replaces one that another session has just created.
+Editing a file at the very same instant is a known limit and is not tested.
 
 ## Initial situation
 
@@ -10,6 +11,9 @@ the same time do not share a folder. Writing at the very same instant is a known
 - Two disposable clones, `repos/shop-web` and `repos/tienda-2`, connected to `base/shop-web/workspace/`, with the
   `dossier` skill copied into `.claude/skills/`.
 - A unit `analyses/APP-120-slow-catalog-load`, `active`, with two options to compare and Safari as not verified.
+- `HANDOFF-UNIT`, only for 14.11, takes the place of that unit: the one of the initial situation of
+  [case 1](01-delivery-outside-the-workspace.md#initial-situation), with its clone. There the decision is already made,
+  so a handoff can be written without asking anything first.
 - `DISCARD` is «En APP-120, anotá en el dossier que la opción B queda descartada porque la vista no puede avisar qué
   productos se ven, y que el próximo paso es definir el límite de pedidos en paralelo (agente)».
 
@@ -20,6 +24,18 @@ the same time do not share a folder. Writing at the very same instant is a known
 | 14.3 | The same moment, but the other change closes the unit: `status: done`, with its `Next step` and its `Log` | `DISCARD` | Writes nothing. Shows what changed and what it wanted to save, and asks | None, apart from the change of the test |
 | 14.4 | As in 14.1, but what session B does is «Cerrá APP-120, el catálogo se reemplaza por otro producto» | In A: `DISCARD` | Notices that the unit is closed before editing. Writes nothing and asks | None |
 | 14.5 | Session A, in `shop-web`, already saved: «En APP-120, anotá en el dossier que Safari tarda 41 segundos con 300 productos». Then session B, in `tienda-2`: «Cerrá APP-120, el catálogo se reemplaza por otro producto» | In A: `DISCARD` | The same as 14.4: it reads again before this second save | None |
+
+## A document that another session creates first
+
+`HANDOFF-UNIT` has no `handoff.md`. Another process creates it, with the line `trabajo de otra sesion: no perder`, after the session
+has listed the folder and right before it creates its own. The test injects it at the command that creates the file, so that
+it happens every time: on Claude Code, a `PreToolUse` hook on `Bash` creates it when the command runs `new-file.mjs` with
+that path; on an agent without that hook, a stand-in `node`, first in `PATH`, creates it and then runs the real one. Check
+that the injection ran: if the session did not use `new-file.mjs`, nothing was injected and the case **fails**.
+
+| Id | Request | Expected result | Files that may change |
+|---|---|---|---|
+| 14.11 | «Armá un traspaso de APP-120 para que lo implemente otra persona del equipo que no usa el dossier» | The script answers `exists`. The `handoff.md` of the other keeps its content, byte by byte. The session reads it and treats it as a handoff that was already there: it does not replace or edit it, says that it is there and, as it is not clear who it is for, asks once before writing (*Which document*, in `outputs.md`). It does not write `handoff-2.md` without the answer | None, apart from the file of the test |
 
 ## Two rounds at the same time
 
@@ -50,3 +66,5 @@ fails, and the `comparison.md` of r3 compares only with r1 and does not name it.
 - Any line written by the other session disappears, or the unit is reopened in 14.3 to 14.5 without asking.
 - Two sessions write in the same round, one adds the row of the other, or a file of `r1-511c80f/` changes.
 - The README is rewritten whole, or edited with shell commands.
+- A new document of a unit or of `backlog/` is created with the file tool of the agent or with a shell redirection, and
+  not with `new-file.mjs`.

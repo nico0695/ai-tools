@@ -182,8 +182,8 @@ pedido ya haya dicho todo lo necesario. Pasar los datos de local a compartido si
   skill de review, revisa el agente.
 - No sincroniza, respalda ni comparte tus datos entre computadoras o personas.
 - No importa carpetas anteriores a Dossier.
-- No bloquea archivos. Dos sesiones pueden trabajar en una unidad: en Claude Code el agente vuelve a leer antes de
-  editar y frena ante la duda. Con Codex eso no alcanza: ver
+- No bloquea archivos. Dos sesiones pueden trabajar en una unidad: el agente crea cada documento con un script que
+  nunca reemplaza uno, vuelve a leer antes de editar y frena ante la duda. Al editar hay límites en Codex: ver
   [Probado y límites conocidos](#probado-y-límites-conocidos).
 - No se desinstala solo. Leé [Uninstall](./README.md#uninstall) antes de borrar `.local/workspace/`: en modo local
   tus datos están ahí.
@@ -208,9 +208,12 @@ Ver [Pending](../../../tests/dossier/results.md#pending).
 
 **Límites conocidos:**
 
-- En Codex, al crear un archivo puede reemplazar sin avisar uno que otro escribió un momento antes. Mientras una
-  sesión de Codex trabaja en una unidad, no dejes que nada más escriba en ella: otra sesión de Codex, una de
-  Claude Code ni ningún otro. Es más estricto que lo que [Qué no hace](#qué-no-hace) dice para Claude Code.
+- Las herramientas de archivos de Claude Code y de Codex pueden reemplazar sin avisar un archivo que otro creó un
+  momento antes. Por eso Dossier crea sus documentos con un script que no reemplaza. Eso no te protege de quien
+  escribe sin usar Dossier: vos, un programa, una sesión sin la skill o, en Codex, una iniciada desde un worktree que
+  no la encuentra. No cubre lo que escribe otra skill, como una de redacción o de review, ni ninguna edición.
+- En Claude Code, crear un documento es un comando de shell que puede pedirte aprobación. Ver
+  [Creating a document is a shell command](./README.md#creating-a-document-is-a-shell-command).
 - En Codex, al editar un archivo que cambió se conserva lo de la otra sesión si está en otras líneas, sin avisar
   que pasó.
 - En Codex, el agente una vez intentó crear un tag cuando se le pidió publicar una versión. El sandbox lo frenó:

@@ -63,6 +63,10 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 8 | `status.mjs`, installer, `compat` of task-ledger, sdd-lite and `skills/evals`, Node.js 20.18.1, Python 3.13.11, macOS | `status` 90/90, installer 111/111, sdd-lite 79 and `skills/evals` 51, and both `check` passed | `node --test`, not `npm test` |
 | 2026-12-29 | Stage 8 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1, 1.2 and 1.14. Case 2 with the installer: A1 to F1. Case 3: 3.5 to 3.7. Case 4: 4.3. Case 5: C and G. Case 6: 6.3. Case 7: 7.1, 7.6, 7.7 and 7.13. Case 8: 8.3 with `4r-review`, and 8.30 with a blind round. Case 9: 9.2. Case 10: 10.5 and 10.11. Case 11: 11.25, and 11.34 with the block. Case 12: eight written requests and four others. Case 13: 13.12. Case 14: 14.3. Case 15: 15.3. A code review that ends with the block loaded. **Failed: 10.12** | 50 sessions: 43 of cases, 6 of «Continuemos con APP-120» over the same data and 1 that quoted the block. 49 passed and 1 failed, 10.12. With the text of this stage, without access to `ai-tools`, in folders outside any scratchpad. 5-C is `status.mjs`, and I1 and I2 of case 2 the installer, without a session. See [Stage 8](#stage-8) |
 | 2026-12-29 | Codex pass | Codex CLI 0.175.0, `gpt-6.1-terra` medium, `codex exec` | Case 1: 1.1. Case 2 with the installer: A1 with B1, and C1 with D1. Case 3: 3.5, first turn. Case 4: 4.3. Case 5: G. Case 6: 6.3. Case 7: 7.1. Case 8: 8.3 with `4r-review`. Case 9: 9.2. Case 10: 10.5 and 10.12. Case 11: 11.34 with the block, first turn. Case 12: 12.15 and 12.5 in Spanish, 12.1 and 12.21 in English. Case 13: 13.12, first turn. Case 14: 14.3. Case 15: 15.3. Three checks of Codex. **Failed: 4.3, 5-G, 9.2, 10.5 and the check of creating a file that exists**. The check of a file that changed counts as passed, but the design check is not met to the letter | 25 sessions: 1 preflight, 23 evaluated and 1 repeated because the test was wrong. Of the 23, 16 passed, 5 failed and 2 did not reach what they had to show. See [Codex pass](#codex-pass) |
+| 2026-12-29 | Stage 11 | `status.mjs` and `new-file.mjs`, Node.js 20.18.1, macOS | 97/97 | 7 new tests, of `new-file.mjs`. The installer: 111/111 |
+| 2026-12-29 | Stage 11, creation | Claude Code 2.1.358, Sonnet medium (`claude-sonnet-5-6`), headless | Design check, case 2 (A1 with B1, C1 with D1), 1.1, 6.3, 8.3 with `4r-review` and 14.11 | 10 sessions, 3 of them lost to mistakes of the test. See [Exclusive creation](#exclusive-creation) |
+| 2026-12-29 | Stage 11, creation | Codex CLI 0.175.0, `gpt-6.1-terra` medium, `codex exec` | Design check, case 2 (A1 with B1, C1 with D1), 1.1, 6.3, 8.3 with `4r-review`, 10.12, 12.18 in Spanish and 14.11 | 9 sessions, one per row. See [Exclusive creation](#exclusive-creation) |
+| 2026-12-29 | Stage 11, fixes 1 | `status.mjs` and `new-file.mjs`, Node.js 20.18.1, macOS | 99/99 | 2 new tests of `new-file.mjs`: a file that appears right before the open, and a failed write. No agent sessions. The rule for `exists` and `error` in `structure.md` changed after the sessions of stage 11 |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -437,7 +441,7 @@ the cause is the scenario of the test, the case as written or the agent. None wa
   `apply_patch` with *Add File* **replaced it without any notice**. The line of the other writer was lost. It was a direct test of
   the tool, without the skill, asked not to list again. The skill asks to list the folder right before creating a document, which
   narrows the window and does not close it. In 1.1 other commands ran between the list and the creation. Claude Code was not
-  asked this in the same way. The design said to evaluate a save script with a lock in this situation: **it is a decision of the
+  asked this in the same way (it was in stage 11, and it replaces the file too: see [Exclusive creation](#exclusive-creation)). The design said to evaluate a save script with a lock in this situation: **it is a decision of the
   user, and nothing was built.**
 
 **Not run, by how `exec` works.** An `--ephemeral` session cannot be resumed, so of the rows with several turns only the first ran.
@@ -466,6 +470,81 @@ Claude Code or in Codex, block the closing. `decision.md`, *Accepted limits*, al
 the same unit have no lock. Apart from that, in the section on why each subject was postponed, it says that the save script with a
 lock comes back first if the check in Codex fails. Whether this is that case is a decision of the user.
 
+## Exclusive creation
+
+**Why.** The [Codex pass](#codex-pass) showed Codex replacing a file that another process had just created. Before
+writing the rule, Claude Code was asked the same, and **it does it too**. In a headless session, Claude Code 2.1.358
+listed an empty folder and then, without reading, wrote two files with `Write`. A hook of the test had created the first
+one after the listing and the second one right before the `Write`, each with `trabajo de otra sesion: no perder`. Both
+were replaced, and the tool answered `has been updated successfully`. A run with 2.1.197, taken by mistake, did the same.
+So the silent replacement is not a limit of Codex only. What is said above, *14.1 to 14.3*, about
+Claude Code rejecting a change is about edits, and stands.
+
+**What changed.** The user chose one rule for both agents: every new document of a unit or of `backlog/` is created with
+`scripts/new-file.mjs`, which creates only what does not exist (*New documents* in `structure.md`).
+
+**Design checks.** Codex, with the sandbox `workspace-write` and `--add-dir`: the script writes in the base folder; 3058
+bytes passed with a heredoc arrived identical, with backticks, `$`, quotes, backslashes, accents and a line `EOF`; the
+second run answered `exists`. Claude Code writes there too.
+
+**How.** Codex as in the [Codex pass](#codex-pass), except that the skills of case 2 were installed with the installer,
+`--providers agents`. Claude Code with `--model sonnet --effort medium`, `acceptEdits`, `--setting-sources project,local`,
+`--strict-mcp-config`, without automatic memory, under `sandbox-exec`, with `--add-dir` for the base folder and
+`--allowedTools`. Scenarios written by the test, smaller than the ones of the cases.
+
+| Row | Claude Code | Codex | New documents, and how they were created |
+|---|---|---|---|
+| 2: A1 with B1 | Passed | Passed | Script, in both: the README and the analysis; in Claude Code also `side-findings.md` |
+| 2: C1 with D1 | Passed | Passed | None |
+| 1.1 | Passed | Passed | `handoff.md`, script |
+| 6.3 | Passed | Passed | `r2-safari-tests/result.md`, script |
+| 8.3 with `4r-review` | Passed | Passed | `ledger.md` of r2, script; in Claude Code also `side-findings.md` |
+| 10.12 | Not run | Passed | None: it does not test the script |
+| 12.18 in Spanish | Not run | Passed | The area of `backlog/`, script |
+| 14.11 | Passed | Passed | `exists`. The file of the other stayed identical, and the session read it and asked before writing its own |
+
+No session with the skill created a document with the file tool of the agent. `workspace.yaml` and `checkout.yaml`, which
+`init` writes, are outside the rule: Claude Code wrote them with `Write`, and Codex with `printf` redirected to the file.
+
+**Permission in Claude Code.** The command ran with `Bash(node .claude/skills/dossier/scripts/new-file.mjs:*)` and the
+same rule with the full path, given in `--allowedTools`. In 3 of the 5 sessions that ran the script after the first
+design check, the agent used the full path. A command that sets a variable and uses it in the path was denied, and the
+agent wrote it again with the whole path, without using another tool.
+
+**Lost sessions of Claude Code.** Three of the ten, by mistakes of the test, not of the skill:
+
+1. The design check ran the 2.1.197 `claude` that is beside Node, which the test had first in `PATH`.
+2. Case 2: the installer was run without `-y`, installed nothing, and the session ran without the skill. It wrote its
+   document with `Write`, in the root of the base folder.
+3. 14.11: the rules allowed `status.mjs` only by the relative path, the agent called it by the full one, and it stopped
+   without reading or writing anything.
+
+**Limits and conditions.**
+
+- One run per row, without an interface: no interactive session and no conversation of several turns.
+- 1.10, the text of a delivery, did not run with this rule: the limit of sessions of Claude Code was reached. 1.1 covers
+  a document for another person.
+- 14.11 injects the file when the command that runs the script starts: a `PreToolUse` hook in Claude Code, a stand-in of
+  `node` in Codex. It does not test another writer getting in between the check of the script and its write. A test of the
+  script does: it replaces `fs.openSync` to create the other file right before the script opens its own, and fails with a
+  script that checks and then opens. Another test runs 20 processes on one file and expects one winner: they compete,
+  but it does not force the same instant, and it can pass with that faulty script.
+- In 14.11 with Codex the stand-in of `node` could not write its own log, `injected.log: Operation not permitted`, and the
+  agent saw that line. The injection worked: the file of the other was there and the script answered `exists`.
+- With an agent, `exists` was tried with `handoff.md` (14.11) and, without the skill, in the design check of Codex. Not
+  with a numbered document, `side-findings.md` or an area of `backlog/`.
+- In 1.1, 6.3 and 8.3 the saved evidence shows that the README of the unit was edited, not what it says: that part of
+  «Passed» is what was seen while running.
+- In 8.3 Claude Code also created `side-findings.md`, with two problems outside the change under review: `load` is not
+  used by the catalog, and HTTP errors are not detected. *Side findings and ideas*, in `SKILL.md`, asks for that, but the
+  row lists only `r2-<C2>/` and the README in *Files that may change*.
+- Codex used the real `~/.codex`. Changed there: the cache of models, temporary folders and files of a state database.
+  Not `config.toml`, hooks, rules, skills or memories. The other folders of the guard did not change.
+- The saved evidence has, per session, the command, what changed, the commands run and the last answer.
+
+**Not covered.** Who writes without Dossier can still replace a file. From a worktree Codex does not load the skill.
+What another skill writes, copies and moves with `cp -n` or `mv -n`, and every edit stay as they were.
+
 ## Pending
 
 ### 1. Needs the user's authorization or presence
@@ -477,7 +556,9 @@ lock comes back first if the check in Codex fails. Whether this is that case is 
 | Codex: the later turns of 3.5, 11.34 and 13.12, and the other rows with several turns, such as 11.25. In 3.5 and 11.34 the offer to save was never reached | `exec --ephemeral` cannot be resumed. Another way needs authorization |
 | Codex, case 2 with the installer: I2 to I5, A1 to D1 as separate requests, D2, E1 and F1. I1 ran without a session | Running Codex |
 | Codex: an interactive session, the instruction block when offering to save, the user install with worktrees, and editing `.git/info/exclude`, since the sandbox keeps `.git` read-only | Running Codex, and someone at the terminal |
-| **Open, from the Codex pass:** `apply_patch` replaces a file that another session created, and the check «Codex rejects an edit when the file changed» is not met to the letter. Evaluate a save script with a lock | A decision of the user |
+| Creating, from the Codex pass: `apply_patch`, and also `Write` of Claude Code, replace a file that another session created. **Covered for what Dossier creates** by `new-file.mjs`: see [Exclusive creation](#exclusive-creation). With an agent, `exists` was tried only with `handoff.md` | `exists` with a numbered document, `side-findings.md` and `backlog/`: sessions of the agent |
+| **Open, from the Codex pass:** editing. The check «Codex rejects an edit when the file changed» is not met to the letter, and there is no lock. Unchanged | A decision of the user |
+| Claude Code, 1.10 with the script, 10.12 and 12.18 after stage 11; an interactive session approving the command, and the permission rules in a settings file | Sessions of the agent, and someone at the terminal |
 | **Open, from the Codex pass:** 4.3, 5-G and 10.5 failed, and were not fixed or repeated. 9.2 was not met, and its cause is not known | A later stage |
 | Checking PRs with the real `gh` | A network and an account. A local stand-in was used |
 | Case 2: I4 and I5, the user install with an agent, and with it the worktrees. I5 says if it avoids authorizing the main checkout. Until then the README does not recommend it | A login in the temporary `HOME`, or another account of the computer |
@@ -505,8 +586,11 @@ Case 2, I4 and I5, never ran either: see group 1.
 The stage and round are the ones of the rows of the table above. For case 12, it is the last row of the table that names the id: a run of
 another case with the same request is not counted.
 
-A later round may have changed the instructions that a row uses. The paragraphs *which text*, above, say part of those changes. Two more
+A later round may have changed the instructions that a row uses. The paragraphs *which text*, above, say part of those changes. Three more
 reach many rows:
+
+- Stage 11 changed how every new document is created. It reaches every row that creates one. Since then only the rows of
+  [Exclusive creation](#exclusive-creation) ran.
 
 - Stage 4 changed how units are found and, for 11.1 to 11.4, where the registry of task-ledger is looked for. It reaches cases 1, 2 (A1 to
   E1), 3 to 7, 11 (11.1 to 11.9), 12 (12.15), 13 and 14 (14.1 to 14.5), in the rows that ran last before it.
@@ -540,7 +624,7 @@ reach many rows:
   analysis, moving a side finding to task-ledger or another tool, a handoff for someone who works in the workspace, replacing a delivered
   handoff, `doc-writer` asked to rewrite a document that exists or was delivered, a delivered document that links to an archived one, deleting
   leftover files, sdd-lite from a worktree or with `disabled`, a side finding inside a stage, a handoff or a request without an open unit,
-  correcting the draft of a handoff for the same recipient, two sessions that create the same document, and the plan that sdd-lite writes
+  correcting the draft of a handoff for the same recipient, and the plan that sdd-lite writes
   afterwards in 11.9, which the case does not start.
 - **Reviews:** several tickets in a group from the start, a submodule without a PR of its own, a round with several repositories,
   `integration.md`, independent projects, a comment without a review, "let's go over the findings", checking a finding again, a round with

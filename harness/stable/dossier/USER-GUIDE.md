@@ -200,8 +200,9 @@ your request already said everything it needs. Moving data from local to shared 
   skill, the agent reviews.
 - Synchronize, back up or share your data between computers or people.
 - Import folders that existed before Dossier.
-- Lock files. Two sessions can work on one unit: in Claude Code the agent reads again before it edits, and stops if
-  in doubt. With Codex that is not enough: see [Tested and known limits](#tested-and-known-limits).
+- Lock files. Two sessions can work on one unit: the agent creates each document with a script that never replaces
+  one, reads again before it edits, and stops if in doubt. Editing has limits in Codex: see
+  [Tested and known limits](#tested-and-known-limits).
 - Uninstall itself. See [Uninstall](./README.md#uninstall) before you delete `.local/workspace/`: in local mode
   your data is inside it.
 
@@ -225,9 +226,12 @@ Only a selection of the written cases ran in the last validation, and some instr
 
 **Known limits:**
 
-- In Codex, creating a file can silently replace one that someone else wrote a moment before. While a Codex session
-  works on a unit, do not let anything else write in it: another Codex session, a Claude Code session or any other.
-  This is narrower than what [What it does not do](#what-it-does-not-do) says for Claude Code.
+- The file tools of Claude Code and Codex can silently replace a file that someone else created a moment before. That
+  is why Dossier creates its documents with a script that does not replace. It does not protect you from who writes
+  without Dossier: you, a program, a session without the skill or, in Codex, one started from a worktree that does not
+  find it. It does not cover what another skill writes, such as a writing or a review skill, or any edit.
+- In Claude Code, creating a document is a shell command that may ask for your approval. See
+  [Creating a document is a shell command](./README.md#creating-a-document-is-a-shell-command).
 - In Codex, editing a file that changed keeps the change of the other session if it is in other lines, without
   saying that it happened.
 - In Codex, the agent once tried to create a tag when asked to publish a version. The sandbox stopped it: do not

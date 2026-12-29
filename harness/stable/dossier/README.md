@@ -94,6 +94,34 @@ saves nothing. If you chose another base folder, add that one, and `~/.config/do
 If you prefer not to authorize a folder outside the project, ask for local mode in `init`. The data stays in
 the clone, and other clones do not find it by themselves.
 
+### Creating a document is a shell command
+
+Dossier creates every new document with its script `new-file.mjs`, not with the file tool of the agent: those tools, in
+Claude Code and in Codex, can replace without a word a file that another session has just created. The script only
+creates what does not exist.
+
+**Claude Code** may ask you to approve that command, depending on your permission mode. In our tests, without an
+interface, with `--permission-mode acceptEdits` and `--add-dir` for the base folder, these rules, given with
+`--allowedTools`, let it run the two scripts and write there:
+
+```text
+Bash(node .claude/skills/dossier/scripts/new-file.mjs:*)
+Bash(node /Users/you/app/.claude/skills/dossier/scripts/new-file.mjs:*)
+Bash(node .claude/skills/dossier/scripts/status.mjs:*)
+Bash(node /Users/you/app/.claude/skills/dossier/scripts/status.mjs:*)
+```
+
+The agent calls the scripts sometimes by the relative path and sometimes by the full one, and a rule for one form does
+not cover the other, so give both, for `new-file.mjs` and for `status.mjs`. With only the relative rule, calls to
+`status.mjs` by the full path were denied. A denial of `new-file.mjs` by its full path was not seen, because the
+sessions that called it that way had both rules. A command that set a variable and used it in the path of the document
+was denied once, with only the relative rule, and the agent wrote it again with the whole path. Adjust the paths if the
+skills are installed somewhere else. Writing these rules in a settings file, and approving the command in an
+interactive session, were not tried.
+
+**Codex** ran the script inside its sandbox, with `--add-dir` for the base folder. Only `codex exec` was tried, which
+cannot ask for approval.
+
 ## Daily use
 
 | To… | Ask, for example |
@@ -147,8 +175,8 @@ stays too:
 |---|---|
 | Platform | macOS |
 | Agent | Claude Code 2.1.358 with Sonnet, medium effort, in sessions without an interface |
-| Second agent | Codex CLI 0.175.0 with `gpt-6.1-terra`, medium effort, `codex exec`. A small selection, 25 sessions, with failures |
-| Scripts | `status.mjs` with Node.js 20.18.1. The installer with Node.js 20, 22 and 24 |
+| Second agent | Codex CLI 0.175.0 with `gpt-6.1-terra`, medium effort, `codex exec`. A small selection, 25 sessions, with failures, and 9 more on how documents are created |
+| Scripts | `status.mjs` and `new-file.mjs` with Node.js 20.18.1. The installer with Node.js 20, 22 and 24 |
 
 **Not tested:** most cases in Codex and any conversation of several turns there, Linux, Windows, interactive sessions, checking PRs with the real `gh`, and an agent with the
 skills installed for the user. What ran case by case, and what is still pending, is in

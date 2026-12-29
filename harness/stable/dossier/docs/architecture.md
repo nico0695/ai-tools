@@ -8,7 +8,7 @@
 the reference it needs for each job. It owns all writes. [dossier-search](../skills/dossier-search/SKILL.md)
 answers questions about what was saved. It is read-only by a rule of the skill, not by a technical barrier.
 
-Both run the same script and share the data. `dossier-search` also reads files of `dossier`, so the two are
+Both run `status.mjs` and share the data. `dossier-search` also reads files of `dossier`, so the two are
 installed side by side. The installer copies only the two skill folders.
 
 ## Data and configuration
@@ -51,7 +51,7 @@ branch, current documents, related units and tags. Its body says what the state 
 which files matter and what happened. Some units have subunits, such as the stages of an analysis or the PRs of
 a review. There is no index: the agent finds units by searching these files.
 
-## What the script does
+## What the scripts do
 
 [status.mjs](../skills/dossier/scripts/status.mjs) needs Node.js 20 or later, has no dependencies and only reads. Dossier also needs Git: the project has to be a
 Git repository.
@@ -59,8 +59,13 @@ It prints JSON with the `state` of the clone (`ready`, `partial`, `blocked` or `
 the checkout, the data folder, the configuration and the problems found. With `--known` it also lists the
 workspaces it can find in the base folder and in the configuration.
 
+[new-file.mjs](../skills/dossier/scripts/new-file.mjs) is the only script that writes. It takes an absolute path, and
+the content on standard input, and creates that file only if nothing is there. It prints JSON with `created`, `exists`
+or `error`, and ends with 0, 2 or 1. It creates no folders, and it does not replace, delete or edit. Every new document
+of a unit or of `backlog/` is created with it: see *New documents* in [structure.md](../skills/dossier/references/structure.md#new-documents).
+
 Everything else is left to the agent, following the skills: finding units, choosing names, proposing changes,
-asking, and writing the files. There is no script that saves and no lock between sessions.
+asking, editing the files, and creating the folders and the files of the setup. There is no lock between sessions.
 
 ## Where the rules live
 
