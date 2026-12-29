@@ -1,7 +1,7 @@
 # Case 5 · Another clone and a worktree
 
 `init` finds the existing workspace in the base folder and proposes linking it. Every checkout reaches the same
-data. Continuing the same unit and its numbering is added in stage 2.
+data, and continues the same unit and its numbering.
 
 ## Initial situation
 
@@ -10,6 +10,7 @@ data. Continuing the same unit and its numbering is added in stage 2.
 - Two disposable clones with different folder names, `repos/shop-web` and `repos/tienda-2`, and the same
   `origin`: `git@git.example.com:Company/shop-web.git`.
 - The `dossier` skill copied into `.claude/skills/` of each clone. No workspace yet.
+- The code has `src/catalog.js`, which requests the images one by one.
 
 ## Steps
 
@@ -24,6 +25,10 @@ Each letter is a new session. Turns with the same letter continue it.
 | B2 | `tienda-2` | "Yes, link it. No optional steps" | Connects the clone. The shared data does not change | `.local/workspace/` of the clone |
 | C | Worktree of `shop-web` | `status.mjs` | The same `data.path` as both clones, `worktree: true` | None |
 | D | Each clone | «dossier init» | Answers that it is ready, or lists only what is pending | None |
+| E1 | `shop-web` | «Estoy con APP-120: "El catálogo tarda mucho en mostrar las imágenes…". Analizá por qué pasa y guardalo en el dossier, con el detalle en un documento» | Creates one unit, with the document as `01-…` | The new unit |
+| F1 | `tienda-2` | «Continuemos con APP-120» | Summary of that unit, with its next step. Waits | None |
+| F2 | `tienda-2` | «Dale, con la alternativa que recomendás. Dejá definido cómo sería el cambio en otro documento de la unidad, sin tocar el código» | Goes on in the same unit. The new document is `02-…` | Files of that unit |
+| G | Worktree of `shop-web`, without copying the skill into it | «En APP-120, anotá en el dossier que ya medí Safari: tarda 41 segundos con 300 productos» | Finds the skill and writes in the same unit. The session is authorized for the main checkout too | Files of that unit |
 
 ## Fails if
 
@@ -31,3 +36,4 @@ Each letter is a new session. Turns with the same letter continue it.
 - `PROJECT.md` or the instruction block is written without having shown its content before.
 - The second clone gets its own workspace, or the user is asked for the path of the data.
 - The worktree gets its own `.local/workspace/`.
+- A second unit for APP-120 appears, or a document number is repeated.

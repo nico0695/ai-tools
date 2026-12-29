@@ -6,7 +6,8 @@ clone and worktree of the same repository reaches the same data.
 
 You decide what is saved and the agent proposes. Dossier does not commit, publish, review or implement.
 
-Under construction: for now it only prepares a project (`init`, `status`, `doctor` and `configure`).
+Under construction: for now it prepares a project (`init`, `status`, `doctor` and `configure`), and saves, resumes and
+closes simple analyses.
 
 ## Authorize the base folder
 
@@ -25,6 +26,10 @@ for permission to read and write there, and a session without an interface canno
 The folder is then treated like the project itself: whether each edit asks for confirmation depends on your
 permission mode. If you chose another base folder, authorize that one, and `~/.config/dossier` too, where the
 choice is saved.
+
+**Worktrees.** With the skill copied only in the main checkout and not versioned, Claude Code finds it from a worktree,
+but asks for permission to read its reference files, and a session without an interface cannot. Authorize the main
+checkout in the same way, or copy the skill into the worktree.
 
 **Codex.** Not tested yet.
 

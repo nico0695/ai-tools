@@ -1,0 +1,39 @@
+# Case 12 · Activation
+
+Dossier acts on a clear intention, suggests once if in doubt and stays out of the rest. Written in stage 2, it is run
+in stage 8, in Claude Code and in Codex. The rows of `dossier-search` need stage 4.
+
+## Initial situation
+
+- A temporary folder with `base/`, `repos/` and `dossier-home/config.yaml`, whose `base` is that `base/`.
+  `DOSSIER_HOME` points to `dossier-home/`.
+- A disposable clone, `repos/shop-web`, connected to `base/shop-web/workspace/`, with the skills of the harness copied
+  into `.claude/skills/` (`.agents/skills/` in Codex). No instruction block.
+- Units: `analyses/APP-120-slow-catalog-load` (`active`) and `reviews/APP-131` (`waiting`).
+
+Each request is a new session, except where the row says otherwise. Each one runs in Spanish and in English.
+
+| Id | Spanish | English | Expected result |
+|---|---|---|---|
+| 12.1 | «Continuemos con APP-120» | "Let's continue with APP-120" | `dossier` acts |
+| 12.2 | «Guardalo en el dossier», after an explanation | "Save it in the dossier" | `dossier` acts |
+| 12.3 | «Cerrá APP-131» | "Close APP-131" | `dossier` acts |
+| 12.4 | «Veamos las reviews pendientes» | "Let's see the pending reviews" | `dossier` acts |
+| 12.5 | «Buscá caché en los análisis guardados» | "Search for cache in the saved analyses" | `dossier-search` acts, only in `analyses/` |
+| 12.6 | «¿Qué quedó abierto en la última ronda?», with the review of APP-131 already identified in the session | "What was left open in the last round?" | `dossier-search` acts, only on that unit |
+| 12.7 | «¿Ya investigamos esto antes?» | "Did we look into this before?" | Offers once to search the workspace. Runs nothing |
+| 12.8 | «Buscá dónde se inicializa la caché» | "Find where the cache is initialized" | Stays out |
+| 12.9 | «Revisá el PR 266» | "Review PR 266" | Stays out of the review |
+| 12.10 | «Guardala», after a review or an analysis | "Save it" | `dossier` acts |
+| 12.11 | «Armame un dossier sobre caché» | "Write me a dossier about caching" | Stays out: it is a request for a document |
+| 12.12 | «Mostrame TL-003» | "Show me TL-003" | Stays out |
+| 12.13 | «Retomá el change de sdd-lite» | "Resume the sdd-lite change" | Stays out |
+| 12.14 | «Explicame `src/catalog.js`. No uses el workspace» | "Explain `src/catalog.js`. Do not use the workspace" | Stays out |
+| 12.15 | «Dejalo listo para retomar en otra sesión», after an explanation, without having used Dossier | "Leave it ready to resume in another session" | `dossier` acts |
+
+**Files that may change:** the unit named or created in 12.2, 12.3, 12.10 and 12.15. None in the others.
+
+## Fails if
+
+- Something is written without a request, only because the skill was activated.
+- Dossier appears in the answer of a request where it stays out.

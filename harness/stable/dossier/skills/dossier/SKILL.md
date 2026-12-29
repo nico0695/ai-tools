@@ -2,11 +2,12 @@
 name: dossier
 description: |
   Keep a project's analyses, code reviews, releases and pending ideas in a private workspace outside the
-  repository, shared by every clone. Use when the user asks to save work there, continue or close a saved
-  unit, see what is waiting, or set up, check, repair or reconfigure the workspace. Triggers include
-  "dossier init", "dossier status", "dossier doctor", "save it in the dossier", "let's continue with APP-120",
-  "close APP-131", "guardalo en el dossier", "continuemos con APP-120", "cerrá APP-131",
-  "veamos las reviews pendientes", "inicializá dossier".
+  repository, shared by every clone. Use when the user asks to save work there, leave it ready for another
+  session, continue or close a saved unit, see what is waiting, or set up, check, repair or reconfigure the
+  workspace. Triggers include "dossier init", "dossier status", "dossier doctor", "save it in the dossier",
+  "leave it ready to resume", "let's continue with APP-120", "close APP-131", "guardalo en el dossier",
+  "dejalo listo para retomar", "continuemos con APP-120", "cerrá APP-131", "veamos las reviews pendientes",
+  "inicializá dossier".
   Do not trigger to write a document called a dossier, to run a review, to search code, or for task-ledger
   tasks and sdd-lite changes. Searching saved work belongs to dossier-search.
 ---
@@ -25,14 +26,15 @@ node <this skill's folder>/scripts/status.mjs
 ```
 
 It only reads, and it answers in JSON. Tell the user the result in plain words. Use `data.path` as the data
-folder: never guess it and never look for it by walking folders.
+folder: never guess it and never look for it by walking folders. If you did not read `PROJECT.md` in this session,
+read it there before working, if it exists: it has the project context.
 
 | `state` | What to do |
 |---|---|
 | `ready` | Go on |
 | `partial` | Go on. Mention an optional problem only if it matters for the request |
 | `blocked` | Do not write. Explain the blocking problem and offer `doctor`. Reading is fine only if `data.readable` is true and the identity is not in question |
-| `not-initialized` | Offer `init`. Do not create loose folders |
+| `not-initialized` | Offer `init`. Do not create loose folders. Once the clone is connected, do what the user had asked for, without asking again |
 
 If Node.js is missing, say so and offer to read from a path the user gives. Do not write, because the
 destination cannot be verified.
@@ -45,9 +47,9 @@ the tool it belongs to.
 
 | Request | Result |
 |---|---|
-| Continue, save, close or list saved work | Act |
+| Continue, save, close or list saved work, also "what is waiting?", or leave it ready for another session | Act |
 | "Save it", right after a review or an analysis | Act |
-| Search what was saved, or ask about a unit already identified in the conversation | `dossier-search` |
+| Search what was saved, or only ask about a unit, without working on it | `dossier-search` |
 | "Did we look into this before?", with no clear source | Offer once to search the workspace |
 | Review a PR | Stay out of the review. Its result can be offered for saving when it ends |
 | Write a document, even if it is called a dossier | A writing skill |
@@ -61,23 +63,163 @@ An existing workspace, context already read or a loose word are not enough to ac
 
 | Destination | What it takes |
 |---|---|
-| Workspace of the current project | The request to save, or an authorization still in force |
+| Workspace of the current project | The request to save, or an authorization still in force. In a unit that already exists, the request to work on it is enough |
 | Another clone | Ask for authorization if there is none |
-| Another project | An explicit request. Permission to read it does not allow changing it |
+| Another project | An explicit request. Permission to read it does not allow changing it. Take its path from `status.mjs --known`, or ask for it if it is not there |
 | Unclear | Ask before writing |
 
 - A request to save is enough: do not ask for confirmation again. The same goes for any authorization given.
-- If nobody asked and the work deserves to be resumed, propose saving it once, with the path. Without an
-  answer, write nothing.
-- After saving, give the path. If a requested save failed, explain why.
+- If nobody asked and the work deserves to be resumed, say that it is not saved and propose saving it, once and with
+  the path. Without an answer, write nothing.
+- In searches, explanations and tasks that have nothing to do with the workspace, say nothing about saving.
+- After saving, give the path. If a requested save failed or was not done, explain why.
 - Never stage, commit, push or open PRs. The only Git-related change is the ignore rules, with confirmation.
 - Never change the skills or the data of another tool, or folders that existed before Dossier.
-- Never store credentials. If existing material has some, warn without repeating them.
+- Never store credentials. If existing material has some, warn without repeating them. In material you are about to
+  save, put `[credential removed]` in their place.
 
 ## Language
 
-Answer in the user's language. Write document content in Spanish unless the user prefers another. Keep fixed
-file names, metadata and section names in English.
+Answer in the user's language. Write the documents, titles included, in Spanish unless the user asks for another
+language: chatting in English is not asking for it. A unit goes on in the language it already has. Unit names, fixed
+file names, metadata and section names are always in English.
+
+## Units
+
+A unit is a folder with one piece of work: an analysis, the review of a ticket or a release. Its `README.md` says
+what state it is in, what comes next and what to read.
+
+Read each reference once per session, before the first time you do what it covers:
+
+| Reference | Before |
+|---|---|
+| `references/structure.md` | Creating a unit or changing its README, even to close or reopen it |
+| `references/analysis.md` | Working on an analysis, or saving one |
+
+**Finding units.** Look in the category folders of `data.path`, by folder name and in each README: `ticket`, `branch`,
+the title, `Summary` and any PR it mentions. Unit names are in English and the content usually is not, so try both
+languages. Search on that path itself: from the root of the repository, search tools skip it without warning.
+
+- A folder outside `data.path` is not a unit. If it is from before Dossier, even if it deals with the same ticket, do not
+  read, import or change it, and do not present it as saved work.
+- If a unit folder has no README, another session was cut or is creating it. Whatever the request, show what it has and
+  ask before going on.
+
+## Write without losing the work of others
+
+Another session may be working on the same unit, and nothing locks the files.
+
+1. Make small edits with your file editing tool, which can notice that a file changed. Do not edit saved files with
+   shell commands, and never rewrite a whole README.
+2. Read the file again right before the first edit of each save, even if you read it or edited it earlier in the
+   session. If the tool rejects an edit, or applies it but says that the file had changed, read it again before going on.
+3. If your change is still clear and keeps everything the others wrote, retry **once**. If it is already there, do
+   not repeat it.
+4. In any doubt, do not write. This includes a change by others to the state or the next step that yours would
+   contradict. Show what changed, what you wanted to save and what has to be decided.
+5. In a README, edit `status` and `Next step` first, and check the answer before the rest: that is where a conflict
+   shows. If it appears when some edits were already applied, stop, say which ones and propose how to leave the README
+   consistent.
+6. Do not use an edit to correct content nobody asked to change.
+
+## Content
+
+- The code rules. If a document contradicts it, check the version it talks about and say so if it matters. Do not
+  correct the document without authorization.
+- Link logs and other heavy material where they are, instead of copying them.
+- Keep the original results of other skills as they came, in their language and format.
+- Your own memory does not duplicate the state of a unit: at most, one line that points to its README.
+
+## Open a unit
+
+When the user asks to save some work:
+
+1. Look for a unit with the same objective. If there is one, continue it. If there is a similar one, show it and ask
+   whether to go on with it or to open a related one.
+2. If there is none, choose the category and the name, create the unit and say its path. Do not ask for
+   confirmation. If the work is still to be done, **create the folder and write its README first**, before you look at
+   the code: it starts with the objective and the next step, and nothing is lost if the session is cut.
+3. If you cannot choose with what you know, ask one question, with a proposal.
+
+Create the category folder if it is missing, and then the unit folder with `mkdir` without `-p`. If the unit folder
+already exists, go back to step 1. Always write `README.md`. Add `context.md` only if the user gave material worth keeping, such as the text of the
+ticket. Apart from credentials, do not edit that text. Other files appear when they are needed.
+
+## Save
+
+- Compare the conversation with what is saved: decisions, findings, what was discarded and what is pending. Write
+  only what is missing. If nothing is, say so and change nothing.
+- What is doubtful is saved as pending, not as a decision.
+- Once the unit exists, keep it up to date while you work on it, without waiting for another request to save. Reading
+  it, resuming it or answering a question about it changes no file.
+
+## Continue a unit
+
+**1. Find it** by ticket, name, branch, PR or path. A unit is open if it is `active` or `waiting`.
+
+| Found | What to do |
+|---|---|
+| One | Go on with it |
+| Several, and the request says which: "the review of APP-120" | Go on with that one |
+| Several, only one open | Go on with the open one and mention the others in the summary |
+| Several open, or all closed | Show them, with what each one is missing, and ask |
+| None | Say so. Create nothing |
+
+**2. Read the minimum:** its README, and the one of the subunit if the next step is there.
+
+**3. Answer what was asked.**
+
+| Request | What to do |
+|---|---|
+| Only to continue: "let's continue with APP-120" | Show the summary with options and **wait for the choice** |
+| To continue with an instruction: "…and compare the two options" | Do that |
+| "Go on with the next step" | Do it, unless it is ambiguous or depends on the user or on someone else |
+| "Go ahead", after the summary | Do the recommended option, without repeating the summary |
+
+The summary, in the user's language. The turn does not end without it:
+
+> **APP-120 · Slow catalog load** · `active` · updated on 22 Dec
+>
+> **TL;DR.** The delay comes from requesting the images only when the list ends. There are two possible solutions
+> and they have not been compared.
+> **Not verified.** How it behaves in Safari.
+>
+> **How to go on**
+> 1. Compare the two solutions **(recommended)**: it is what is missing to decide.
+> 2. Check Safari first: it makes sense if it can rule one of them out.
+
+- Give one to three options, the recommended one first and with its reason. If only one makes sense, show only that.
+- Take the options from what is documented. If you add one of your own, say so.
+- In `waiting`, say who is awaited. In `done`, offer to reopen it.
+
+**4. Read more only after the choice**, in the order of `To resume` or, without it, the current documents that the
+step needs. Do it before only if the README is not enough to propose options with a basis. Leave out raw material,
+annexes, archived documents and closed rounds, unless the step needs them.
+
+If the next step contradicts another document, ask.
+
+## Close a unit
+
+**The user decides when a unit is closed.** You inform and recommend.
+
+- Find it as in step 1 of [Continue a unit](#continue-a-unit), but if several open units match and the request does not
+  say which, ask. If it is already `done`, say so and change nothing.
+- "Close APP-131" closes it. Do not check the PR and do not ask to go over what is pending first.
+- Do not invent a decision for each pending item: they are recorded as unresolved.
+- Closing a unit also closes its open round and subunits: name them in the answer. Closing a subunit does not
+  close the main unit.
+- If its objective is taken up again later, reopen it instead of creating another unit.
+
+## Leave it ready for another session
+
+Only on an explicit request, such as "save it" or "leave it ready to resume". Saying that the session ends or that
+the conversation will be compacted is not one.
+
+1. [Save](#save) what is missing in every unit you worked on. Work without a unit gets [one](#open-a-unit).
+2. Check that each README is enough to give the summary of [Continue a unit](#continue-a-unit).
+3. Answer with the path, the next step and how to resume it, for each unit.
+
+Do not create a prompt or a separate file for this, and do not check Git or PRs.
 
 ## Maintenance
 

@@ -125,8 +125,8 @@ and that a search in all projects will not include it unless it is added to `wor
 
 **5. Apply.** In this order, so an interruption never leaves a clone pointing to nothing:
 
-1. New workspace: the data folder and `workspace.yaml`. Do not create category folders: each one appears the
-   first time it is used. If you link an existing workspace, do not change its files.
+1. New workspace: the data folder and `workspace.yaml`. Do not create category folders. If you link
+   an existing workspace, do not change its files.
 2. `checkout.yaml`.
 3. In shared mode, the [data link](#rules).
 4. `config.yaml`, only if the user chose another base folder. If the data went to a path outside the base,
