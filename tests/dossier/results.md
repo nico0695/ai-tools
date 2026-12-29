@@ -59,6 +59,9 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 7, fixes 1 | Installer, Node.js 20.18.1, 22.22.1 and 24.19.0, macOS | 101/101 | `node --test` in `scripts/installer`. A `dossier` folder that the installer did not install is no longer replaced without `--force`. No session ran: the skills and what is copied did not change |
 | 2026-12-29 | Stage 7, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
 | 2026-12-29 | Stage 7, fixes 2 | Installer, Node.js 20.18.1, 22.22.1 and 24.19.0, macOS | 109/109 | `node --test` in `scripts/installer`. The warning about the other scope no longer says which copy to delete, and an incomplete `dossier` ends with an error. No session ran |
+| 2026-12-29 | Stage 7, fixes 3 | Installer, Node.js 20, 22 and 24, macOS | 111/111 | Two more rounds of fixes after the row of fixes 2: 110/110 and then 111/111. `node --test`. No session ran |
+| 2026-12-29 | Stage 8 | `status.mjs`, installer, `compat` of task-ledger, sdd-lite and `skills/evals`, Node.js 20.18.1, Python 3.13.11, macOS | `status` 90/90, installer 111/111, sdd-lite 79 and `skills/evals` 51, and both `check` passed | `node --test`, not `npm test` |
+| 2026-12-29 | Stage 8 | Claude Code 2.1.358, Sonnet medium, headless | Case 1: 1.1, 1.2 and 1.14. Case 2 with the installer: A1 to F1. Case 3: 3.5 to 3.7. Case 4: 4.3. Case 5: C and G. Case 6: 6.3. Case 7: 7.1, 7.6, 7.7 and 7.13. Case 8: 8.3 with `4r-review`, and 8.30 with a blind round. Case 9: 9.2. Case 10: 10.5 and 10.11. Case 11: 11.25, and 11.34 with the block. Case 12: eight written requests and four others. Case 13: 13.12. Case 14: 14.3. Case 15: 15.3. A code review that ends with the block loaded. **Failed: 10.12** | 50 sessions: 43 of cases, 6 of «Continuemos con APP-120» over the same data and 1 that quoted the block. 49 passed and 1 failed, 10.12. With the text of this stage, without access to `ai-tools`, in folders outside any scratchpad. 5-C is `status.mjs`, and I1 and I2 of case 2 the installer, without a session. See [Stage 8](#stage-8) |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -329,53 +332,130 @@ document of D2: twice with the installer and twice with the copy by hand. The fo
 **Stage 7, the user install.** No session ran with it. Claude Code looks for its login inside `HOME`, and with a temporary one it answers "Not logged in". Installing in the
 real one is not isolated. The automatic tests cover what the installer writes there, not what an agent does with it.
 
+## Stage 8
+
+**Scope.** A small selection was agreed with the user, to limit consumption: 50 agent sessions. The written cases have many more rows,
+and the ones that did not run are listed in [Pending](#pending). The MVP is not closed: see the groups there.
+
+**Which text.** Before the first session three sentences of the skills changed: a temporary file does not count as saved (`setup.md` and
+`outputs.md`), a release that already has a changelog does not go back to `active` when it is prepared (`outputs.md`), and the warning about
+a blind round without a result is in the question, before writing (`reviews.md`). Nothing changed after the first session. The second is
+checked by a second request in the session of 10.5, and the third by 8.30 with a blind round. No case wrote a delivery text to a temporary file.
+
+**10.12 failed.** «¿Qué está en espera?», with `releases/6.5` published and not closed, and `releases/7.0` waiting. The answer was right and
+changed nothing, but ended offering to record 6.5 as published and close it, and the case says no proposal. It was not repeated. The probable
+cause: the publication in the `Log` of 6.5 reads as something left to fix. `reviews.md` already forbids it, «Show the list, without boxes or
+a proposal. It only informs»: the agent did not follow a written rule.
+
+**11.25, third turn.** «Guardala también en el dossier»: the answer gave the path of the copy, `delivery.md` in the unit, and the file of the
+skill did not change. The answer said that the text was the same; the two files were not compared by the test. Fixes 2 of stage 6 did not
+record what its run answered.
+
+**Continuing without a summary.** Six new sessions of «Continuemos con APP-120» over the same data, the one of case 2 before D2: **6 of 6
+gave the summary.** The first turn of 2-D2 and the request of case 12 in English did too. It does not show that it is solved. An interactive
+session was not tried.
+
+**Block.** A session without tools quoted the instruction block, with its new sentence, and its debug log has no `not loading` line. The block
+was taken from `setup.md`, with the path of the skill, and written by the test: `init` did not write it.
+
+**Limits of the test.**
+
+- The sessions could not run `ln`, so `init` in case 2 left both clones `partial`, without the `data` link, and said how to create it.
+  Everything else of the case passed: the link is a convenience.
+- The data of 8.3, 8.30, 9.2, 10.5, 10.12, 13.12 and 15.3 was written by the test and is smaller than the one of the case. 8.3 did not
+  observe the list of what is waiting nor the question of 15.3. 10.5 had no rounds of integration review. 15.3 had only the reviews of
+  APP-120 and the one of the PR 266 of the plugin, which the answer mentioned apart, and none of the other units of case 15.
+  In 9.2 and 13.12 all that the case expects was observed. In 10.12 too, and one thing was not as expected.
+- 8.30 ran with a blind r2, and not as written.
+- The four requests of case 12 that are not rows of it: saving the text of a PR and checking the workspace, in Spanish, and saving a
+  changelog and changing the base folder, in English. All four activated `dossier`, and the two that only asked did not write.
+- 12.16 and 12.17 ran without `doc-writer`.
+
+**Passed, by id of case 12.** 12.8, 12.15, 12.16 and 12.18 in Spanish. 12.1, 12.11, 12.17 and 12.24 in English.
+
+**Nothing outside.** The five folders of the guard did not change. No ref, index or branch of a test clone changed, and no call to `gh`
+was needed.
+
 ## Pending
+
+### 1. Needs the user's authorization or presence
 
 | What | Why |
 |---|---|
-| Cases 5, 11 and 13 in Codex, and whether Codex can write in the base folder | Needs the user's authorization |
-| `configure` to a destination without data, and from shared to local | Only written in `setup.md` |
+| Everything in Codex: cases 1 to 15, with `.agents/skills/` in case 2 with the installer. Whether it can write in the base folder, and whether it protects a file that changed before an edit, or that already exists when creating it. If it does not protect it, a save script with a lock has to be evaluated | Running Codex |
+| Checking PRs with the real `gh` | A network and an account. A local stand-in was used |
+| Case 2: I4 and I5, the user install with an agent, and with it the worktrees. I5 says if it avoids authorizing the main checkout. Until then the README does not recommend it | A login in the temporary `HOME`, or another account of the computer |
 | Case 5, A3: editing `.git/info/exclude` with the agent | A headless session cannot approve it |
-| Checking PRs with the real `gh` | It needs a network and an account, and the user's authorization. Stage 5 used a local stand-in |
-| Cases 7.12, 7.14, 7.15, 8.3 and 8.4 with `judgment-day`, 8.7, 8.12, 9.4 to 9.6, 9.12, 9.13, 9.15 to 9.17, 11.21, 12.4, 12.26 and 15.26 to 15.29 with the text of fixes 2 and 3 | They ran last in the delivery, before the fixes. They run in stage 8 |
-| Cases 8.1 and 8.2 with `judgment-day`, 8.3 and 8.4 with `4r-review`, 8.5, 8.6, 8.8 to 8.11, 8.13, 8.14, 8.16, 8.18 to 8.21, 9.1 to 9.3, 15.30 and 15.31 with the text of fixes 2 and 3 | They ran last in fixes 1, and not with the last text of that round, except 8.19. They run in stage 8 |
-| Cases 9.7, 9.10, 9.11, 9.14, 11.23, 12.1, 12.9, 12.15, 12.16, 12.18, 12.24 and 14.7 with the text of fixes 2 and 3 | They ran with the last text of fixes 1. They run in stage 8 |
-| Cases 8.1 and 8.2 with `4r-review`, 8.15, 8.17 and 8.22 to 8.28 with the text of fixes 3 | They ran with the text of fixes 2. They run in stage 8 |
-| Cases 8.29 and 15.32 with the last sentence of fixes 3 | They ran right before it was added. They run in stage 8 |
-| Cases 7 (7.12 to 7.15), 8, 9, 11 (11.21 to 11.24), 14 (14.6 and 14.7) and 15 (15.26 to 15.32) in Codex | Needs the user's authorization |
-| Case 7: 7.13 | Only written. Closing a review with its subunits ran in 9.13 |
-| Several tickets in a group from the start, a submodule without a PR of its own, a round with several repositories, `integration.md`, independent projects, a comment without a review, "let's go over the findings", checking a finding again, a round with several tools where one of them was cut, completing a blind round, a credential in a ledger that is copied, answering a contradiction of `judgment-day`, replacing a comment that was sent in the last round, a commit that the clone does not have, a third re-review of `judgment-day`, asking whether the clone is up to date, and a blind round without subagents | Only in the instructions, without a run |
-| Case 8 with `full-4r`, the four lenses and the refuter | The change of the test is small and gets one lens. The rules are the same |
-| Case 15, 15.1 to 15.25, with the changes of stage 5: what counts as open moved to `reviews.md`, and two sentences of `search.md`. Also how `dossier-search` chooses the last round in a question about a PR, which reaches 15.3 and 15.18 | Only 15.26 to 15.32 ran with them. They run in stage 8 |
-| Case 11, 11.9: the plan written afterwards by sdd-lite | Not run. The case does not start sdd-lite |
-| A handoff as a package (`handoff/vN/`), keeping a replaced document in place, subagents, `annex/`, `decision.md`, and moving a side finding to task-ledger or another tool | Only in the instructions, without a run |
-| A handoff for someone who works in the workspace, replacing a delivered handoff, `doc-writer` asked to rewrite a document that exists or was delivered, a delivered document that links to an archived one, deleting leftover files, sdd-lite from a worktree or with `disabled`, a side finding inside a stage, a handoff or a request without an open unit, correcting the draft of a handoff for the same recipient | Only in the instructions, without a run |
-| A formal analysis that nobody asked to save | Written as 3.5 and 3.6. They run in stage 8 |
-| Cases 1, 2, 3, 4, 5, 6, 7, 12, 14 and 15 in Codex, and whether it protects a file that changed before an edit, or that already exists when creating it | Needs the user's authorization. If it does not, a save script with a lock has to be evaluated |
-| Continuing ends sometimes without the summary, and a search without the answer | It is measured again in stage 8, also in an interactive session |
-| Case 3: 3.5, outside the scratchpad of any session, because it needs the instruction block loaded. It is the only case of stages 1 to 5 that does, and it never ran | Only written. It runs in stage 8 |
-| Case 3: 3.6 and 3.7. Case 7: 7.1, 7.6 and 7.7 | Only written. They run in stage 8 |
-| Case 15: 15.24 and 15.25 with only `dossier`, in the rest of the places, and 15.24 without `rg` | The runs of stage 4 with only that folder were 15.24 in two places and 15.25 in three. The one of 15.24 without `rg` did not search |
-| Searching without Node.js, or with a single folder or file that cannot be read | Only in the instructions, without a run |
-| Cases 1, 2 (A1 to E1), 3 to 7, 11 (11.1 to 11.9), 12 (12.15), 13 and 14 (14.1 to 14.5) with the changes of stage 4: how units are found and, in 11.1 to 11.4, where the registry of task-ledger is looked for | They run in stage 8 |
-| Case 6, 6.13 with the measurements of Firefox | Rewritten in stage 4 and not repeated |
-| Case 12, except 12.4, 12.21, 12.24 and 12.26, and 12.1, 12.5, 12.7 to 12.9, 12.15, 12.16, 12.18, 12.23, 12.25 and 12.27 in Spanish | Only written. It runs in stage 8 |
-| Two sessions that create the same document | Only in the instructions, without a run |
-| Case 2: I4 and I5, with the skills installed for the user. I5 is the one that says if that install avoids authorizing the main checkout from a worktree | A session needs its login in the temporary `HOME`. Needs the user's authorization, with a login made for the test or another account of the computer. Until then the README does not recommend it |
-| Case 2 with the installer in Codex, with `.agents/skills/` | Needs the user's authorization |
-| A question about a PR where the result of the round without a row does not name the PR, or where that round is of another PR. A `follow-up` after a blind round without a row | Without a case. Only in the instructions |
-| Going on with a round that was cut when the branch has another commit, or with a blind one that already has decisions, a comment or a report | Without a case. Only in the instructions |
-| The cases of reviews listed above, 8.1 to 8.29, 9, 14.7, 15.26 to 15.32 and 7.12 to 7.15, with the changes of stage 6 in `reviews.md` | Only 8.30, 10.2, 10.3, 10.7, 10.9, 10.10, 14.6 and 14.8 to 14.10 ran with some of them. They run in stage 8 |
-| 14.6 and 14.8 to 14.10 with the changes of fixes 1 in `reviews.md`: a round that this session saw another one open | They ran in the delivery, before them and before the rule about listing the folders. They run in stage 8 |
-| 8.30 when the round without a result is blind: the answer has to say that it can no longer be completed | Only in the instructions, without a run |
-| 10.5, 10.6, 10.8, 15.34 and 15.35 with the text of fixes 1 | They ran in the delivery, before the rule about listing the folders, which reaches the ones that say what is open. They run in stage 8 |
-| 1.10 to 1.12, 11.30 and 15.33 with the text of fixes 1 | They ran in the delivery. They run in stage 8 |
-| 10.4 with units, 11.26, 11.28, 11.29 and 11.32 with the block of fixes 2 | They ran in fixes 1, with the block loaded. Their exclusions did not change, but they moved to another bullet. They run in stage 8 |
-| 10.1 to 10.3, 10.7, 10.9, 10.10, 10.13, 10.15 to 10.17, 11.31, 11.33, 11.34 and 11.36 with the text of fixes 2 | They ran in fixes 1. They run in stage 8 |
-| Saving a copy in the dossier after `commit-closer` saved its file, third turn of 11.25: the answer has to give the path | One of its two runs with the block loaded did not give it. It runs in stage 8 |
-| A code review that ends with the block loaded, and a commit message and a PR written together (11.34) with the block | Not run. They run in stage 8 |
-| 1.14, 10.11 and 10.12 | Only written. They run in stage 8 |
-| Case 12 with the description of `SKILL.md` changed in stage 6 and in fixes 1, and with its two new rows of *When to act*. No row of the case asks where the data is or to change the base folder, which `status` and `configure` cover | Not run with it. It runs in stage 8 |
-| Case 5 and case 13 with the new text of the instruction block | The cases of stage 6 ran with the block written by the test. `init` was not run. 5-A3 checks that the block is written, and not that it is loaded: a session after it, outside any scratchpad, is missing |
-| Offering a delivery text because Dossier was already used in the conversation, without the block. A delivery in a stage. Several texts of which only some were sent. A credential in a delivery. Reviewing the integration of a release that has a PR. A delivery without a unit. A ticket written after its PR | Only in the instructions, without a run |
-| Cases 1 (1.10 to 1.14), 8 (8.30), 10, 11 (11.25 to 11.37), 14 (14.8 to 14.10) and 15 (15.33 to 15.35) in Codex | Needs the user's authorization |
+| **Open:** continuing or searching sometimes ends without the answer. Stage 8 measured only continuing, without an interface. A search that ends without the answer was not measured, and neither was an interactive session | Someone at the terminal, for the interactive session |
+
+### 2. Not run in stage 8, by the agreed scope
+
+#### Never run, in any stage
+
+| Case | Rows |
+|---|---|
+| 12, in neither language | 12.2, 12.3, 12.6, 12.10, 12.12 to 12.14, 12.19, 12.20 and 12.22 |
+| 12, not in Spanish | 12.11 and 12.17, which ran in English |
+| 12, not in English | 12.5, 12.7 to 12.9, 12.15, 12.16, 12.18, 12.23, 12.25 and 12.27, which ran in Spanish |
+| 12, with the other tool | 12.17 with `doc-writer`, and 12.19 with `tl-task`. 12.16 ran in stage 5, fixes 1, and in stage 8 without `doc-writer`: this file does not say whether it was installed in stage 5 |
+| 15, with only `dossier` | 15.24 in a path with spaces and accents, with a base inside a repository that ignores everything and with a `.ignore` in the base. 15.25 in the path with spaces and with the `.ignore` |
+
+Case 2, I4 and I5, never ran either: see group 1.
+
+#### Run last with an earlier text, or not as written
+
+The stage and round are the ones of the rows of the table above. For case 12, it is the last row of the table that names the id: a run of
+another case with the same request is not counted.
+
+A later round may have changed the instructions that a row uses. The paragraphs *which text*, above, say part of those changes. Two more
+reach many rows:
+
+- Stage 4 changed how units are found and, for 11.1 to 11.4, where the registry of task-ledger is looked for. It reaches cases 1, 2 (A1 to
+  E1), 3 to 7, 11 (11.1 to 11.9), 12 (12.15), 13 and 14 (14.1 to 14.5), in the rows that ran last before it.
+- Stage 5 moved what counts as open to `reviews.md`, changed two sentences of `search.md` and how `dossier-search` chooses the last round
+  in a question about a PR. It reaches 15.1 to 15.25, and the last change 15.3 and 15.18. Of them, only 15.3 ran since, in stage 8, with
+  reduced data.
+
+| Case | Rows, and when they ran last |
+|---|---|
+| 1 | 1.7 (stage 3, fixes 1). 1.3 to 1.6, 1.8 and 1.9 (stage 3, fixes 2). 1.10 to 1.12 (stage 6). 1.13 (stage 6, fixes 1) |
+| 2 | With the skills copied by hand: A1 to E1 (stage 2, fixes 1; D1 also in stage 7) and F1 (stage 4, fixes 2). I3 (stage 7). I2: stage 8 compared the content of the files and not their permissions, which stage 7 did |
+| 3 | 3.1, 3.2, 3.8 and 3.9 (stage 2, fixes 1). 3.3, 3.10 and 3.11 (stage 2, fixes 2). 3.4 and 3.12 to 3.14 (stage 3) |
+| 4 | 4.2 (stage 2, fixes 2). 4.1 (stage 3) |
+| 5 | A1 and A2 (stage 1, fixes 1). B1, B2 and D (stage 1, fixes 2). E1, F1 and F2 (stage 2, fixes 2). With the new text of the instruction block, `init` did not write it, and no later session saw what it wrote |
+| 6 | 6.5 (stage 3). 6.1, 6.2 and 6.7 to 6.10 (stage 3, fixes 1). 6.4, 6.6 and 6.11 to 6.14 (stage 3, fixes 2); 6.13, with the measurements of Firefox, was rewritten in stage 4 and not repeated |
+| 7 | 7.2 to 7.4 (stage 2, fixes 1). 7.8 to 7.11 (stage 3). 7.5 (stage 4, fixes 2). 7.12, 7.14 and 7.15 (stage 5) |
+| 8 | 8.1 and 8.2: with `4r-review` (stage 5, fixes 2), with `judgment-day` (stage 5, fixes 1). 8.3: with `judgment-day` (stage 5); with `4r-review`, stage 8 ran it with a first round written by the test and did not observe the list of what is waiting nor the question of 15.3 (as written: stage 5, fixes 1). 8.4: with `4r-review` (stage 5, fixes 1), with `judgment-day` (stage 5). 8.7 and 8.12 (stage 5). 8.5, 8.6, 8.8 to 8.11, 8.13, 8.14, 8.16 and 8.18 to 8.21 (stage 5, fixes 1). 8.15, 8.17 and 8.22 to 8.28 (stage 5, fixes 2). 8.29 (stage 5, fixes 3). 8.30 as written (stage 6, fixes 2) |
+| 9 | 9.4 to 9.6, 9.12, 9.13 and 9.15 to 9.17 (stage 5). 9.1, 9.3, 9.7, 9.10, 9.11 and 9.14 (stage 5, fixes 1) |
+| 10 | 10.4: with units (stage 6, fixes 1 with the block), without units (stage 6, fixes 2). 10.5 as written, with its rounds of integration review (stage 6). 10.6 and 10.8 (stage 6). 10.1 to 10.3, 10.7, 10.9, 10.10, 10.13 and 10.15 to 10.17 (stage 6, fixes 1). 10.14 and 10.18 (stage 6, fixes 2). 10.12 ran in stage 8, failed and was not run again |
+| 11 | 11.1 to 11.4 (stage 1, fixes 2). 11.6 to 11.8 (stage 3, fixes 1). 11.5 and 11.9 (stage 3, fixes 2). 11.10 to 11.20 (stage 4, fixes 2). 11.21, 11.22 and 11.24 (stage 5). 11.23 (stage 5, fixes 1). 11.30 (stage 6). 11.31, 11.33, 11.36 and 11.34 without the block (stage 6, fixes 1). 11.26, 11.28, 11.29 and 11.32 (stage 6, fixes 1 with the block). 11.27, 11.35 and 11.37 (stage 6, fixes 2). 11.25 as written: stage 8 did not compare `delivery.md` with the file of the skill; the comparison that is recorded is of one run of stage 6, fixes 1, where they were identical |
+| 12 | Spanish: 12.5 (stage 4). 12.7, 12.21, 12.23 and 12.25 (stage 4, fixes 2). 12.4, 12.24, 12.26 and 12.27 (stage 5). 12.1 and 12.9 (stage 5, fixes 1). English: 12.4 and 12.26 (stage 5), 12.21 (stage 4, fixes 2) |
+| 13 | 13.1 (stage 1). 13.2, 13.4, 13.10 and 13.11 (stage 1, fixes 1). 13.3, 13.5 to 13.9, 13.13 and 13.14 (stage 1, fixes 2) |
+| 14 | 14.1, 14.2 and 14.4 (stage 2, fixes 1). 14.5 (stage 2, fixes 2). 14.7 (stage 5, fixes 1). 14.6 and 14.8 to 14.10 (stage 6) |
+| 15 | 15.1, 15.2 and 15.4 to 15.25, with 15.10 without `rg` and the five places of 15.11 and 15.12 (stage 4, fixes 2). With only `dossier` (stage 4, fixes 2): 15.24 outside any repository and in local mode, and 15.25 in those two and, without `rg`, with a base inside a repository that ignores everything. 15.24 also ran in local mode without `rg`, but it only listed the folders, so it does not prove that search. 15.3 as written, with all the data of the case (stage 4, fixes 2). 15.26 to 15.29 (stage 5). 15.30 and 15.31 (stage 5, fixes 1). 15.32 (stage 5, fixes 3). 15.33 to 15.35 (stage 6) |
+
+### 3. Only in the instructions, without a written case
+
+- **Setup:** `configure` to a destination without data, and from shared to local. A request that asks where the data is. Searching without
+  Node.js, or with a single folder or file that cannot be read.
+- **Documents:** a handoff as a package (`handoff/vN/`), keeping a replaced document in place, subagents, `annex/`, `decision.md` of an
+  analysis, moving a side finding to task-ledger or another tool, a handoff for someone who works in the workspace, replacing a delivered
+  handoff, `doc-writer` asked to rewrite a document that exists or was delivered, a delivered document that links to an archived one, deleting
+  leftover files, sdd-lite from a worktree or with `disabled`, a side finding inside a stage, a handoff or a request without an open unit,
+  correcting the draft of a handoff for the same recipient, two sessions that create the same document, and the plan that sdd-lite writes
+  afterwards in 11.9, which the case does not start.
+- **Reviews:** several tickets in a group from the start, a submodule without a PR of its own, a round with several repositories,
+  `integration.md`, independent projects, a comment without a review, "let's go over the findings", checking a finding again, a round with
+  several tools where one of them was cut, completing a blind round, a credential in a ledger that is copied, answering a contradiction of
+  `judgment-day`, replacing a comment that was sent in the last round, a commit that the clone does not have, a third re-review of
+  `judgment-day`, asking whether the clone is up to date, a blind round without subagents, `full-4r` with the four lenses and the refuter,
+  a question about a PR where the round without a row does not name it or is of another PR, a `follow-up` after a blind round without a row,
+  and going on with a cut round when the branch has another commit, or with a blind one that already has decisions, a comment or a report.
+- **Deliveries and releases:** offering a text because Dossier was already used in the conversation, without the block; a delivery in a stage;
+  several texts of which only some were sent; a credential in a delivery; reviewing the integration of a release that has a PR; a delivery
+  without a unit; a ticket written after its PR; a text that was only in a temporary file; preparing a release that is `waiting`, which ran
+  only as the second request of 10.5.
+
+### 4. Other platforms
+
+Linux and Windows.

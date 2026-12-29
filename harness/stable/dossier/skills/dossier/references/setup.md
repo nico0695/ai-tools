@@ -198,9 +198,9 @@ work the same, but nobody offers to save unless Dossier was already used in the 
   `dossier` skill, after the text, and say in which path. Without an answer, write nothing.
 - Do the same with the text of a PR, a ticket or a message, only if a saved unit is about that work. Never offer a
   commit message or the text of an sdd-lite change.
-- **Do not offer a changelog or one of those texts, not even as a second copy, if it was already saved in any file or
-  its place was already discussed:** the tool that wrote it asked about saving it, whatever the answer, or the user
-  said where.
+- **Do not offer a changelog or one of those texts, not even as a second copy, if it was already saved in any file,
+  other than a temporary one, or its place was already discussed:** the tool that wrote it asked about saving it,
+  whatever the answer, or the user said where.
 <!-- dossier:end -->
 ```
 

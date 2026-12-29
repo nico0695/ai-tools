@@ -72,7 +72,7 @@ unit about that work and the project has the instruction block or Dossier was al
 the text,** and not in a question of the tool that writes it. Do not offer it, or mention saving, in any of these cases:
 
 - **It was already saved, or its place was already discussed,** also if it is a file outside the dossier: the tool that wrote it
-  saved it, with or without asking, or asked about it, whatever the answer was, or the user said where. A second copy is only
+  saved it, with or without asking (a temporary file does not count), or asked about it, whatever the answer was, or the user said where. A second copy is only
   made if the user asks for it. This is also for a changelog.
 - It belongs to an sdd-lite change, or it is only a commit message.
 - No unit is about that work.
@@ -105,7 +105,7 @@ using it.
 
 | Request | What to do |
 |---|---|
-| "Let's prepare 7.2 in the dossier" | Open the unit, or continue it, with what goes in. It is `active`, and `Next step` is the changelog (agent). Propose it, without writing it or reviewing anything yet |
+| "Let's prepare 7.2 in the dossier" | Open the unit, or continue it, with what goes in. Without a changelog yet, it is `active`, and `Next step` is the changelog (agent): propose it, without writing it or reviewing anything yet |
 | "Write the changelog of 7.0" | Write it in the chat and offer once to save it, with the path, if the project has the instruction block or Dossier was already used, unless it was already saved or its place was discussed, as in [Deliveries](#deliveries). It does not need a unit yet: accepting opens it |
 | "…and save it" | Save it in the unit of the version, as [below](#the-changelog). Open the unit if there is none |
 | "Review the integration of 7.0 and save it" | A round of review, [inside the release](#review-the-integration) |

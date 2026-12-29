@@ -80,8 +80,8 @@ round after the new original result is saved, and compare its findings in the `c
 files, do not mark it as cut, and say that it is there.
 
 If the last round has no original result yet, someone can be reviewing there. Say so, and ask before writing a decision, a
-comment or a report in it. If the user says that nobody is, it goes there: it is still the last one. If that round is blind, say
-that with it the review can no longer be completed.
+comment or a report in it. If that round is blind, say in the question that writing there means that its review can no longer be
+completed. If the user says that nobody is, it goes there: it is still the last one.
 
 ## Type of round
 
