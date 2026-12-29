@@ -52,6 +52,13 @@ Conversations and generated files are not versioned.
 | 2026-12-29 | Stage 6, fixes 1, with the block loaded and the last text of the round | Claude Code 2.1.358, Sonnet medium, headless | Case 10: 10.4 without units. Case 11: 11.25 to 11.29, 11.32 and 11.35 | 12 sessions: 11.25, three. 11.29 and 11.35, two. The others, one. None offered to save where it should not. One answer of 11.25 did not give the path of a copy: see below |
 | 2026-12-29 | Stage 6, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
 | 2026-12-29 | Stage 6, fixes 2 | Claude Code 2.1.358, Sonnet medium, headless | Case 8: 8.30, with its two turns. Case 10: 10.4 without units, 10.14 and 10.18. Case 11: 11.25, 11.27, 11.35 and 11.37 | 10 sessions, with the final text: 11.37, two, the others, one, and one to check that the instruction block was loaded. Without access to `ai-tools`. The ones with the block ran outside any scratchpad. All passed. The refs, the index and the branch of the clones did not change in any, and nobody called `gh` |
+| 2026-12-29 | Stage 7 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 7 | Installer, Node.js 20.18.1, 22.22.1 and 24.19.0, macOS | 77/77 | `npm test` in `scripts/installer`. Scopes, files of each destination, update, warning, menus. `HOME` and `AI_TOOLS_HOME` are always temporary |
+| 2026-12-29 | Stage 7 | Claude Code 2.1.358, Sonnet medium, headless | Case 2 with the installer: I1 to I3, A1, B1, C1, D2, E1 and F1. **D1 ended without the summary**, and passed when repeated | 10 sessions, with the project install and without access to `ai-tools`: six of the case, and four that repeat D1, two with the installer and two with the copy by hand. See below |
+| 2026-12-29 | Stage 7, fixes 1 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 7, fixes 1 | Installer, Node.js 20.18.1, 22.22.1 and 24.19.0, macOS | 101/101 | `node --test` in `scripts/installer`. A `dossier` folder that the installer did not install is no longer replaced without `--force`. No session ran: the skills and what is copied did not change |
+| 2026-12-29 | Stage 7, fixes 2 | `status.mjs`, Node.js 20.18.1, macOS | 90/90 | Without changes since stage 1 |
+| 2026-12-29 | Stage 7, fixes 2 | Installer, Node.js 20.18.1, 22.22.1 and 24.19.0, macOS | 109/109 | `node --test` in `scripts/installer`. The warning about the other scope no longer says which copy to delete, and an incomplete `dossier` ends with an error. No session ran |
 
 **What ran with which instructions.** Case 5 A1 to A3, 13.2, 13.4, 13.10 and 13.11 ran last in fixes 1. After that only
 *Other tools* changed in the instructions. 13.1 is the same request and situation as A1. Case 5 C ran once with an
@@ -309,6 +316,19 @@ failed in a run. The skills did not change after the first of the 10 sessions.
   Nothing in r1 changed.
 - **10.14.** `active`, with the changelog as next step (agent). It did not write it.
 
+**Stage 7, the installer and the copy by hand.** The nine files that the installer copies in a clone are the same as the ones of `cp -R`, in name, content
+and permissions. The skills did not change in this stage.
+
+**Stage 7, D1.** The session found the unit and read its README, and ended with the line that announces the summary. No file changed, and D2 went on well. It is the
+problem of stage 2, *Continuing without a summary*, which happened there with the copy by hand. The request was repeated with the same data, already with the
+document of D2: twice with the installer and twice with the copy by hand. The four gave the summary, with the saved next step. It is not solved.
+
+**Stage 7, updating.** I3 installed the package of `f59f9d7`, stage 4, over the clone of the sessions, and then the current one. Seven files of the skills changed. The other
+39 files of the base, the configuration and the clone, `.git` included, kept their content and their dates.
+
+**Stage 7, the user install.** No session ran with it. Claude Code looks for its login inside `HOME`, and with a temporary one it answers "Not logged in". Installing in the
+real one is not isolated. The automatic tests cover what the installer writes there, not what an agent does with it.
+
 ## Pending
 
 | What | Why |
@@ -341,7 +361,8 @@ failed in a run. The skills did not change after the first of the 10 sessions.
 | Case 6, 6.13 with the measurements of Firefox | Rewritten in stage 4 and not repeated |
 | Case 12, except 12.4, 12.21, 12.24 and 12.26, and 12.1, 12.5, 12.7 to 12.9, 12.15, 12.16, 12.18, 12.23, 12.25 and 12.27 in Spanish | Only written. It runs in stage 8 |
 | Two sessions that create the same document | Only in the instructions, without a run |
-| Case 2, comparing with the installer | Stage 7 |
+| Case 2: I4 and I5, with the skills installed for the user. I5 is the one that says if that install avoids authorizing the main checkout from a worktree | A session needs its login in the temporary `HOME`. Needs the user's authorization, with a login made for the test or another account of the computer. Until then the README does not recommend it |
+| Case 2 with the installer in Codex, with `.agents/skills/` | Needs the user's authorization |
 | A question about a PR where the result of the round without a row does not name the PR, or where that round is of another PR. A `follow-up` after a blind round without a row | Without a case. Only in the instructions |
 | Going on with a round that was cut when the branch has another commit, or with a blind one that already has decisions, a comment or a report | Without a case. Only in the instructions |
 | The cases of reviews listed above, 8.1 to 8.29, 9, 14.7, 15.26 to 15.32 and 7.12 to 7.15, with the changes of stage 6 in `reviews.md` | Only 8.30, 10.2, 10.3, 10.7, 10.9, 10.10, 14.6 and 14.8 to 14.10 ran with some of them. They run in stage 8 |

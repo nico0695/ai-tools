@@ -31,7 +31,7 @@ cd your-project
 ```
 
 Interactive runs start with Skills or Harness. From this catalog repo, Harness is hidden:
-pass `--project` to another app. `--help` is the full flag reference. How the installer is
+pass `--project` to another app, or use `harness --user` for dossier. `--help` is the full flag reference. How the installer is
 built: [scripts/installer/README.md](./scripts/installer/README.md).
 
 ### Skills
@@ -85,8 +85,22 @@ the name exists in both stages, stable is installed.
 Copies `harness/stable/sdd-lite` to `./sdd-lite/` and `sddl-init` into the chosen agent.
 Then run `sddl-init` in that agent. Project only: no `--user`, no `--uninstall`. An update
 overwrites the package and leaves `project-context.md`, `skill-catalog.md`, and `openspec/`.
-`--status` also reports harness installs. The harness menu also offers `task-ledger`
-(preselected); `-y` without `--items`/`--all` installs only sdd-lite (both: [harness/stable/README.md](./harness/stable/README.md)).
+`--status` also reports harness installs. The harness menu also offers `task-ledger` and `dossier`
+(preselected); `-y` without `--items`/`--all` installs only sdd-lite, or only dossier with `--user` (all: [harness/stable/README.md](./harness/stable/README.md)).
 
 Guide: [harness/stable/README.md](./harness/stable/README.md),
 [USER-GUIDE.md](./harness/stable/sdd-lite/USER-GUIDE.md).
+
+### dossier
+
+```bash
+./install.sh harness --project ~/app --items dossier -y
+./install.sh harness --user
+```
+
+Copies only its two skills, `dossier` and `dossier-search`, into the chosen agent. It is the only harness
+that can also be installed for your user; use one scope, not both. Then ask the agent to run `dossier init`
+in each clone. The installer does not create or change its data. Every way to choose the scope:
+[installer.md](./scripts/installer/docs/installer.md#harness-scope).
+
+Guide: [harness/stable/dossier/README.md](./harness/stable/dossier/README.md).

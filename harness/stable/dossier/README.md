@@ -19,6 +19,12 @@ could not be checked, and goes on. A review uses the commit that your clone has:
 An earlier round of a review is not modified, as long as the review goes through Dossier. If you run a review skill by yourself and give
 it the ledger of a saved round for a second review, that skill can rewrite the file, and Dossier cannot prevent it.
 
+## From a copy made by hand to an installed one
+
+The installer of `ai-tools` does not replace a `dossier` or `dossier-search` folder that it did not install: it skips both
+skills for that agent and says which folder it found. Delete the copy, or run it again with `--force`. An identical copy is
+only registered. The data and the configuration are not in those folders.
+
 ## Authorize the base folder
 
 The data lives in `~/Workspaces` unless you choose another folder. It is outside the project, so the agent asks
@@ -39,7 +45,8 @@ choice is saved.
 
 **Worktrees.** With the skill copied only in the main checkout and not versioned, Claude Code finds it from a worktree,
 but asks for permission to read its reference files, and a session without an interface cannot. Authorize the main
-checkout in the same way, or copy the skill into the worktree.
+checkout in the same way, or copy the skill into the worktree. The installer can also install the skills for your user; whether
+that avoids this permission was not tested.
 
 **Codex.** Not tested yet.
 

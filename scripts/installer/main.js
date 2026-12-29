@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { printList, printStatus, printStatusFooter, runInstall, runUninstall } from './core/flow.js';
+import { printList, printStatus, runInstall, runUninstall } from './core/flow.js';
 import { projectRoot, REPO, resolveBase, samePath } from './core/context.js';
 import installers from './installers/index.js';
 import { fail, log } from './ui/output.js';
@@ -8,17 +8,21 @@ import { isCancel, isInteractive, select } from './ui/prompt.js';
 
 const HELP = `Usage: ./install.sh [skills|harness] [options]
 
-Installs skills or harnesses (sdd-lite, task-ledger) from this repo into a
-project (or skills into your user folder). Anything not given as a flag is
-asked interactively.
+Installs skills or harnesses (sdd-lite, task-ledger, dossier) from this repo
+into a project (or skills and dossier into your user folder). Anything not
+given as a flag is asked interactively.
 
 Options:
   --project PATH     install into a project (default: git root of cwd, or cwd)
-  --user             install into your user folder (HOME); skills only
+  --user             install into your user folder (HOME). On its own it installs skills;
+                     for dossier use harness --user or --items dossier --user, or
+                     choose only dossier in the harness menu, which then asks
   --skills a,b       these skills (stable or experimental); commas or repeated flag
-  --items a,b        these harnesses (sdd-lite, task-ledger); commas or repeated flag;
-                     harness with -y and no --items/--all installs sdd-lite only
-  --all              all stable skills, or with harness all harnesses
+  --items a,b        these harnesses (sdd-lite, task-ledger, dossier); commas or
+                     repeated flag; harness with -y and no --items/--all installs
+                     sdd-lite only, or dossier with --user
+  --all              all stable skills, or with harness all harnesses (with --user,
+                     only dossier)
   --experimental     with --all, also the experimental skills
   --providers a,b    claude, agents, cursor, continue, opencode; commas or repeated flag
   --list             show the catalog and exit
@@ -35,6 +39,7 @@ Examples:
   ./install.sh harness --project ~/app --providers claude -y
   ./install.sh harness --project ~/app --items task-ledger -y
   ./install.sh harness --project ~/app --all --providers claude,agents -y
+  ./install.sh harness --user
   ./install.sh --project ~/app --skills 4r-review,commit-closer
   ./install.sh --user --all --experimental --providers claude,agents -y
   ./install.sh --status
@@ -89,11 +94,9 @@ function findInstaller(id) {
 }
 
 export function offeredInstallers(args, cwd = process.cwd()) {
-  let list = installers;
-  if (args.user) list = list.filter((i) => i.scopes.includes('user'));
+  if (args.user) return installers.filter((i) => i.scopes.includes('user'));
   const tentative = args.project !== undefined ? resolveBase('project', args.project) : projectRoot(cwd);
-  if (samePath(tentative, REPO)) list = list.filter((i) => i.allowSelf !== false);
-  return list;
+  return samePath(tentative, REPO) ? installers.filter((i) => i.allowSelf !== false) : installers;
 }
 
 function rejectFlags(args, installer) {
@@ -115,6 +118,7 @@ export async function pickInstaller(args, interactive, cwd = process.cwd()) {
   }
   if (skillFlags(args) || args.uninstall) return findInstaller('skills');
   if (args.list || args.status) return undefined;
+  if (args.user) return findInstaller('skills');
   const offered = offeredInstallers(args, cwd);
   if (offered.length === 1) return offered[0];
   if (!offered.length || !interactive) throw new Error('specify skills or harness');
@@ -147,14 +151,13 @@ export async function main(argv) {
       const list = installer ? [installer] : offeredInstallers(args);
       list.forEach((item, i) => {
         if (i) log();
-        printList(item);
+        printList(item, args);
       });
       return 0;
     }
     if (args.status) {
-      const list = installer ? [installer] : offeredInstallers(args);
-      list.forEach((item, i) => printStatus(item, args, { footer: i === list.length - 1 }));
-      if (!list.length) printStatusFooter();
+      const list = installer ? [installer] : installers;
+      list.forEach((item, i) => printStatus(item, args, { footer: i === list.length - 1, skipSelf: !installer }));
       return 0;
     }
     if (args.uninstall) return await runUninstall(installer, args);

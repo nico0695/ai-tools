@@ -5,12 +5,15 @@ import { REPO } from '../core/context.js';
 const ROOT = path.join(REPO, 'harness', 'stable');
 const SDD = path.join(ROOT, 'sdd-lite');
 const TL = path.join(ROOT, 'task-ledger');
+const DOSSIER = path.join(ROOT, 'dossier');
 const PRESERVE = ['project-context.md', 'skill-catalog.md', 'openspec'];
 
+/** @type {(import('../types.js').Item & { src: string, skills: string[], next: string[], nextIfUpToDate?: boolean })[]} */
 const HARNESSES = [
   {
     id: 'sdd-lite',
     default: true,
+    scopes: ['project'],
     description: 'Structured workflow for bounded repo changes',
     src: SDD,
     skills: ['sddl-init'],
@@ -18,10 +21,23 @@ const HARNESSES = [
   },
   {
     id: 'task-ledger',
+    scopes: ['project'],
     description: 'Local task files: capture, formalize, resume, close; read-only impact analysis',
     src: TL,
     skills: ['tl-task', 'tl-impact'],
     next: ['Next (task-ledger): ask your agent to run "tl-task init" to create the registry'],
+  },
+  {
+    id: 'dossier',
+    scopes: ['project', 'user'],
+    existing: 'unmanaged',
+    allowUninstall: false,
+    together: true,
+    description: 'Analyses, reviews and releases kept outside the repo; per project or for your user',
+    src: DOSSIER,
+    skills: ['dossier', 'dossier-search'],
+    next: ['Next (dossier): in each clone, ask your agent to run "dossier init" to connect it to its data'],
+    nextIfUpToDate: true,
   },
 ];
 
@@ -42,7 +58,8 @@ function skillUnits(item, ctx) {
 export default {
   id: 'harness',
   label: 'Harness',
-  scopes: ['project'],
+  scopes: ['project', 'user'],
+  defaultScope: 'project',
   providers: ['claude', 'agents'],
   allowEmptyProviders: true,
   allowSelf: false,
@@ -53,7 +70,8 @@ export default {
     if (!h.skills.every((name) => existsSync(path.join(h.src, 'skills', name, 'SKILL.md')))) {
       throw new Error(`${h.id} package not found in ${h.src}`);
     }
-    return { id: h.id, group: 'stable', description: h.description, ...(h.default && { default: true }) };
+    const { id, scopes, existing, allowUninstall, together, description } = h;
+    return { id, group: 'stable', scopes, existing, allowUninstall, together, description, ...(h.default && { default: true }) };
   }),
   units: (item, ctx) => [
     ...(item.id === 'sdd-lite'
@@ -61,5 +79,6 @@ export default {
       : []),
     ...skillUnits(item, ctx),
   ],
-  nextSteps: (ctx, items) => items.flatMap((item) => find(item.id).next),
+  nextSteps: (ctx, items, { upToDate = false } = {}) =>
+    items.map((item) => find(item.id)).filter((h) => !upToDate || h.nextIfUpToDate).flatMap((h) => h.next),
 };
