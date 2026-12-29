@@ -365,7 +365,8 @@ was taken from `setup.md`, with the path of the skill, and written by the test: 
 - The data of 8.3, 8.30, 9.2, 10.5, 10.12, 13.12 and 15.3 was written by the test and is smaller than the one of the case. 8.3 did not
   observe the list of what is waiting nor the question of 15.3. 10.5 had no rounds of integration review. 15.3 had only the reviews of
   APP-120 and the one of the PR 266 of the plugin, which the answer mentioned apart, and none of the other units of case 15.
-  In 9.2 and 13.12 all that the case expects was observed. In 10.12 too, and one thing was not as expected.
+  In 9.2, 10.12 and 13.12 the smaller data hid
+  nothing of what the case expects. 10.12 failed for another reason: see above.
 - 8.30 ran with a blind r2, and not as written.
 - The four requests of case 12 that are not rows of it: saving the text of a PR and checking the workspace, in Spanish, and saving a
   changelog and changing the base folder, in English. All four activated `dossier`, and the two that only asked did not write.

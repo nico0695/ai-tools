@@ -10,7 +10,7 @@ When a harness exists in both stages, this is the one to use. The experimental c
 |---|---|---|
 | `sdd-lite` | Structured workflow for bounded repo changes: bootstrap, proposal, spec, design, plan, one execution stage at a time, QA, optional review/delivery/archive | [USER-GUIDE.md](./sdd-lite/USER-GUIDE.md) |
 | `task-ledger` | Local task files for bugs, features, tasks, and ideas: capture, formalize, resume, close; optional read-only impact analysis | [USER-GUIDE.md](./task-ledger/USER-GUIDE.md) |
-| `dossier` | Analyses, code reviews, releases and pending ideas kept outside the repository, shared by every clone: save, resume, search, close | [README.md](./dossier/README.md) |
+| `dossier` | Analyses, code reviews, releases and pending ideas kept outside the repository, shared by every clone: save, resume, search, close | [USER-GUIDE.md](./dossier/USER-GUIDE.md) |
 
 ## Install in a project
 

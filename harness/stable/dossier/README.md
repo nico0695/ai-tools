@@ -1,5 +1,7 @@
 # Dossier
 
+[User guide](./USER-GUIDE.md) · [Guía de uso en español](./USER_GUIDE_ES.md)
+
 Dossier keeps the work with AI agents that does not go into the repository: analyses, code reviews, releases
 and pending ideas. It stores them as Markdown files in a folder of your computer, outside the project, so every
 clone and worktree of the same repository reaches the same data.
@@ -16,9 +18,20 @@ clone and worktree of the same repository reaches the same data.
 You decide what is saved and the agent proposes. Dossier does not commit, publish, review or implement: the
 review, writing and implementation skills you already use keep doing that.
 
+## Where to start
+
+| I want to… | Read |
+|---|---|
+| Learn the typical flows, with examples | [User guide](./USER-GUIDE.md#typical-flows) |
+| Know what each state of a unit means | [Unit states](./USER-GUIDE.md#unit-states) |
+| Know what was not tried and the known limits | [Tested and known limits](./USER-GUIDE.md#tested-and-known-limits) |
+| Understand where the data lives and which file has each rule | [Architecture](./docs/architecture.md) |
+| Follow a request to saved work, and a review through its rounds | [Flow](./docs/flow.md) |
+| Check when the agent asks, stops or writes | [Flow: asks, stops or writes](./docs/flow.md#when-the-agent-asks-stops-or-writes) |
+
 ## Install
 
-Node.js 20 or later is needed. Both skills go together, in one place only: the project or your user folder.
+Git and Node.js 20 or later are needed, and the project has to be a Git repository. Both skills go together, in one place only: the project or your user folder.
 
 **Installer, into a project:**
 
@@ -132,5 +145,5 @@ stays too:
 skills installed for the user. What ran case by case, and what is still pending, is in
 [tests/dossier/results.md](../../../tests/dossier/results.md).
 
-**Known limit:** sometimes a request to continue, or a search, ends with a line that announces the answer and
-does not give it. Ask again: nothing is changed.
+**Known limits:** there are two, in
+[Tested and known limits](./USER-GUIDE.md#tested-and-known-limits).
